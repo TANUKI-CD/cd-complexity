@@ -1,0 +1,1178 @@
+{
+  "schema_version": 1,
+  "source": "sources/2609.11588/main.tex",
+  "source_sha256": "29150f85e90804b5f43be414bddbafe3b20b46d632bb8843611039084525da41",
+  "namespace": "MachineProofs.CayleyDickson.Statements",
+  "assumed_logarithmic_inputs": [],
+  "scope": "Every named theorem, lemma, corollary and proposition in the preserved source, including the loop paper’s custom mainthm environment where applicable, with exact proved specification witnesses and selected additional mathematical claims. Source hypotheses remain explicit in the linked aliases. No unproved literature theorem is assumed by these witnesses.",
+  "semantic_review_complete": false,
+  "remaining_review": [
+    "All nineteen named results of the preserved manuscript have exact proved witnesses. The contextual entries below state separate limits; a passing Lean audit is not a claim that every source sentence or cited result is proved.",
+    "C11/Python implementation behavior, measured benchmark times, floating-point error measurements, software availability, priority claims and disclosure prose are not established by the Lean arithmetic-program theorems.",
+    "The cited McCrimmon1985 scalar-ring construction has a selected-passage comparison and exact witnesses below. This does not assert a full named-theorem inventory or formalization of unused structural results in that source.",
+    "The introductory low-dimensional members, complex parameter change and local trace factors have proved witnesses. The primary 1992 author abstract supplies an explicit normalized matrix-product and trace-form comparison. The exact 1995 lemmas and unscaled historical iteration remain unverified; neither is an algorithm hypothesis."
+  ],
+  "named_results": [
+    {
+      "label": "thm:intro-main",
+      "title": "Uniform multiplication, separated products, arithmetic time and auxiliary storage",
+      "statements": [
+        "QuasilinearMultiplication",
+        "QuasilinearMultiplicationTensorRank"
+      ],
+      "inputs": "none",
+      "note": "The coefficient algebra is fixed before the level; the constants are independent of the level and variable inputs."
+    },
+    {
+      "label": "lem:involution",
+      "title": "Product-reversing involution, both quadratic identities and imaginary squares",
+      "statements": [
+        "ConjugateMultiply",
+        "QuadraticIdentity",
+        "ImaginarySquare"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "lem:pure-product",
+      "title": "Imaginary product, imaginary closure, bilinearity and alternation",
+      "statements": [
+        "ImaginaryProduct",
+        "AlternatingIsImaginary",
+        "AlternatingBilinear",
+        "AlternatingAlternating"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "prop:scalar--imaginary",
+      "title": "Reconstruction from the scalar and imaginary parts",
+      "statements": [
+        "ScalarImaginaryProduct"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "prop:doubled-alt",
+      "title": "Both coordinates of the doubled alternating product",
+      "statements": [
+        "DoubledAlternating"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "thm:two-call",
+      "title": "Two-call identity, its expansion, and linear work outside the recursive calls",
+      "statements": [
+        "TwoCallFormula",
+        "TwoCallExpansion",
+        "PackedKernelNodeCounts",
+        "PackedKernelNodeStorageBound"
+      ],
+      "inputs": "none",
+      "note": "The identity is valid at every doubled level; the algorithm invokes it at levels at least three. The node counts refer to the actual arithmetic program."
+    },
+    {
+      "label": "cor:one-call",
+      "title": "Recovery of the root product from one coefficient-algebra call",
+      "statements": [
+        "OneCallRoot"
+      ],
+      "inputs": "none",
+      "note": "The two recovery identities are hypotheses only at the top level."
+    },
+    {
+      "label": "prop:correctness",
+      "title": "Kernel, coefficient recovery and full multiplication correctness",
+      "statements": [
+        "RecursiveAlternatingCorrect",
+        "CoefficientMultiplyCorrect",
+        "PackedMultiplicationProgramCorrect",
+        "PackedOneMultiplicationProgramCorrect",
+        "BranchRootAlternatingCorrect",
+        "BranchRootMultiplyCorrect",
+        "BranchRootProgramCorrect",
+        "BranchMultiplicationProgramCorrect",
+        "BranchPreparedMultiplicationCorrect",
+        "SourceRootPolicyAdmissible"
+      ],
+      "inputs": "none",
+      "note": "The last two original witnesses check the fully expanded two-call and top-level one-call programs. The Branch witnesses cover Algorithm 3.5 with its three branches of AltR_n at every level k≥3: the one-call root when π₀,π₁ satisfy Corollary 3.4, the branch ρ_k∈R with two recursive calls to AltR_(k−1), and two calls to AltC_(k−1) over S. They hold for every admissible choice of branches, and SourceRootPolicyAdmissible shows that the source's selection rule is admissible."
+    },
+    {
+      "label": "thm:arithmetic",
+      "title": "All three arithmetic columns, one-call counts and direct small levels",
+      "statements": [
+        "SharpArithmeticSourceEvaluation",
+        "SharpOneArithmeticSourceEvaluation",
+        "SharpPreparedSmallCounts",
+        "BranchArithmeticSourceEvaluation",
+        "BranchArithmeticCounts",
+        "BranchBaseNodeCounts",
+        "BranchRootProgramVariableProducts",
+        "BranchRootProgramLinearBounds"
+      ],
+      "inputs": "none",
+      "note": "The source-level witnesses construct the compiler data and include executed pairing-weight preparation. Equation (4.1) is proved for every n≥1, with the level-one counts (4,3,2) and the level-zero product separately. The signed n−3 in the product formula is represented over the integers. BranchArithmeticSourceEvaluation proves (4.1) for every n≥1 for the actual branching program, for every choice of branches, with M as an upper bound; BranchBaseNodeCounts is the paragraph on the R-valued calls."
+    },
+    {
+      "label": "cor:quasilinear",
+      "title": "Uniform O(n·2^n) total arithmetic cost",
+      "statements": [
+        "QuasilinearMultiplication"
+      ],
+      "inputs": "none",
+      "note": "The linked theorem also proves separated products and linear auxiliary storage."
+    },
+    {
+      "label": "thm:rank",
+      "title": "Sharp two-call and one-call bilinear bounds and the quasilinear consequence",
+      "statements": [
+        "SharpBilinearSourceBound",
+        "SharpOneBilinearSourceBound",
+        "QuasilinearBilinearComplexity",
+        "SharpMultiplicationTensorSourceBound",
+        "SharpOneMultiplicationTensorSourceBound",
+        "QuasilinearMultiplicationTensorRank",
+        "BranchMultiplicationBilinearRank"
+      ],
+      "inputs": "none",
+      "note": "Both bounds hold for every n≥1; at n=1 and n=2 they equal 4 and 16. The sharp bounds use the original coefficient hypotheses; correctness and resource certificates are constructed internally. The TensorRank companions give the same numerical bounds for the actual three-factor multiplication tensor."
+    },
+    {
+      "label": "cor:field-real",
+      "title": "Fields, quadratic extensions, the real tower and finite fields",
+      "statements": [
+        "FieldExtensionResources",
+        "RealTowerResources",
+        "FiniteFieldTowerResources",
+        "SharpBilinearSourceBound",
+        "SharpMultiplicationTensorSourceBound",
+        "QuadraticExtensionProductRank",
+        "QuadraticCoefficientModelExists",
+        "QuadraticExtensionArithmeticBounds",
+        "QuadraticExtensionSharpRanks",
+        "QuadraticKernelProductRanks",
+        "QuadraticRootRanks",
+        "NonsquareRootProjections",
+        "SquareParameterRootRanks",
+        "SquareParameterRecurrence",
+        "SquareParameterRanks",
+        "SquareParameterTensorRanks",
+        "RealTowerSharpRanks",
+        "RealPositiveParameterRanks",
+        "StandardRealSharpRank",
+        "RealMultiplicationTensorRanks",
+        "StandardRealMultiplicationTensorRank",
+        "FiniteFieldTowerSharpRanks",
+        "StandardFiniteFieldSharpRank",
+        "StandardFiniteFieldSquareRank",
+        "FiniteFieldMultiplicationTensorRanks",
+        "StandardFiniteFieldMultiplicationTensorRank",
+        "FiniteQuadraticSquares",
+        "FiniteFieldNegOneSquare",
+        "LeafImprovedBilinearBound",
+        "FiniteFieldLeafImprovedRanks",
+        "ParameterizedMultiplicationRanks"
+      ],
+      "inputs": "none",
+      "note": "FieldExtensionResources proves the time bound together with linear storage. For a quadratic extension K=F(√ν), QuadraticExtensionArithmeticBounds gives the bounds of Theorem 4.1 with d=2 and β_S=3, and QuadraticExtensionSharpRanks gives (4.5) with β_S=3 and (4.7) for every n≥1 and all nonzero parameters; its proof uses the one-call root at levels with μ_k a nonsquare in F (that is, ρ_k∉F) and the branch ρ_k∈R otherwise, through QuadraticKernelProductRanks (M_k≤(9k−18)2^k+18) and QuadraticRootRanks (4.9). SquareParameterRanks is (4.8) when every μ_k with k≥3 is a square, with the recurrence solution C_n=(3n−6)2^n+6. The real and finite-field statements drop every sign or nonsquare condition on the top parameter; (4.8) over ℝ needs μ_k>0 for k≥3, and for μ_k=−1 over F_q it holds exactly when q≡1 (mod 4). The closing octonion improvement is Theorem A.5 (LeafImprovedBilinearBound, with its real and finite-field instances)."
+    },
+    {
+      "label": "prop:workspace",
+      "title": "Linear auxiliary coefficient storage, including shared data and preparation",
+      "statements": [
+        "SharpPreparedMultiplicationStorage",
+        "SharpPreparedOneMultiplicationStorage",
+        "PairingWeightTotalLength",
+        "BranchPreparedMultiplicationStorage",
+        "BranchRootProgramStorage"
+      ],
+      "inputs": "none",
+      "note": "The program model includes saved child results, reused child frames and fixed coefficient pools. Machine-word recursion control is separate from the paper’s coefficient-storage count. The branching program has one storage constant for all n and all choices of branches."
+    },
+    {
+      "label": "thm:octonion-leaf",
+      "title": "The octonion leaf identity and its 243-operation real evaluation",
+      "statements": [
+        "OctonionLeafTheorem",
+        "OctonionLeafCorrect",
+        "OctonionLeafLinear",
+        "OctonionLeafTransposeIdentity",
+        "Octonion243Evaluation",
+        "OctonionLeafProgramAlternating",
+        "OctonionLeafProgramCounts",
+        "OctonionInputProgramCounts",
+        "OctonionCrossProgramCounts",
+        "OctonionReconstructionProgramCounts",
+        "OctonionLeafProgramSeparated"
+      ],
+      "inputs": "none",
+      "note": "OctonionLeafTheorem is the field statement with char≠2 and ι²=−1; OctonionLeafCorrect proves the same identity over every commutative ring with ι²=−1 and a half. The count statements execute an actual real program on complex coordinates with M=72, A=156 and 15 halvings (fine total 243), with the stage counts (0,36,0), (72,88,0) and (0,32,15)."
+    },
+    {
+      "label": "thm:real-counts",
+      "title": "Exact operation counts of the real quasilinear schedule",
+      "statements": [
+        "StandardMultiplicationCorrect",
+        "StandardMultiplicationClosedCounts",
+        "StandardBenchmarkEvaluation",
+        "StandardMultiplicationSmallCounts",
+        "StandardComplexKernelClosedCounts",
+        "StandardComplexKernelFineTotal",
+        "StandardMultiplicationKernelOverhead",
+        "StandardMultiplicationSeparated"
+      ],
+      "inputs": "none",
+      "note": "standardMultiplicationProgram is a concrete Arithmetic.Program over ℝ: the kernel uses the three-product fusion (eq:real-fusion), the octonion leaf at level three, the level-two formula and the two-call formula above, and the root uses the one-call root with real and imaginary parts. Its counters variableProducts, additions, fineFixedScalarProducts and fineCost are proved equal to M, A, E and T in (A.2) for n≥4, written with 2^(n−3) and 2^(n−4) for N/8 and N/16, and to (4,2,0), (16,12,0), (58,62,0) for n=1,2,3. The kernel closed forms (A.3) are StandardComplexKernelClosedCounts."
+    },
+    {
+      "label": "prop:direct-cc-counts",
+      "title": "Direct and Cariow–Cariowa operation counts",
+      "statements": [
+        "DirectMultiplicationProgramCorrect",
+        "DirectMultiplicationProgramCounts",
+        "DirectBenchmarkRecurrences",
+        "CariowMultiplicationProgramCorrect",
+        "CariowMultiplicationProgramCounts",
+        "CariowBenchmarkCounts",
+        "CariowBenchmarkSmallCounts"
+      ],
+      "inputs": "none",
+      "note": "Both counts are proved for actual programs at every dimension, which contains the stated range 4≤N≤1024 and the exceptional (3,7,3) at N=2."
+    },
+    {
+      "label": "cor:comparisons",
+      "title": "Comparison of the three schedules",
+      "statements": [
+        "BenchmarkThresholds",
+        "BenchmarkLargeComparisons",
+        "BenchmarkCariowProductComparison",
+        "PaperRealOperationCountTable",
+        "BenchmarkDimensionSixteenCounts"
+      ],
+      "inputs": "none",
+      "note": "BenchmarkThresholds proves every comparison for all n≥1, which contains 2≤N≤1024: fewer variable products than direct exactly from N=8 and than Cariow–Cariowa exactly from N=32, equal fine totals with direct at N=2,4,8 and smaller ones from N=16, and a fine total below both T_CC and M_CC+A_CC."
+    },
+    {
+      "label": "thm:leaf-rank",
+      "title": "Leaf-improved bilinear bound over fields with a quadratic extension",
+      "statements": [
+        "LeafImprovedBilinearBound",
+        "LeafImprovedTensorRank",
+        "QuadraticLeafKernelRanks",
+        "QuadraticLeafRootRanks",
+        "OctonionLeafCoefficientRank",
+        "KernelLevelThreeRanks",
+        "GeneralAlternatingRankTransport",
+        "QuadraticExtensionProductRank",
+        "RealLeafHypotheses",
+        "ParameterizedMultiplicationRanks",
+        "RealLeafImprovedTensorRanks",
+        "FiniteFieldLeafHypotheses",
+        "FiniteFieldLeafImprovedRanks",
+        "FiniteFieldLeafImprovedTensorRanks"
+      ],
+      "inputs": "none",
+      "note": "The general statement has exactly the source hypotheses: char F≠2, nonzero μ_k, and a quadratic K=F(√ν) containing ι, roots τ_1,τ_2,τ_3 of −μ_1,−μ_2,−μ_3 and roots ρ_k of μ_k for k≥3. The proof transports the 24-product leaf over K by D_3, recurses over K, counts each product in K as three in F, and combines the one-call root or the branch ρ_k∈R at every level, giving C_3≤36 and C_n≤U_n. The real case is ParameterizedMultiplicationRanks; the finite-field hypotheses and bound are separate witnesses."
+    },
+    {
+      "label": "lem:transport",
+      "title": "Transport of the base case by diagonal scalings",
+      "statements": [
+        "BaseCaseTransport",
+        "RescaleTowerEquivalence",
+        "RescaleTowerAlternating",
+        "RescaleTowerImaginary",
+        "RescaleTowerInverse"
+      ],
+      "inputs": "none",
+      "note": "BaseCaseTransport is the source statement for 1≤k≤3 with τ_k nonzero: an algebra isomorphism with unit, product and involution, diagonal with diagonal inverse, and an equivalence on imaginary subspaces. The RescaleTower statements hold at every level."
+    }
+  ],
+  "additional_claims": [
+    {
+      "title": "Symmetric bilinear pairing and polarization of the quadratic form",
+      "statements": [
+        "PairingSymmetric",
+        "PairingAdditive",
+        "PairingHomogeneous",
+        "QuadraticAdd"
+      ],
+      "inputs": "none",
+      "note": "Polarization is stated after multiplication by two; the source assumes two is invertible.",
+      "label": "eq:pairing"
+    },
+    {
+      "title": "Both coordinate formulas and the recursion for the diagonal weights",
+      "statements": [
+        "PairingWeightHalves",
+        "PairingWeightFormula",
+        "QuadraticWeightFormula"
+      ],
+      "inputs": "none",
+      "label": "eq:weights"
+    },
+    {
+      "title": "Scalar multiplication agrees on both sides",
+      "statements": [
+        "ScalarMultiplication"
+      ],
+      "inputs": "none",
+      "source_marker": "these scalars are central in"
+    },
+    {
+      "title": "Trace, scalar/imaginary splitting and the characterization of imaginary elements",
+      "statements": [
+        "TraceIdentity",
+        "ScalarImaginarySplit",
+        "ImaginaryIff",
+        "ImaginaryPartIsImaginary"
+      ],
+      "inputs": "none",
+      "source_marker": "For $x\\in A_n$, define its scalar and imaginary parts by"
+    },
+    {
+      "title": "Free coordinate modules, imaginary basis and their dimensions",
+      "statements": [
+        "CoordinateModuleFree",
+        "CoordinateModuleFinrank",
+        "ImaginaryCoordinateBasis",
+        "ImaginaryCoordinateModuleFree",
+        "ImaginaryCoordinateModuleFinrank",
+        "ScalarImaginaryModuleEquiv"
+      ],
+      "inputs": "none",
+      "note": "Numerical finrank statements explicitly require a nontrivial ring; the free-basis statements also cover the trivial ring.",
+      "source_marker": "Then $A_n=R\\oplus V_n$"
+    },
+    {
+      "title": "Imaginary doubled elements and their scalar/imaginary coordinate splitting",
+      "statements": [
+        "ImaginaryPair",
+        "ImaginaryLeft",
+        "ScalarImaginaryModuleEquiv"
+      ],
+      "inputs": "none",
+      "label": "eq:imaginary-splitting"
+    },
+    {
+      "title": "Intermediate doubled-product expansion before scalar/imaginary splitting",
+      "statements": [
+        "AlternatingPairExpanded"
+      ],
+      "inputs": "none",
+      "label": "eq:cross-expanded"
+    },
+    {
+      "title": "The square-root hypothesis supplies all required inverse data",
+      "statements": [
+        "ChooseKernelParameters"
+      ],
+      "inputs": "none",
+      "note": "The square-root identity is an ordinary source hypothesis in the alias, rather than an additional theorem being assumed.",
+      "label": "eq:coefficient-hypothesis"
+    },
+    {
+      "title": "Actual tensor scalar extension and its coordinate multiplication, involution, pairing and alternation",
+      "statements": [
+        "MapMultiply",
+        "MapPairing",
+        "MapAlternating",
+        "ScalarExtensionPureTensors",
+        "ScalarExtensionInverseBasis",
+        "ScalarExtensionInclusion",
+        "ScalarExtensionRightScalars",
+        "ScalarExtensionRecovery",
+        "ScalarExtensionBilinear",
+        "ScalarExtensionMultiplication",
+        "ScalarExtensionConjugation",
+        "ScalarExtensionAlternating",
+        "ScalarExtensionPairing",
+        "ImaginaryScalarExtensionEquivalence",
+        "ScalarExtensionImaginaryRange"
+      ],
+      "inputs": "none",
+      "source_marker": "The pairing is extended $S$-bilinearly",
+      "note": "The source’s literal Aₙ⊗_R S and Vₙ⊗_R S are identified with the actual program coordinate modules. The proved pure-tensor map, standard-basis inverse, natural S action, unique operation extensions and scalar recovery supply this correspondence for every commutative R-algebra S; finite generation of S is needed for the counted algorithm, not for these structural identifications."
+    },
+    {
+      "title": "Linear retraction and coefficientwise recovery of included base-ring elements",
+      "statements": [
+        "RetractsScalars",
+        "ProjectMap"
+      ],
+      "inputs": "none",
+      "source_marker": "Since $\\pi(r1)=r$"
+    },
+    {
+      "title": "Fixed finite coefficient representations containing the unit",
+      "statements": [
+        "CoefficientModelExists",
+        "UnitCoefficientModelExists"
+      ],
+      "inputs": "none",
+      "note": "A coordinate section is chosen for fixed data; no linear independence of the generators is assumed.",
+      "source_marker": "Choose $R$-module generators $\\zeta_1=1"
+    },
+    {
+      "title": "A separated coefficient formula with 1≤β_S≤d² and correct reconstruction",
+      "statements": [
+        "CoefficientFormulaExists",
+        "DecodeCoefficientFormulaProduct",
+        "CoefficientFormulaBilinearRank"
+      ],
+      "inputs": "none",
+      "label": "eq:coefficient-decomposition"
+    },
+    {
+      "title": "Fusion of coefficient products in the nonrecursive bilinear map",
+      "statements": [
+        "CoefficientFormulaListFusion",
+        "NonrecursiveGeneralFusion"
+      ],
+      "inputs": "none",
+      "label": "eq:general-fusion"
+    },
+    {
+      "title": "Vanishing level-one alternating product and the level-two base formula",
+      "statements": [
+        "AlternatingOne",
+        "BaseTwoCorrect"
+      ],
+      "inputs": "none",
+      "source_marker": "The module $V_1^S$ is free of rank one over $S$"
+    },
+    {
+      "title": "Actual recursive, two-call and one-call multiplication programs",
+      "statements": [
+        "PackedKernelProgramAlternating",
+        "PackedMultiplicationProgramCorrect",
+        "PackedOneMultiplicationProgramCorrect",
+        "BranchRootAlternatingCorrect",
+        "BranchRootMultiplyCorrect",
+        "BranchRootProgramCorrect",
+        "BranchMultiplicationProgramCorrect",
+        "BranchPreparedMultiplicationCorrect",
+        "SourceRootPolicyAdmissible"
+      ],
+      "inputs": "none",
+      "label": "alg:multiplication",
+      "note": "The packed programs realize the two-call and top-level one-call roots; the Branch programs realize AltR_n with all three branches at every level."
+    },
+    {
+      "title": "Per-call arithmetic table and its bounds",
+      "statements": [
+        "CallAdditionTableTotal",
+        "CallFixedTableTotal",
+        "CallConstantAbsorption",
+        "CallTableBound",
+        "PackedFusionCallBound"
+      ],
+      "inputs": "none",
+      "label": "eq:call-bound"
+    },
+    {
+      "title": "Two-call root arithmetic table and its bounds",
+      "statements": [
+        "RootTableTotal",
+        "RootConstantsDominated",
+        "RootTableBound"
+      ],
+      "inputs": "none",
+      "label": "eq:root-bound"
+    },
+    {
+      "title": "Binary-tree call multiplicities and both product sums",
+      "statements": [
+        "KernelLevelCallsFormula",
+        "RootLevelCallsFormula",
+        "TwoRootProductSumFormula",
+        "OneRootProductSumFormula"
+      ],
+      "inputs": "none",
+      "source_marker": "\\emph{Counting calls.}"
+    },
+    {
+      "title": "Actual full-product reconstruction overhead and prepared-weight accounting",
+      "statements": [
+        "PackedMultiplicationProgramCounts",
+        "PackedOneMultiplicationProgramCounts",
+        "WeightPreparedCounts"
+      ],
+      "inputs": "none",
+      "source_marker": "\\emph{Reconstruction and weights.}"
+    },
+    {
+      "title": "Executed weight preparation, exact counts and shared lower-level tables",
+      "statements": [
+        "WeightScheduleCounts",
+        "WeightsProgramCorrect",
+        "WeightAllLevelsCorrect"
+      ],
+      "inputs": "none",
+      "source_marker": "preparing the weights\nforms $2^{j-1}$ new entries"
+    },
+    {
+      "title": "The specialized quadratic-extension one-call rank polynomial",
+      "statements": [
+        "QuadraticExtensionSharpRanks",
+        "QuadraticRootRanks",
+        "RealTowerSharpRanks",
+        "FiniteFieldTowerSharpRanks"
+      ],
+      "inputs": "none",
+      "label": "eq:field-one-call-bound",
+      "note": "Equation (4.7) for every n≥1 and all nonzero parameters."
+    },
+    {
+      "source_marker": "The \\emph{real quasilinear schedule} is Algorithm~\\ref{alg:multiplication} with",
+      "title": "The counted standard-real schedule and its octonion base case",
+      "statements": [
+        "OctonionLeafProgramAlternating",
+        "OctonionLeafProgramCounts",
+        "StandardMultiplicationCorrect",
+        "StandardMultiplicationClosedCounts",
+        "StandardBenchmarkEvaluation",
+        "StandardMultiplicationSmallCounts"
+      ],
+      "inputs": "none",
+      "note": "The linked witnesses include the actual 243-operation leaf and the fully executed multiplication program of Appendix A.3."
+    },
+    {
+      "label": "tab:operation-counts",
+      "title": "Every printed arithmetic-table entry for all three schedules",
+      "statements": [
+        "PaperRealOperationCountTable",
+        "DirectMultiplicationProgramCorrect",
+        "CariowMultiplicationProgramCorrect",
+        "StandardMultiplicationCorrect"
+      ],
+      "inputs": "none",
+      "note": "The literal Lean table checks all 90 arithmetic entries and the ten dimension labels, using counters of the actual programs. It makes no claim about measured running times."
+    },
+    {
+      "source_marker": "column $E$ is omitted for readability and equals $T-M-A$",
+      "title": "Fine fixed-scalar charges, including all exceptional small dimensions",
+      "statements": [
+        "DirectMultiplicationProgramCounts",
+        "CariowBenchmarkCounts",
+        "CariowBenchmarkSmallCounts",
+        "StandardMultiplicationClosedCounts",
+        "StandardMultiplicationSmallCounts"
+      ],
+      "inputs": "none",
+      "note": "Direct E is zero; CC E is three at N=2 and 2N at higher dimensions; QL E vanishes through N=8 and then has the displayed signed polynomial. Fine costs exclude the source’s free zero/sign scalars."
+    },
+    {
+      "source_marker": "For $N\\le8$, the quasilinear entries for $M$ equal the bound",
+      "title": "Equality with the general one-call count at small levels and strict octonion-base improvement thereafter",
+      "statements": [
+        "BenchmarkSmallOneCallCounts",
+        "BenchmarkOctonionProductSaving"
+      ],
+      "inputs": "none",
+      "note": "The exact saving at every N≥16 is 9N/8; the claim concerns variable multiplications."
+    },
+    {
+      "source_marker": "Based on the operation counts of Theorem~\\ref{thm:real-counts} and",
+      "title": "The two approximate operation-count ratios at dimension 1024",
+      "statements": [
+        "BenchmarkOperationRatiosAt1024"
+      ],
+      "inputs": "none",
+      "note": "Exact rational intervals verify the stated one-decimal approximations 18.0 for direct/QL and 1.9 for direct/CC. The surrounding empirical timing ratios are outside these Lean statements."
+    },
+    {
+      "label": "eq:CD-product",
+      "title": "The exact doubled product, involution and scalar norm recursion",
+      "statements": [
+        "CayleyDicksonPairProduct",
+        "CayleyDicksonPairConjugate",
+        "CayleyDicksonPairNorm"
+      ],
+      "inputs": "none",
+      "note": "Direct four-input pair formulas expose the cited McCrimmon equations(6.2)–(6.4). The selected PDF comparison below records the older source’s preceding inline product discrepancy; the main paper and Lean use its numbered equation(6.2)."
+    },
+    {
+      "title": "Bilinear complexity is the rank of the actual multiplication tensor",
+      "source_marker": "which over a field is the usual\ntensor rank.",
+      "statements": [
+        "MultiplicationTensorRankIff"
+      ],
+      "inputs": "none",
+      "note": "The tensor is the literal standard-basis structure-constant element of Aₙ*⊗(Aₙ*⊗Aₙ). Its rank is the minimum number of decomposable three-factor summands; finiteness and attainment of the minimum are proved. Contraction identifies each tensor summand with the corresponding product of separate input linear forms."
+    },
+    {
+      "title": "The introductory direct-recursion multiplication count",
+      "source_marker": "The defining product contains four\nproducts in $A_{n-1}$",
+      "statements": [
+        "CayleyDicksonPairProduct",
+        "DirectBenchmarkRecurrences",
+        "DirectMultiplicationProgramCorrect",
+        "DirectMultiplicationProgramCounts"
+      ],
+      "inputs": "none",
+      "note": "The four-term doubling formula is proved for arbitrary parameters. For the standard tower in the introductory comparison, the actual direct evaluator has M=N² and satisfies M(n+1)=4M(n), starting at M(0)=1. These are counts of the prescribed evaluator, not a lower bound on every multiplication algorithm."
+    },
+    {
+      "title": "The uniform Cariow–Cariowa multiplication budget in the introduction",
+      "source_marker": "The uniform Cariow--Cariowa method uses $N(N-1)/2+2$ real",
+      "statements": [
+        "CariowMultiplicationProgramCorrect",
+        "CariowMultiplicationProgramCounts",
+        "CariowProductBudgetClosed",
+        "CariowBenchmarkCounts",
+        "CariowSourceMatrixFactorization",
+        "CariowProgramSourceProduct",
+        "CariowPublishedArithmeticCounts",
+        "CariowPublishedDimension256"
+      ],
+      "inputs": "none",
+      "note": "The complete real program has the original M=N(N−1)/2+2 budget. Its actual signed matrix/Hadamard procedure is now compared with the preserved2015 primary PDF below. Normalization movement is proved, the original convention omits fixed powers-of-two scalings, and two N=256 table errors are recorded. The main paper and Lean use the correct formula values."
+    },
+    {
+      "title": "Every real and odd-characteristic finite-field tower satisfies the hypotheses",
+      "source_marker": "These conditions are satisfied by every",
+      "statements": [
+        "RealCoefficientRootSquare",
+        "FiniteQuadraticSquares",
+        "RealTowerResources",
+        "FiniteFieldTowerResources",
+        "RealMultiplicationTensorRanks",
+        "FiniteFieldMultiplicationTensorRanks"
+      ],
+      "inputs": "none",
+      "note": "For the reals, the roots are explicit in ℂ; for an odd-characteristic finite field, every element becomes a square in a degree-two extension. The resource proofs choose that extension once before all levels and keep the nonzero-parameter condition. The tensor-rank witnesses apply to the actual three-factor multiplication tensor."
+    },
+    {
+      "title": "The introductory leaf-improved rank bound",
+      "source_marker": "improves this to $(36n-69)2^{n-3}+10$ for",
+      "statements": [
+        "LeafImprovedBilinearBound",
+        "ParameterizedMultiplicationRanks",
+        "FiniteFieldLeafImprovedRanks",
+        "BenchmarkOctonionProductSaving"
+      ],
+      "inputs": "none",
+      "note": "The bound (36n−69)2^(n−3)+10 for n≥4 holds over ℝ and every odd-characteristic finite field for all nonzero parameters; for the standard real schedule the variable-product count equals it, a saving of 9N/8 over (4.7)."
+    },
+    {
+      "title": "The scalar, complex, quaternion and octonion members in their literal presentations",
+      "source_marker": "produces the familiar algebras $A_1",
+      "statements": [
+        "ClassicalScalarEquivalence",
+        "ClassicalComplexEquivalence",
+        "ClassicalQuaternionEquivalence",
+        "ClassicalOctonionEquivalence"
+      ],
+      "inputs": "none",
+      "note": "A₀ is identified with R by evaluation at the unique index. A₁(ℝ) is identified with literal complex numbers; A₂(R) with Mathlib’s quaternion algebra in the source order 1,i,j,ij; A₃(R) with the explicitly defined usual doubling of that quaternion algebra. Each proved linear equivalence has the specified inverse and preserves the actual unit, multiplication and conjugation. The octonion unit is (1,0); its product is (ac−d*b, da+bc*), rather than pointwise pair multiplication. The scalar, quaternion and quaternion-double statements hold over every commutative ring."
+    },
+    {
+      "title": "The standard complex tower and the normalized all+1 coordinate tower",
+      "source_marker": "identifies the standard Cayley--Dickson doubling parameter $-1$ with their\nnormalized parameter $1$.",
+      "statements": [
+        "ComplexSplitTowerEquivalence",
+        "RescaleTowerEquivalence",
+        "RescaleTowerScalar",
+        "RescaleTowerRealPart",
+        "RescaleTowerPairing",
+        "RescaleTowerAlternating"
+      ],
+      "inputs": "none",
+      "note": "A direct proof rescales the second half by i at every doubling; the explicit inverse uses −i. The resulting ℂ-linear equivalence preserves the unit, scalar coordinate, coefficient-linear involution, actual bilinear products, weighted bilinear pairing and alternating product. Its target uses the specified Cayley–Dickson product with all parameters+1. This proves the paper’s coordinate-normalization claim; identifying that target with the older Brown–Hopkins matrix presentation remains a separate unverified comparison."
+    },
+    {
+      "title": "The local trace-zero, commutator and trace-pairing normalizations",
+      "label": "rem:brown--hopkins",
+      "statements": [
+        "ImaginaryTraceZero",
+        "AlternatingCommutatorNormalization",
+        "ImaginaryTracePairing",
+        "TraceIdentity",
+        "BrownHopkinsVectorNormalization",
+        "BrownHopkinsCoordinatesInverse",
+        "BrownHopkinsCoordinatesEquivalence",
+        "BrownHopkinsTraceCoordinates",
+        "BrownHopkinsTraceZero",
+        "ProductRealPartImaginary",
+        "BrownHopkinsTraceProductCoordinates",
+        "BrownHopkinsImaginaryTraceForm",
+        "BrownHopkinsMatrixMultiplication",
+        "BrownHopkinsAlgebraEquivalence"
+      ],
+      "inputs": "none",
+      "note": "Local trace and commutator factors and an explicit normalized matrix-coordinate comparison now have proofs. The primary 1992 author abstract is mapped separately below. Its input S product is normalized explicitly; the unscaled iteration and precise 1995 theorem texts are not certified."
+    },
+    {
+      "source_marker": "Although the reduction requires $R$-valued operands",
+      "title": "A two-call step with ρ_n∈R keeps base-ring operands",
+      "statements": [
+        "BaseRingTransformedOperands",
+        "GeneralTwoCallRankStep"
+      ],
+      "inputs": "none",
+      "note": "For X∈V_n over R and ρ_n the image of r∈R, u±ρ_n s is the image of the imaginary vector u±rs over R."
+    },
+    {
+      "label": "eq:field-square-bound",
+      "title": "The square-parameter bound (4.8)",
+      "statements": [
+        "SquareParameterRanks",
+        "SquareParameterRootRanks",
+        "SquareParameterRecurrence",
+        "RealPositiveParameterRanks",
+        "StandardFiniteFieldSquareRank"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "eq:real-input-products",
+      "title": "The base-ring call count (4.9) and the kernel count M_k",
+      "statements": [
+        "QuadraticRootRanks",
+        "QuadraticKernelProductRanks",
+        "KernelLevelTwoRanks",
+        "LevelTwoAlternatingRank",
+        "GeneralOneCallRankStep",
+        "GeneralTwoCallRankStep",
+        "RankExtensionChildDecode",
+        "RankExtensionOutputDecode"
+      ],
+      "inputs": "none",
+      "note": "The counts are proved as bilinear-rank bounds: one-call steps when μ_n is a nonsquare in F and two base-ring steps when it is a square."
+    },
+    {
+      "label": "eq:kernel-counts",
+      "title": "Closed forms of the complex kernel counts",
+      "statements": [
+        "StandardComplexKernelClosedCounts",
+        "StandardComplexKernelFineTotal"
+      ],
+      "inputs": "none"
+    },
+    {
+      "label": "rem:leaf-rank",
+      "title": "Arithmetic of the leaf improvement",
+      "statements": [
+        "LeafRankRemark",
+        "BenchmarkOctonionProductSaving",
+        "BenchmarkSmallOneCallCounts",
+        "StandardMultiplicationClosedCounts"
+      ],
+      "inputs": "none",
+      "note": "The last sentence, that the schedule never enters the kernel over K when every μ_k with k≥3 is a square, describes the choice of branches; the proofs of (4.8) use only base-ring steps."
+    },
+    {
+      "source_marker": "$S=\\mathbb F_q[\\iota]/(\\iota^2+1)$, the formula",
+      "title": "The finite-field coefficient algebra satisfies the hypotheses of Section 3",
+      "statements": [
+        "FiniteFieldCoefficientAlgebra"
+      ],
+      "inputs": "none"
+    },
+    {
+      "source_marker": "Counting each product of complex",
+      "title": "Real multiplication counts over ℂ at N=1024",
+      "statements": [
+        "ComplexScheduleProductCounts",
+        "StandardComplexKernelClosedCounts"
+      ],
+      "inputs": "none"
+    },
+    {
+      "source_marker": "$2^{-52}$ of the zero divisors",
+      "title": "Zero divisors of the standard tower",
+      "statements": [
+        "StandardZeroDivisorPair"
+      ],
+      "inputs": "none"
+    }
+  ],
+  "reviewed_sections": [
+    {
+      "id": "introductory-mathematical-framework",
+      "title": "The abstract, introductory mathematical framework and main theorem",
+      "start_marker": "\\begin{abstract}",
+      "end_marker": "\\section{Scalar and imaginary parts of Cayley--Dickson multiplication}",
+      "scope": "The recursive construction, dimension and direct-evaluation comparison, fixed coefficient algebra, uniform algorithm, bilinear and tensor-rank consequences, the real and finite-field cases, and the leaf-improved bound. Historical identifications, unused literature comparisons and implementation claims have separate entries below.",
+      "findings": [
+        "The coordinate product uses μ(k) for the source μₖ at k≥1; μ(0) is unused. The full module has an explicit standard basis over every commutative ring. Numerical finrank=2ⁿ additionally states Nontrivial R, while the free-basis assertion also covers the zero ring.",
+        "The main alias fixes R, S and its finite R-module structure before the level. It retains invertibility of two, unit doubling parameters at positive levels, square roots only from level3, and an R-linear π with π(1)=1. The time and space constants precede every n and the variable operands.",
+        "The conclusion concerns actual base-ring arithmetic instructions. SeparatedProducts certifies that each variable multiplication pairs fixed linear forms in the two separate original operands. The companion tensor statement identifies the resulting linear-form bound with the numerical rank of the literal multiplication tensor.",
+        "The real proof uses one fixed ℂ/ℝ and explicit roots for parameters of either sign. The finite-field proof chooses one degree-two extension before all parameter roots and levels. The bound (9n−15)2^(n−1)+10 holds for every n≥1 and every choice of nonzero parameters, and the leaf-improved bound (36n−69)2^(n−3)+10 for every n≥4.",
+        "The standard direct program realizes M=N² and its four-child recurrence. The formalized uniform Cariow–Cariowa program realizes M=N(N−1)/2+2. These are prescribed algorithm counts, and the paper’s quasilinear theorem makes no matching lower-bound or overall optimality claim.",
+        "The familiar initial members have literal linear equivalences preserving the unit, product and conjugation. The complex parameter change from all−1 to all+1 also has an explicit proved equivalence, with inverse, scalar-coordinate, pairing and alternating-product identities. The separate identification of this normalized target with the Brown–Hopkins matrix presentation remains unverified; it is not a theorem input."
+      ],
+      "statements": [
+        "BenchmarkLargeComparisons",
+        "BenchmarkOctonionProductSaving",
+        "BenchmarkSmallOneCallCounts",
+        "CariowMultiplicationProgramCorrect",
+        "CariowProductBudgetClosed",
+        "CariowProgramSourceProduct",
+        "CariowPublishedArithmeticCounts",
+        "CariowSourceMatrixFactorization",
+        "CayleyDicksonPairProduct",
+        "ClassicalComplexEquivalence",
+        "ClassicalOctonionEquivalence",
+        "ClassicalQuaternionEquivalence",
+        "ClassicalScalarEquivalence",
+        "ComplexSplitTowerEquivalence",
+        "CoordinateModuleFinrank",
+        "CoordinateModuleFree",
+        "DirectBenchmarkRecurrences",
+        "DirectMultiplicationProgramCounts",
+        "FiniteFieldLeafImprovedRanks",
+        "FiniteFieldMultiplicationTensorRanks",
+        "FiniteFieldTowerResources",
+        "FiniteFieldTowerSharpRanks",
+        "FiniteQuadraticSquares",
+        "LeafImprovedBilinearBound",
+        "ParameterizedMultiplicationRanks",
+        "QuadraticExtensionSharpRanks",
+        "QuasilinearMultiplication",
+        "QuasilinearMultiplicationTensorRank",
+        "RealCoefficientRootSquare",
+        "RealMultiplicationTensorRanks",
+        "RealTowerResources",
+        "RealTowerSharpRanks",
+        "RescaleTowerAlternating",
+        "RescaleTowerEquivalence",
+        "RescaleTowerPairing",
+        "RescaleTowerRealPart",
+        "RescaleTowerScalar",
+        "StandardRealMultiplicationTensorRank"
+      ]
+    },
+    {
+      "id": "scalar-and-imaginary-identities",
+      "title": "Scalar and imaginary identities",
+      "start_marker": "\\section{Scalar and imaginary parts of Cayley--Dickson multiplication}",
+      "end_marker": "\\section{A two-call recursion}",
+      "scope": "Coordinate definitions, involution, pairing, imaginary products and scalar/imaginary reconstruction in Section 2.",
+      "findings": [
+        "The recursive product, conjugation and pairing in Basic use the source’s parameter sign and concatenated basis. CoordinateModules supplies the free bases and dimensions.",
+        "PairingWeightFormula and QuadraticWeightFormula express both source sums, with the same recursive weight signs. The polarization identity is expressed without division.",
+        "The involution, imaginary-square identity, pure-product decomposition and alternating-map properties have separate exact aliases, so each assertion in the two lemmas can be reviewed independently.",
+        "The displayed doubling and norm recursions now have direct pair-formula witnesses. The cited McCrimmon1985 Section6 is compared separately in the same guide, with its preserved page, exact hypotheses and printed operand-order discrepancy recorded."
+      ],
+      "statements": [
+        "ConjugateMultiply",
+        "QuadraticIdentity",
+        "ImaginarySquare",
+        "PairingWeightFormula",
+        "QuadraticWeightFormula",
+        "ImaginaryProduct",
+        "AlternatingIsImaginary",
+        "AlternatingBilinear",
+        "AlternatingAlternating",
+        "ScalarImaginaryProduct",
+        "CayleyDicksonPairProduct",
+        "CayleyDicksonPairConjugate",
+        "CayleyDicksonPairNorm"
+      ]
+    },
+    {
+      "id": "recursive-formulas-and-coefficients",
+      "title": "The recursive formulas and coefficient hypotheses",
+      "start_marker": "\\section{A two-call recursion}",
+      "end_marker": "\\section{Arithmetic complexity and tensor rank}",
+      "scope": "The doubled-product expansion, two-call and one-call identities, scalar extension, coefficient formula and recursive correctness in Section 3.",
+      "findings": [
+        "Recursion uses Lean level n+1 for the source’s doubled level. AlternatingPairExpanded records the intermediate expansion with unrestricted second halves, before DoubledAlternating splits them into scalar and imaginary parts.",
+        "TwoCallFormula displays the half and inverse-root identities explicitly. ChooseKernelParameters constructs those inverses from the source’s unit and square-root assumptions.",
+        "OneCallRoot requires exactly the two stated recovery maps. The higher-level one-call program checks the recovery identities only at its current root.",
+        "The coefficient representation need not be unique. CoefficientFormula uses fixed linear input forms and fixed output weights, and the fusion statements reconstruct every represented product.",
+        "The optimized actual programs and the direct scalar-extension evaluator have distinct correctness aliases; the latter alone is not used to claim the sharp operation counts.",
+        "ScalarExtension.lean realizes the actual source tensor products, using the canonical finite-coordinate equivalence. Its pure-tensor formula is a⊗s↦s·algebraMap(a), and its inverse is the literal sum of standard basis vectors tensored with their S coordinates. The paper-order map also intertwines the natural right S action; the coefficient-first version is packaged as an S-linear equivalence.",
+        "ScalarExtensionMultiplication, ScalarExtensionConjugation, ScalarExtensionPairing and ScalarExtensionAlternating prove unique extensions with the source’s pure-tensor formulas and equality with the operations already executed in S-valued coordinates. The bilinear extensions are explicitly S-bilinear for the natural tensor action. Conjugation fixes every S coefficient. ScalarExtensionRecovery proves that applying π to a⊗s recovers π(s)a.",
+        "ImaginaryScalarExtensionEquivalence supplies the actual Vₙ⊗_R S coordinate equivalence and its commuting inclusion diagram. ScalarExtensionImaginaryRange identifies its image with the full conjugate(x)=−x subspace under the paper’s inverse-of-two hypothesis, including n=0. The proof uses the split zero-coordinate submodule and requires no flatness assumption on S."
+      ],
+      "statements": [
+        "AlternatingPairExpanded",
+        "DoubledAlternating",
+        "TwoCallFormula",
+        "OneCallRoot",
+        "ChooseKernelParameters",
+        "NonrecursiveGeneralFusion",
+        "RecursiveAlternatingCorrect",
+        "CoefficientMultiplyCorrect",
+        "PackedMultiplicationProgramCorrect",
+        "PackedOneMultiplicationProgramCorrect",
+        "ScalarExtensionPureTensors",
+        "ScalarExtensionInverseBasis",
+        "ScalarExtensionInclusion",
+        "ScalarExtensionRightScalars",
+        "ScalarExtensionRecovery",
+        "ScalarExtensionBilinear",
+        "ScalarExtensionMultiplication",
+        "ScalarExtensionConjugation",
+        "ScalarExtensionAlternating",
+        "ScalarExtensionPairing",
+        "ImaginaryScalarExtensionEquivalence",
+        "ScalarExtensionImaginaryRange"
+      ]
+    },
+    {
+      "id": "arithmetic-rank-and-storage",
+      "title": "Arithmetic, bilinear rank and coefficient storage",
+      "start_marker": "\\section{Arithmetic complexity and tensor rank}",
+      "end_marker": "\\section{Implementation and benchmarks}",
+      "scope": "The general arithmetic-count theorem, its quasilinear and bilinear corollaries, the field specializations, and the linear coefficient-storage proposition in Section 4.",
+      "findings": [
+        "The sharp source-level evaluation statements construct actual program data from the original coefficient hypotheses. Their counters include weight preparation and installation, and preserve the signed product polynomials using integer expressions.",
+        "The general and one-call rank bounds use the original algebraic input data; compiled program correctness and separation are proved rather than assumed certificates.",
+        "The real and finite-field corollary is divided into time/storage, existence of a common extension, the quadratic coefficient formula, and the specialized rank bounds.",
+        "For a quadratic extension, (4.7) needs no condition on the top parameter: the rank proofs use the one-call root at levels where μ_k is a nonsquare in F and two base-ring calls where it is a square. The square case (4.8) uses base-ring calls at every level.",
+        "Depth-first program frames, saved outputs, shared coefficient pools and preparation arrays are included in the linear storage witnesses. The source’s separate recursion-control machine words are outside the coefficient count.",
+        "The source’s tensor-rank interpretation is now explicit. Arithmetic/BilinearTensors.lean uses the actual U*⊗(V*⊗W), proves every tensor has a finite decomposition into pure three-factor summands, and proves the least length is attained. Numerical rank≤r is equivalent to such a decomposition; an empty-set default is not used.",
+        "The canonical contraction equivalence is proved for arbitrary input modules supplied with finite bases, over any commutative ring and with independent universes for modules and basis index types. A pure tensor contracts to (L(x)M(y))w. Thus the general finite-free identification, and not only a coordinate specialization, is available.",
+        "TensorRank.lean defines T_Aₙ from the actual standard-basis multiplication structure constants and proves that its numerical rank bounds coincide exactly with the existing linear-form bounds. The generic quasilinear, chosen-formula two-call/one-call, real and finite-field bounds all have companion statements about this tensor. Top-parameter conditions, direct small cases and q≡3 mod4 are retained.",
+        "All transferred formulas remain upper bounds. The new rank definition does not add an overall optimality claim or a matching lower bound absent from the source."
+      ],
+      "statements": [
+        "BranchArithmeticCounts",
+        "BranchArithmeticSourceEvaluation",
+        "BranchBaseNodeCounts",
+        "BranchRootProgramLinearBounds",
+        "BranchRootProgramVariableProducts",
+        "FieldExtensionResources",
+        "FiniteFieldMultiplicationTensorRanks",
+        "FiniteFieldTowerResources",
+        "FiniteFieldTowerSharpRanks",
+        "MultiplicationTensorRankIff",
+        "PairingWeightTotalLength",
+        "QuadraticKernelProductRanks",
+        "QuadraticRootRanks",
+        "QuasilinearMultiplication",
+        "QuasilinearMultiplicationTensorRank",
+        "RealMultiplicationTensorRanks",
+        "RealTowerResources",
+        "RealTowerSharpRanks",
+        "SharpArithmeticSourceEvaluation",
+        "SharpBilinearSourceBound",
+        "SharpMultiplicationTensorSourceBound",
+        "SharpOneArithmeticSourceEvaluation",
+        "SharpOneBilinearSourceBound",
+        "SharpOneMultiplicationTensorSourceBound",
+        "SharpPreparedMultiplicationStorage",
+        "SharpPreparedOneMultiplicationStorage",
+        "SharpPreparedSmallCounts",
+        "SquareParameterRanks",
+        "StandardFiniteFieldMultiplicationTensorRank",
+        "StandardRealMultiplicationTensorRank"
+      ]
+    },
+    {
+      "id": "real-schedule-appendix",
+      "title": "Appendix A: the octonion base case, exact counts, comparisons and the leaf-improved bound",
+      "start_marker": "\\section{Real base case and exact counts}",
+      "end_marker": "\\printbibliography",
+      "scope": "The counting conventions, the octonion leaf identity and its real evaluation, the real quasilinear schedule and its exact counts, the direct and Cariow–Cariowa counts, the table and comparisons, and the leaf-improved bilinear bound with its transport lemma.",
+      "findings": [
+        "The fine convention charges additions and variable products, and charges a fixed scalar only outside 0, 1 and −1; multiplication by ι is a coordinate exchange with a sign change. It is distinct from the unit-cost model of Section 4, and the linked aliases use Program.fineCost and Program.fineFixedScalarProducts.",
+        "Theorem A.1 is proved symbolically over every field of characteristic other than 2 containing ι, through the commutative-ring statement OctonionLeafCorrect; the verification script named in the source is not used.",
+        "Theorem A.2 is proved for one concrete program in the Arithmetic.Program model whose four counters equal the closed forms (A.2) for n≥4 and the small triples for n≤3.",
+        "PaperRealOperationCountTable checks all ninety table entries from the counters of the actual direct, Cariow–Cariowa and quasilinear programs, each with its own correctness theorem.",
+        "Theorem A.5 is proved for an arbitrary field of characteristic other than 2 with the stated quadratic extension, and separately over ℝ and every odd-characteristic finite field."
+      ],
+      "statements": [
+        "OctonionLeafTheorem",
+        "Octonion243Evaluation",
+        "StandardMultiplicationClosedCounts",
+        "StandardMultiplicationSmallCounts",
+        "StandardBenchmarkEvaluation",
+        "DirectMultiplicationProgramCounts",
+        "CariowBenchmarkCounts",
+        "PaperRealOperationCountTable",
+        "BenchmarkThresholds",
+        "LeafImprovedBilinearBound",
+        "BaseCaseTransport",
+        "LeafRankRemark"
+      ]
+    },
+    {
+      "id": "operation-count-ratio-remark",
+      "title": "The operation-count ratios in the performance discussion",
+      "start_marker": "Based on the operation counts of Theorem~\\ref{thm:real-counts} and",
+      "end_marker": "Thus the total operation counts in",
+      "scope": "The two approximate ratios of arithmetic-operation counts in the discussion of the real benchmarks; the interspersed measured-time comparisons are outside the Lean claim.",
+      "findings": [
+        "The complete table has exact totals 2096128 for direct, 1079300 for Cariow–Cariowa and 116328 for the quasilinear schedule at N=1024. BenchmarkOperationRatiosAt1024 bounds direct/QL strictly between 17.95 and 18.05 and direct/CC strictly between 1.85 and 1.95, verifying the stated one-decimal approximations 18.0 and 1.9.",
+        "This arithmetic statement does not prove that the C implementations attain these operation schedules or establish the reported timing ratios."
+      ],
+      "statements": [
+        "PaperRealOperationCountTable",
+        "BenchmarkOperationRatiosAt1024"
+      ]
+    },
+    {
+      "id": "outlook-mathematical-conclusions",
+      "title": "The mathematical conclusions and limits in the outlook",
+      "start_marker": "\\section{Outlook and future work}",
+      "end_marker": "\\section{Statements and disclosures}",
+      "scope": "The opening mathematical conclusions of Section6 and their explicit limits. The subsequent questions and prospective numerical or software improvements are research directions.",
+      "findings": [
+        "The repeated O(N log N) arithmetic and bilinear upper bounds and O(N) auxiliary-coefficient bound are the conclusions of the same exact main and tensor-rank witnesses; they introduce no stronger hypotheses or conclusions.",
+        "The source expressly leaves overall optimality and a matching lower bound open. The formalized comparison and addition lower bounds elsewhere in this project do not assert optimality of the entire multiplication algorithm.",
+        "Forward-error analysis, cache behavior, accelerators and end-to-end application gains are future work in the source. Neither the exact-ring arithmetic programs nor their instruction counts claim those numerical or empirical conclusions."
+      ],
+      "statements": [
+        "QuasilinearMultiplication",
+        "QuasilinearMultiplicationTensorRank",
+        "QuasilinearBilinearComplexity",
+        "SharpPreparedMultiplicationStorage",
+        "SharpPreparedOneMultiplicationStorage"
+      ]
+    },
+    {
+      "id": "local-trace-and-parameter-normalizations",
+      "title": "The coordinate content of the trace and commutator comparison",
+      "start_marker": "\\begin{remark}[Relation to Brown--Hopkins]",
+      "end_marker": "\\subsection{A fixed coefficient algebra}",
+      "scope": "The explicit scalar-involution trace, imaginary subspace, commutator factor and bilinear trace pairing used in the mathematical comparison, together with the directly proved complex parameter normalization mentioned in the introduction. It does not certify the older matrix presentation or the cited theorem texts.",
+      "findings": [
+        "TraceIdentity identifies x+conjugate(x) with the scalar2Re(x). Under the explicit inverse-of-two hypothesis, ImaginaryTraceZero identifies the kernel of that trace with the source Vₙ.",
+        "AlternatingCommutatorNormalization proves xy−yx=2(x×ₙy), on all coordinates. For imaginary inputs, ImaginaryTracePairing proves2Re(xy)=−2⟨x,y⟩. These fix the local factors and sign over the source commutative base ring without an associativity premise.",
+        "ComplexSplitTowerEquivalence rescales each second half by i, with inverse −i, to carry the all−1 complex tower to the all+1 tower. It preserves the source coefficient-linear involution, scalar coordinate and weighted bilinear pairing. This is a bilinear comparison and does not complex-conjugate coefficients.",
+        "The general parameter-changing map and its actual inverse were already proved in TowerScaling for the cited technical note. The normalization statement instantiates that map; the scalar-coordinate and weighted-pairing identities are now explicit as well.",
+        "The Brown–Hopkins1995 publisher returned HTTP403, and the retrieved OpenAlex record lists no open copy. Bibliographic and retrieval metadata are preserved under sources/literature/BrownHopkins1992 and BrownHopkins1995. Those records are not primary full text. Identifying its matrix product and trace conventions with this coordinate model remains unverified; no literature theorem is assumed by these proofs."
+      ],
+      "statements": [
+        "TraceIdentity",
+        "ImaginaryTraceZero",
+        "AlternatingCommutatorNormalization",
+        "ImaginaryTracePairing",
+        "RescaleTowerRealPart",
+        "RescaleTowerPairing",
+        "ComplexSplitTowerEquivalence",
+        "RescaleTowerEquivalence"
+      ]
+    },
+    {
+      "id": "cariow-primary-source-comparison",
+      "title": "The cited uniform comparison method in its original publication",
+      "start_marker": "The uniform Cariow--Cariowa method uses $N(N-1)/2+2$ real",
+      "end_marker": "Work aiming to accelerate high-dimensional",
+      "scope": "The cited2015 standard Cayley–Dickson matrix procedure and M,A budgets, compared with the actual formalized baseline. Other historical algorithms and runtime claims are separate.",
+      "findings": [
+        "The original publisher/archive PDF is preserved with its hash and four-page count. Printed pp.37–38 were inspected as images; selected passages are checked and rendered below.",
+        "Actual matrices B,U,C,E,H identify the right product, unsigned XOR product, sparse correction, scalar-row sign and butterfly transform. The proved decomposition is EB=U−2C and the diagonalization is U=H diag(N⁻¹Hy) H.",
+        "The full executed baseline computes E(H(Hx⊙(N⁻¹Hy))−2Cx). The proof justifies moving normalization to the result, as the actual schedule does.",
+        "The original M,A formulas agree with the formal counters; the current paper also counts E=2N fixed products for n≥2. At N=256 the original entries38529 and71171 disagree with its formulas. Lean and the current paper have38530 additions and71172 for M+A.",
+        "The printed block notation contains an undefined modified Hadamard block. The precise formal factorization is linked instead of asserting that expression verbatim. Generic hypercomplex-algebra coverage, fixed-operand variants and software performance are not claimed."
+      ],
+      "statements": [
+        "CariowRightMatrixProduct",
+        "CariowSparseMatrixProduct",
+        "CariowHadamardMatrixProduct",
+        "CariowSourceMatrixFactorization",
+        "CariowProgramSourceProduct",
+        "CariowPublishedArithmeticCounts",
+        "CariowPublishedDimension256"
+      ]
+    },
+    {
+      "id": "brown-hopkins-author-abstract",
+      "title": "Explicit matrix presentation and trace comparison",
+      "start_marker": "\\begin{remark}[Relation to Brown--Hopkins]",
+      "end_marker": "\\subsection{A fixed coefficient algebra}",
+      "scope": "The coordinate and trace normalization part of rem:brown--hopkins, compared with Hopkins’s primary 1992 Oberwolfach abstract. The exact 1995 isomorphism claims and unscaled iteration retain their separate limits.",
+      "findings": [
+        "The literal matrix rule and ordinary diagonal trace are specified in BrownHopkins.lean and have a selected-passage primary-source map below. The normalized S product is half the alternating product, or one quarter of the commutator.",
+        "The explicit complex-linear change of coordinates has its specified inverse and preserves the unit and full multiplication. It uses the actual imaginary coordinate module and standard complex Cayley–Dickson product.",
+        "The matrix trace equals 2 Re, its kernel is the imaginary subspace, and the abstract’s −(1/2) trace(xy) form equals the standard bilinear pairing on that subspace.",
+        "This author abstract supplies formulas rather than the unavailable 1995 theorem texts. No historical classification theorem or unscaled-iteration identification is assumed by the algorithms."
+      ],
+      "statements": [
+        "BrownHopkinsVectorNormalization",
+        "BrownHopkinsCoordinatesInverse",
+        "BrownHopkinsCoordinatesEquivalence",
+        "BrownHopkinsTraceCoordinates",
+        "BrownHopkinsTraceZero",
+        "ProductRealPartImaginary",
+        "BrownHopkinsTraceProductCoordinates",
+        "BrownHopkinsImaginaryTraceForm",
+        "BrownHopkinsMatrixMultiplication",
+        "BrownHopkinsAlgebraEquivalence"
+      ]
+    }
+  ],
+  "source_reference_issues": [],
+  "contextual_review": [
+    {
+      "id": "external-algorithm-history-and-applications",
+      "title": "Applications and the history of other multiplication methods",
+      "source_marker": "The quadratic cost of this multiplication has become a matter of practical",
+      "role": "Application motivation, literature context and priority discussion",
+      "used_as_theorem_input": false,
+      "note": "The neural-network and imaging examples, GPU reports, priority, MathOverflow attribution and unused fixed-dimensional algorithms are not theorem inputs or Lean program conclusions. Direct and uniform Cariow–Cariowa counts have proved witnesses. The original2015 procedure now has a selected-passage comparison below, with normalization and printed discrepancies explicit; this does not validate every statement about other publications.",
+      "references": []
+    },
+    {
+      "id": "brown-hopkins-introductory-comparison",
+      "title": "The Brown–Hopkins structural precedent",
+      "source_marker": "The most\ndirect structural precedent here is the Brown--Hopkins",
+      "role": "Unverified identification with the earlier matrix presentation",
+      "used_as_theorem_input": false,
+      "note": "The complex parameter change and a normalized matrix presentation from Hopkins’s 1992 Oberwolfach abstract have explicit proofs. The matrix input product is one quarter of the commutator, stated as a normalization. Identifying the unscaled historical iteration and checking the cited 1995 Lemmas3.17,4.4 and Theorem4.6 still require their primary text. The original journal metadata remain preserved; no historical theorem is an algorithm assumption.",
+      "references": [
+        {
+          "title": "Brown–Hopkins (1992)",
+          "url": "https://doi.org/10.1090/S0002-9947-1992-1068925-4",
+          "locator": "cited matrix construction; bibliographic metadata checked, primary full text unavailable"
+        },
+        {
+          "title": "Brown–Hopkins (1995)",
+          "url": "https://doi.org/10.1080/00927879508825226",
+          "locator": "cited Lemma3.17,Lemma4.4,Theorem4.6; bibliographic metadata checked, theorem texts not inspected"
+        },
+        {
+          "title": "Hopkins, Oberwolfach author abstract (1992)",
+          "url": "https://oda.mfo.de/bitstream/handle/mfo/532/full-text.pdf?sequence=",
+          "locator": "Printed/PDF pages 7–8, displayed matrix product and final iteration convention"
+        }
+      ]
+    },
+    {
+      "id": "brown-hopkins-normalization-remark",
+      "title": "The remark comparing the older commutator and pairing conventions",
+      "source_marker": "\\label{rem:brown--hopkins}",
+      "role": "Unverified identification of the older trace and pairing conventions",
+      "used_as_theorem_input": false,
+      "note": "The local factors and the ordinary matrix trace convention now have explicit primary-formula witnesses: trace is 2 Re, and −(1/2) trace(xy) is the standard pairing on imaginary inputs. This uses the normalized matrix coordinates and does not identify the older unscaled iteration or certify its 1995 theorem texts.",
+      "references": [
+        {
+          "title": "Brown–Hopkins (1995)",
+          "url": "https://doi.org/10.1080/00927879508825226",
+          "locator": "cited Lemma3.17,Lemma4.4,Theorem4.6; bibliographic metadata checked, theorem texts not inspected"
+        },
+        {
+          "title": "Hopkins, Oberwolfach author abstract (1992)",
+          "url": "https://oda.mfo.de/bitstream/handle/mfo/532/full-text.pdf?sequence=",
+          "locator": "Printed/PDF pages 7–8, displayed matrix product and final iteration convention"
+        }
+      ]
+    },
+    {
+      "id": "native-software-and-runtime-claims",
+      "title": "The native implementation and benchmark reports",
+      "source_marker": "\\subsection{The implementation}",
+      "role": "Software and empirical assertions",
+      "used_as_theorem_input": false,
+      "note": "The exact-ring program model checks correctness, separate-input bilinear products, arithmetic counts and auxiliary coefficients. It does not establish behavior of the C11/Python code over ℝ, ℂ or F_q, measured floating-point error, compiler flags, timing means, confidence intervals, comparisons with FLINT, automatic algorithm selection, software licensing or availability. The exact facts stated in this section, the operation-count ratios at N=1024, the real multiplication counts over ℂ, the finite-field coefficient algebra and the zero divisors, are separate statements with proofs.",
+      "references": []
+    },
+    {
+      "id": "octonion-leaf-verification-script",
+      "title": "The accompanying verification script and instrumented counters",
+      "source_marker": "The base-case identity and the operation counts are checked by exact",
+      "role": "External computational checks cited for Theorems A.1 and A.2 and Proposition A.3",
+      "used_as_theorem_input": false,
+      "note": "The archive's verify_octonion_leaf.py is preserved with the source and was not run. The Lean statements prove the identity of Theorem A.1 symbolically and the counts of Theorems A.1 and A.2 and Proposition A.3 for actual programs, so neither the script nor the counters of the software repository are theorem inputs.",
+      "references": []
+    }
+  ]
+}
