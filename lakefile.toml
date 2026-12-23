@@ -13,3 +13,10 @@ name = "specs"
 [[lean_lib]]
 name = "proofs"
 
+# The proof that split octonion multiplication has tensor rank at least twenty away from
+# characteristic two, with its own tensors and its own build settings.
+[[lean_lib]]
+name = "OctonionRank"
+srcDir = "octonion-rank"
+globs = ["OctonionRank.+"]
+moreLeanArgs = ["-DwarningAsError=true", "-DElab.async=false", "-s", "131072"]

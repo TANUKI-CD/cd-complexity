@@ -7,6 +7,7 @@ public import specs.Arithmetic.Calls
 public import specs.Arithmetic.Separation
 public import specs.Arithmetic.Bilinear
 public import specs.Arithmetic.BilinearTensors
+public import specs.Octonions.Split
 public import specs.Arithmetic.BilinearOperations
 public import specs.Arithmetic.Counts
 public import specs.Arithmetic.LinearCounts

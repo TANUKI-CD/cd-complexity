@@ -8,6 +8,7 @@ public import proofs.Arithmetic.Calls
 public import proofs.Arithmetic.Separation
 public import proofs.Arithmetic.Bilinear
 public import proofs.Arithmetic.BilinearTensors
+public import proofs.Octonions.Rank
 public import proofs.Arithmetic.BilinearOperations
 public import proofs.Arithmetic.Counts
 public import proofs.Arithmetic.LinearCounts
