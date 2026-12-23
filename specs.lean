@@ -235,3 +235,10 @@ public import specs.LoopAlgebras.CentralSignedBasis
 public import specs.LoopAlgebras.Lifting
 public import specs.LoopAlgebras.BilinearComplexity
 public import specs.LoopAlgebras.SmallRanks
+public import specs.CayleyDicksonOperations.Basic
+public import specs.CayleyDicksonOperations.Programs
+public import specs.CayleyDicksonOperations.Operations
+public import specs.CayleyDicksonOperations.Ranks
+public import specs.CayleyDicksonOperations.Loop
+public import specs.CayleyDicksonOperations.OctonionSchedule
+public import specs.CayleyDicksonOperations.Values

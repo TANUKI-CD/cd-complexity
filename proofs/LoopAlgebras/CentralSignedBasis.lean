@@ -21,7 +21,7 @@ namespace MachineProofs.LoopAlgebras.Proofs
 
 theorem central_signed_order : Statements.CentralSignedOrder := by
   intro n m
-  simp [SignedIndex, Fintype.card_prod, index_cardinality, pow_add]
+  simp [SignedIndex, Fintype.card_prod, pow_add]
 
 theorem central_interchange_isomorphism : Statements.CentralInterchangeIsomorphism := by
   intro n m
@@ -96,9 +96,9 @@ theorem central_signed_basis_rule : Statements.CentralSignedBasisRule := by
     by_cases hk : centralIndex n m (p, q) = a.2
     · have h := congrArg (centralIndex n m).symm hk
       simp only [Equiv.symm_apply_apply] at h
-      rw [if_pos hk, ← h]
+      rw [ite_eq_left hk, ← h]
       simp
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       have : ¬ (p = ((centralIndex n m).symm a.2).1 ∧ q = ((centralIndex n m).symm a.2).2) := by
         rintro ⟨rfl, rfl⟩
         exact hk (by simp)
@@ -108,12 +108,12 @@ theorem central_signed_basis_rule : Statements.CentralSignedBasisRule := by
       · simp [hp]
   refine ⟨fun a b h => ?_, fun f g hf hg a b => ?_⟩
   · have h1 := hcoord a a.2
-    rw [h, hcoord b a.2, if_pos rfl] at h1
+    rw [h, hcoord b a.2, ite_eq_left rfl] at h1
     by_cases hab : a.2 = b.2
-    · rw [if_pos hab] at h1
+    · rw [ite_eq_left hab] at h1
       refine Prod.ext ?_ hab
-      cases ha : a.1 <;> cases hb : b.1 <;> simp [ha, hb, signCoefficient] at h1 ⊢ <;> omega
-    · rw [if_neg hab] at h1
+      cases ha : a.1 <;> cases hb : b.1 <;> simp [ha, hb, signCoefficient] at h1 ⊢
+    · rw [ite_eq_right hab] at h1
       cases ha : a.1 <;> simp [ha, signCoefficient] at h1
   · rw [hsign a, hsign b, hsign (centralMultiply n m a b)]
     rw [LinearMap.map_smul₂, map_smul, TensorProduct.map₂_apply_tmul, TensorProduct.map_tmul, hf, hg,

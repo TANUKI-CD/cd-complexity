@@ -43,7 +43,7 @@ theorem signed_product_unit : Statements.SignedProductUnit (K := K) := by
       · intro b _ hb
         simp only [Pi.single_eq_same, signedMultiplyWith, (hσ _).1, hxor0, Bool.false_xor,
           Bool.xor_false, one_mul]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hb (Prod.ext (by simpa using congrArg Prod.fst h) (by simpa using congrArg Prod.snd h))
       · simp
@@ -61,7 +61,7 @@ theorem signed_product_unit : Statements.SignedProductUnit (K := K) := by
       rw [Finset.sum_eq_single (false, indexZero l)]
       · simp only [Pi.single_eq_same, mul_one, signedMultiplyWith, (hσ _).2, hxor0',
           Bool.xor_false]
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact ha (Prod.ext (by simpa using congrArg Prod.fst h) (by simpa using congrArg Prod.snd h))
       · intro b _ hb
@@ -123,17 +123,17 @@ theorem xor_product_comm_assoc : Statements.XorProductCommAssoc (K := K) := by
 
 theorem xor_product_frobenius (K : Type u) [Field K] : Statements.XorProductFrobenius K := by
   intro hchar l c
-  haveI : CharP K 2 := ringChar.of_eq hchar
+  have : CharP K 2 := ringChar.of_eq hchar
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   funext k
   rw [xor_product_single]
   by_cases hk : k = indexZero l
   · subst hk
-    simp only [indexUnit, Pi.smul_apply, if_true, smul_eq_mul, mul_one]
+    simp only [indexUnit, Pi.smul_apply, ite_true, smul_eq_mul, mul_one]
     rw [sum_pow_char]
     refine Finset.sum_congr rfl (fun p _ => ?_)
     rw [(xor_index_zero l p).2, sq]
-  · simp only [indexUnit, Pi.smul_apply, if_neg hk, smul_eq_mul, mul_zero]
+  · simp only [indexUnit, Pi.smul_apply, ite_eq_right hk, smul_eq_mul, mul_zero]
     refine Finset.sum_involution (fun p _ => xorIndex p k) ?_ ?_ (fun p _ => Finset.mem_univ _) ?_
     · intro p _
       rw [(xor_index_cancel l p k).2]
@@ -149,7 +149,7 @@ theorem xor_product_frobenius (K : Type u) [Field K] : Statements.XorProductFrob
 theorem char_two_signed_no_splitting (K : Type u) [Field K] :
     Statements.CharTwoSignedNoSplitting K := by
   intro hchar l σ hσ
-  haveI : CharP K 2 := ringChar.of_eq hchar
+  have : CharP K 2 := ringChar.of_eq hchar
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   have hneg : (-1 : K) = 1 := by linear_combination (-1 : K) * h2
   have bil := signed_product_bilinear (K := K) l σ
@@ -208,14 +208,14 @@ theorem char_two_signed_no_splitting (K : Type u) [Field K] :
     intro x
     have hq : quotientCoordinates ((loopProductWith σ) x x - (augmentation x ^ 2) • (loopUnit l : LoopCoordinates K l)) = 0 := by
       have hsum : ∑ p : Index l, quotientCoordinates x p = augmentation x := by
-        simp [quotientCoordinates, augmentation, Fintype.sum_prod_type, Fintype.sum_bool,
+        simp [quotientCoordinates, augmentation, Fintype.sum_prod_type,
           Finset.sum_add_distrib, add_comm]
       have hu : quotientCoordinates (loopUnit (R := K) l) = indexUnit l := by
         funext p
         by_cases hp : p = indexZero l
         · subst hp; simp [quotientCoordinates, loopUnit, loopBasis, signedOne, signedSign, indexUnit]
-        · simp [quotientCoordinates, loopUnit, loopBasis, signedOne, signedSign, indexUnit, hp,
-            Pi.single_apply]
+        · simp [quotientCoordinates, loopUnit, loopBasis, signedOne, signedSign,
+            indexUnit, hp]
       funext p
       have := congrFun (hquot x x) p
       simp only [quotientCoordinates, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at this ⊢
@@ -300,7 +300,7 @@ theorem char_two_signed_no_splitting (K : Type u) [Field K] :
       have hq : 2 * (j / 4) + (2 * (i / 4) + 2 * ((i % 4 + j % 4) / 4)) = 2 * ((i + j) / 4) := by
         omega
       have hr : (i % 4 + j % 4) % 4 = (i + j) % 4 := by omega
-      congr 1 <;> congr 1 <;> omega
+      (congr 1 <;> congr 1); omega
     have heval : ∀ a : Bracketing, a.eval (loopProductWith σ) x = V a.leaves := by
       intro a
       induction a with

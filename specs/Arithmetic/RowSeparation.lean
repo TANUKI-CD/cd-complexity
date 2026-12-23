@@ -31,7 +31,7 @@ variable [Fintype J] [Fintype I] [DecidableEq I] [DecidableEq O] [DecidableEq J]
 /-- The row expansion of a separated outer program with a separated
 inner program computing a bilinear map has separated products, for
 finite index sets `I`, `O` and `J`. -/
-abbrev RowProgramSeparated [Fintype I] [Fintype O] : Prop := ∀ (p : Program R (Bool × I) O)
+abbrev RowProgramSeparated [Fintype O] : Prop := ∀ (p : Program R (Bool × I) O)
   (q : Program R (Bool × J) J) (β : (J → R) →ₗ[R] (J → R) →ₗ[R] (J → R)),
   p.SeparatedProducts → q.SeparatedProducts →
   q.Computes (fun input => β (fun j => input (false, j)) (fun j => input (true, j))) →

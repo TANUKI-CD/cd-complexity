@@ -44,7 +44,7 @@ theorem complex_real_complexity : Statements.ComplexRealComplexity := by
           exact ⟨him, hre⟩
         · have : (L 0 Complex.I : ℂ) - (L 0 1 : ℂ) * Complex.I =
               (L 0 Complex.I) • (1 : ℂ) - (L 0 1) • Complex.I := by
-            simp [Complex.ext_iff]
+            simp
           rw [this, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
           ring
     have hone : ∀ b : ℂ, a * b = (L 1 a * M 1 b) • w 1 := by

@@ -102,7 +102,7 @@ theorem row_program_separated [Fintype O] : Statements.RowProgramSeparated (R :=
       map_add' := by
         intro X X'
         funext j
-        simp [extendLinear, rows, Finset.sum_add_distrib, smul_add, mul_add]
+        simp [extendLinear, rows, Finset.sum_add_distrib, mul_add]
       map_smul' := by
         intro r X
         funext j
@@ -113,8 +113,7 @@ theorem row_program_separated [Fintype O] : Statements.RowProgramSeparated (R :=
     intro k
     induction k with
     | zero =>
-        intro _
-        intro k d a b hk
+        intro _ k d a b hk
         simp at hk
     | succ k ih =>
         intro hk

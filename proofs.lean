@@ -248,3 +248,10 @@ public import proofs.LoopAlgebras.CentralSignedBasis
 public import proofs.LoopAlgebras.Lifting
 public import proofs.LoopAlgebras.BilinearComplexity
 public import proofs.LoopAlgebras.SmallRanks
+public import proofs.CayleyDicksonOperations.Basic
+public import proofs.CayleyDicksonOperations.Programs
+public import proofs.CayleyDicksonOperations.Operations
+public import proofs.CayleyDicksonOperations.Ranks
+public import proofs.CayleyDicksonOperations.Loop
+public import proofs.CayleyDicksonOperations.OctonionSchedule
+public import proofs.CayleyDicksonOperations.Values

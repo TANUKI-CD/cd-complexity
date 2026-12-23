@@ -94,16 +94,16 @@ theorem tensor_product_rank_bound [CommRing F] {B : Type v} {B' : Type w}
     (fun U V => TensorProduct.map₂ mul mul' U V) LL MM ww ?_
   · simpa only [Fintype.card_prod, Fintype.card_fin] using key
   intro U V
-  induction U using TensorProduct.induction_on with
-  | zero => simp
+  induction U using TensorProduct.inductionOn with
   | tmul a a' =>
-      induction V using TensorProduct.induction_on with
-      | zero => simp
+      induction V using TensorProduct.inductionOn with
       | tmul b b' =>
           have e1 := h a b
           have e2 := h' a' b'
           simp only at e1 e2
-          rw [TensorProduct.map₂_apply_tmul, TensorProduct.map_tmul, e1, e2, TensorProduct.sum_tmul,
+          rw [TensorProduct.map₂_apply_tmul, TensorProduct.map_tmul,
+            e1, e2,
+            TensorProduct.sum_tmul,
             Fintype.sum_prod_type]
           refine Finset.sum_congr rfl (fun i _ => ?_)
           rw [TensorProduct.tmul_sum]
@@ -132,7 +132,7 @@ theorem scalar_summand_step [Field F] {B : Type v} [AddCommGroup B] [Module F B]
   let e1 : (ι → F) × B := (Pi.single i0 1, 0)
   have hex : ∃ i, L i e1 ≠ 0 := by
     by_contra hall
-    push_neg at hall
+    push Not at hall
     have h0 := congrArg (fun p => p.1 i0) (h e1 e1)
     simp [scalarSummandProduct, e1, hall] at h0
   obtain ⟨j0, hj0⟩ := hex

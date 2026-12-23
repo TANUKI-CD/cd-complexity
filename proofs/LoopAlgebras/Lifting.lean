@@ -38,7 +38,7 @@ theorem binary_irreducible_monic : Statements.BinaryIrreducibleMonic := by
 
 theorem digit_representative_unique : Statements.DigitRepresentativeUnique := by
   intro p hp φ hφ e
-  haveI : Fact p.Prime := ⟨hp⟩
+  have : Fact p.Prime := ⟨hp⟩
   set d := φ.natDegree with hd
   set g := Function.surjInv (AdjoinRoot.mk_surjective (g := φ)) e with hg
   set r := g %ₘ φ with hr
@@ -55,20 +55,20 @@ theorem digit_representative_unique : Statements.DigitRepresentativeUnique := by
   have hcoeff : ∀ i, (digitRepresentative p φ e).coeff i =
       if i < d then ((r.coeff i).val : ℤ) else 0 := by
     intro i
-    simp only [digitRepresentative, ← hg, ← hr, finset_sum_coeff, coeff_C_mul_X_pow]
+    simp only [digitRepresentative, ← hg, ← hr, finsetSum_coeff, coeff_C_mul_X_pow]
     rw [Finset.sum_eq_single i]
     · by_cases hi : i < d
-      · simp [hi, Finset.mem_range]
-      · simp [hi, Finset.mem_range, hrzero i (by omega)]
+      · simp [hi]
+      · simp [hi, hrzero i (by omega)]
     · intro b _ hb; simp [Ne.symm hb]
     · intro hi; simp only [Finset.mem_range, not_lt] at hi
-      simp [show ¬ i < d by omega, hrzero i hi]
+      simp [hrzero i hi]
   have hmap : (digitRepresentative p φ e).map (Int.castRingHom (ZMod p)) = r := by
     ext i
     rw [coeff_map, hcoeff]
     by_cases hi : i < d
     · simp [hi]
-    · simp only [hi, if_false, map_zero]
+    · simp only [hi, ite_false, map_zero]
       symm
       apply coeff_eq_zero_of_degree_lt
       calc r.degree < φ.degree := hrdeg
@@ -78,7 +78,7 @@ theorem digit_representative_unique : Statements.DigitRepresentativeUnique := by
     refine ⟨?_, fun i => ?_, ?_⟩
     · rw [degree_lt_iff_coeff_zero]
       intro i hi
-      rw [hcoeff, if_neg (by exact_mod_cast not_lt.mpr hi)]
+      rw [hcoeff, ite_eq_right (by exact_mod_cast not_lt.mpr hi)]
     · rw [hcoeff]
       split_ifs
       · exact ⟨by positivity, by exact_mod_cast ZMod.val_lt _⟩
@@ -174,10 +174,10 @@ theorem signed_lifting_lemma : Statements.SignedLiftingLemma := by
               calc ((Finset.antidiagonal i).filter (fun x => x.1 < f.natDegree)).card
                   ≤ (Finset.range f.natDegree).card := by
                     apply Finset.card_le_card_of_injOn (fun x => x.1)
-                    · intro x hx; simp only [Finset.coe_filter, Set.mem_setOf_eq] at hx
+                    · intro x hx; simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hx
                       simpa using hx.2
                     · intro x hx y hy hxy
-                      simp only [Finset.coe_filter, Finset.mem_antidiagonal, Set.mem_setOf_eq] at hx hy
+                      simp only [Finset.coe_filter, Finset.mem_antidiagonal, Set.mem_ofPred_eq] at hx hy
                       ext
                       · exact hxy
                       · simp only at hxy; omega
@@ -192,14 +192,14 @@ theorem signed_lifting_lemma : Statements.SignedLiftingLemma := by
     simp only [loopProductWith]
     refine Finset.sum_congr rfl (fun a _ => ?_)
     rw [Finset.sum_eq_single (dv a g)]
-    · rw [if_pos (hdv a g)]
+    · rw [ite_eq_left (hdv a g)]
     · intro b _ hb
-      rw [if_neg]
+      rw [ite_eq_right]
       intro h
       exact hb ((hunique a g).choose_spec.2 b h)
     · simp
   have hcard : Fintype.card (SignedIndex l) = 2 * 2 ^ l := by
-    simp [SignedIndex, Fintype.card_prod, index_cardinality]
+    simp [SignedIndex, Fintype.card_prod]
   have hbounds : ∀ g, (loopProductWith σ (binaryLift f x) (binaryLift f y) g).natDegree ≤
         2 * f.natDegree - 2 ∧
       ∀ i, 0 ≤ (loopProductWith σ (binaryLift f x) (binaryLift f y) g).coeff i ∧
@@ -209,9 +209,9 @@ theorem signed_lifting_lemma : Statements.SignedLiftingLemma := by
       (hrep (x a)).1 (hrep (y (dv a g))).1 (hrep (x a)).2.1 (hrep (y (dv a g))).2.1
     rw [hsum]
     refine ⟨natDegree_sum_le_of_forall_le _ _ (fun a _ => (hterm a).1), fun i => ⟨?_, ?_⟩⟩
-    · rw [finset_sum_coeff]
+    · rw [finsetSum_coeff]
       exact Finset.sum_nonneg (fun a _ => ((hterm a).2 i).1)
-    · rw [finset_sum_coeff]
+    · rw [finsetSum_coeff]
       calc ∑ a, (binaryLift f x a * binaryLift f y (dv a g)).coeff i
           ≤ ∑ _a : SignedIndex l, (f.natDegree : ℤ) := Finset.sum_le_sum (fun a _ => ((hterm a).2 i).2)
         _ = 2 * f.natDegree * 2 ^ l := by
@@ -271,7 +271,7 @@ theorem lifted_loop_multiplication : Statements.LiftedLoopMultiplication := by
       have hNle : 2 ^ n ≤ n * 2 ^ n := by simpa only [one_mul] using Nat.mul_le_mul_right (2 ^ n) hn
       nlinarith
   · intro n
-    simp [SignedIndex, Fintype.card_prod, index_cardinality]
+    simp [SignedIndex, Fintype.card_prod]
 
 theorem lifted_central_multiplication : Statements.LiftedCentralMultiplication := by
   have hcore : ∀ (f : (ZMod 2)[X]), Irreducible f → ∀ n m : ℕ, 1 ≤ n → 1 ≤ m → ∀ (p : ℕ), p.Prime →
@@ -329,6 +329,6 @@ theorem lifted_central_multiplication : Statements.LiftedCentralMultiplication :
             16 * n * m * (2 ^ n * 2 ^ m) := by omega
         _ = (Ct * Ct + Ct + 16) * n * m * (2 ^ n * 2 ^ m) := by ring
   · intro n m
-    simp [SignedIndex, Fintype.card_prod, index_cardinality, pow_add]
+    simp [SignedIndex, Fintype.card_prod, pow_add]
 
 end MachineProofs.LoopAlgebras.Proofs

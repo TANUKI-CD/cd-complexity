@@ -35,16 +35,16 @@ theorem hadamard_matrix_entries : Statements.HadamardMatrixEntries (R := R) := b
       simp only [hadamardEntry, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
       cases s
       · simp only [hadamard, CayleyDickson.pair, Fin.cons_zero, Fin.tail_cons, Bool.false_eq_true,
-          if_false, Bool.false_and, one_mul]
+          ite_false, Bool.false_and, one_mul]
         rw [ih]
         simp only [Pi.add_apply, CayleyDickson.left, CayleyDickson.right, mul_add,
           Finset.sum_add_distrib]
         rfl
-      · simp only [hadamard, CayleyDickson.pair, Fin.cons_zero, Fin.tail_cons, if_true,
+      · simp only [hadamard, CayleyDickson.pair, Fin.cons_zero, Fin.tail_cons, ite_true,
           Bool.true_and]
         rw [ih]
         simp only [Pi.sub_apply, CayleyDickson.left, CayleyDickson.right, mul_sub,
-          Finset.sum_sub_distrib, Bool.false_eq_true, if_false, if_true, one_mul, neg_one_mul,
+          Finset.sum_sub_distrib, Bool.false_eq_true, ite_false, one_mul,
           neg_mul, Finset.sum_neg_distrib]
         simp only [hadamardEntry, sub_eq_add_neg]
 

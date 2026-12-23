@@ -1,4 +1,4 @@
-# quasilinear-cayley-dickson
+# cd-complexity
 
 Lean 4 formalizations of the papers *Quasilinear multiplication in the Cayley–Dickson tower*
 ([arXiv:2609.11588](https://arxiv.org/abs/2609.11588)) and *Quasilinear multiplication in

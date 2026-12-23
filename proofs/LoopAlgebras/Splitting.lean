@@ -192,12 +192,12 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
     rcases hcases w with h | h
     · have h1 : S.mul z w ≠ u (involutionClass S z w) := by
         intro h1; exact hzne w (h1.trans h.symm)
-      rw [if_neg h1, if_pos h]
+      rw [ite_eq_right h1, ite_eq_left h]
     · have h1 : S.mul z w = u (involutionClass S z w) := by
         conv_lhs => rw [h]
         exact hzza _
       have h2 : w ≠ u (involutionClass S z w) := fun h' => hzne _ (h.symm.trans h')
-      rw [if_pos h1, if_neg h2]
+      rw [ite_eq_left h1, ite_eq_right h2]
       ring
   have hsgmul : ∀ s t, sg (S.mul (u s) (u t)) = transversalSign R S z u s t := by
     intro s t
@@ -215,13 +215,13 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
     intro v k c
     by_cases hk : involutionClass S z v = k
     · subst hk
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       rcases hcases v with h | h
       · have h' : v ≠ S.mul z (u (involutionClass S z v)) := fun h' => hzne _ (h'.symm.trans h)
-        rw [if_pos h, if_neg h', add_zero]
+        rw [ite_eq_left h, ite_eq_right h', add_zero]
       · have h' : v ≠ u (involutionClass S z v) := fun h' => hzne _ (h.symm.trans h')
-        rw [if_neg h', if_pos h, zero_add]
-    · rw [if_neg, if_neg, if_neg hk, add_zero]
+        rw [ite_eq_right h', ite_eq_left h, zero_add]
+    · rw [ite_eq_right, ite_eq_right, ite_eq_right hk, add_zero]
       · intro h; apply hk; rw [h, hzclass, hu]
       · intro h; apply hk; rw [h, hu]
   have hind2 : ∀ (v : L) (k : InvolutionQuotient S z) (c : R),
@@ -231,16 +231,16 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
     intro v k c
     by_cases hk : involutionClass S z v = k
     · subst hk
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       rcases hcases v with h | h
       · have h' : v ≠ S.mul z (u (involutionClass S z v)) := fun h' => hzne _ (h'.symm.trans h)
-        rw [if_pos h, if_neg h', sub_zero]
-        simp only [sg, if_pos h, one_mul]
+        rw [ite_eq_left h, ite_eq_right h', sub_zero]
+        simp only [sg, ite_eq_left h, one_mul]
       · have h' : v ≠ u (involutionClass S z v) := fun h' => hzne _ (h.symm.trans h')
-        rw [if_neg h', if_pos h, zero_sub]
-        simp only [sg, if_neg h']
+        rw [ite_eq_right h', ite_eq_left h, zero_sub]
+        simp only [sg, ite_eq_right h']
         ring
-    · rw [if_neg, if_neg, if_neg hk, sub_zero]
+    · rw [ite_eq_right, ite_eq_right, ite_eq_right hk, sub_zero]
       · intro h; apply hk; rw [h, hzclass, hu]
       · intro h; apply hk; rw [h, hu]
   let E : (L → R) ≃ₗ[R] ((InvolutionQuotient S z → R) × (InvolutionQuotient S z → R)) :=
@@ -257,19 +257,19 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
         funext w
         simp only [splitInverse, splitQuotient, splitSigned]
         rcases hcases w with h | h
-        · rw [if_pos h, ← h]
+        · rw [ite_eq_left h, ← h]
           linear_combination (x w) * hhalf
         · have hne : w ≠ u (involutionClass S z w) := fun h' => hzne _ (h.symm.trans h')
-          rw [if_neg hne, ← h]
+          rw [ite_eq_right hne, ← h]
           linear_combination (x w) * hhalf
       right_inv := by
         rintro ⟨c, d⟩
         ext t
-        · simp only [splitQuotient, splitInverse, hu, hzclass, if_true]
-          rw [if_neg (hzne (u t))]
+        · simp only [splitQuotient, splitInverse, hu, hzclass, ite_true]
+          rw [ite_eq_right (hzne (u t))]
           linear_combination (c t) * hhalf
-        · simp only [splitSigned, splitInverse, hu, hzclass, if_true]
-          rw [if_neg (hzne (u t))]
+        · simp only [splitSigned, splitInverse, hu, hzclass, ite_true]
+          rw [ite_eq_right (hzne (u t))]
           linear_combination (d t) * hhalf }
   refine ⟨E, fun _ => rfl, fun _ _ => rfl, fun x y => ?_, ?_⟩
   · show (splitQuotient S z u (finiteConvolution S.mul x y), splitSigned S z u (finiteConvolution S.mul x y)) =
@@ -280,7 +280,7 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
     · simp only [splitQuotient, finiteConvolution, ← Finset.sum_add_distrib]
       simp only [hind1]
       rw [hsum2]
-      simp only [p01, p10, p11, hzza]
+      simp only [p01, p10, hzza]
       simp only [hzclass]
       simp only [hclassmul, hu]
       refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun t _ => ?_))
@@ -288,7 +288,7 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
     · simp only [splitSigned, finiteConvolution, twistedConvolution, ← Finset.sum_sub_distrib]
       simp only [hind2]
       rw [hsum2]
-      simp only [p01, p10, p11, hzza]
+      simp only [p01, p10, hzza]
       simp only [hzclass, hsgz]
       simp only [hclassmul, hu, hsgmul]
       refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun t _ => ?_))
@@ -301,7 +301,7 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
         simp [hord.2]
       · have h1 : u t ≠ S.one := fun h => ht (by rw [← hu t, h])
         have h2 : S.mul z (u t) ≠ S.one := fun h => ht (by rw [← hu t, ← hzclass, h])
-        simp [Pi.single_apply, h1, h2, ht]
+        simp [h1, h2, ht]
     · show (Pi.single S.one (1 : R) : L → R) (u t) - (Pi.single S.one (1 : R) : L → R) (S.mul z (u t)) = _
       by_cases ht : t = involutionClass S z S.one
       · subst ht
@@ -309,6 +309,6 @@ theorem splitting_lemma [Fintype L] [DecidableEq L] : Statements.SplittingLemma 
         simp [hord.2]
       · have h1 : u t ≠ S.one := fun h => ht (by rw [← hu t, h])
         have h2 : S.mul z (u t) ≠ S.one := fun h => ht (by rw [← hu t, ← hzclass, h])
-        simp [Pi.single_apply, h1, h2, ht]
+        simp [h1, h2, ht]
 
 end MachineProofs.LoopAlgebras.Proofs
