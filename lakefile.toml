@@ -1,11 +1,23 @@
 name = "quasilinear_cayley_dickson"
 version = "0.1.0"
-defaultTargets = ["proofs"]
+defaultTargets = ["proofs", "CDComplexity"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
 rev = "v4.35.0"
+
+# Two ingredients of the spectral-plane construction for the Fourier lower bound.
+[[require]]
+name = "lemmata"
+git = "https://github.com/ZIB-IOL/lemmata.git"
+rev = "a2dd430f283febd755a6ee6932d0b0fdabfb330c"
+subDir = "lean"
+
+[[require]]
+name = "fixed-point-theorems"
+git = "https://github.com/harfe/fixed-point-theorems-lean4.git"
+rev = "93a3eed3364281a9dbf9652bb52356a8db65057c"
 
 [[lean_lib]]
 name = "specs"
@@ -20,3 +32,25 @@ name = "OctonionRank"
 srcDir = "octonion-rank"
 globs = ["OctonionRank.+"]
 moreLeanArgs = ["-DwarningAsError=true", "-DElab.async=false", "-s", "131072"]
+
+# These libraries use the same non-module imports as the earlier proofs
+# and the unmodified Open TANUKI sources.
+[[lean_lib]]
+name = "OpenTanuki"
+srcDir = "vendor/open-tanuki"
+globs = ["OpenTanuki.+"]
+allowNonModules = true
+
+# The dependency of the batched Fourier lower bound on the finite-field
+# character tables, spectral tensor geometry and circuit models.
+[[lean_lib]]
+name = "OAI"
+srcDir = "vendor/openai-math"
+globs = ["OAI.+"]
+allowNonModules = true
+moreLeanArgs = ["-DautoImplicit=false", "-DElab.async=false"]
+
+[[lean_lib]]
+name = "CDComplexity"
+allowNonModules = true
+moreLeanArgs = ["-DwarningAsError=true", "-DElab.async=false"]

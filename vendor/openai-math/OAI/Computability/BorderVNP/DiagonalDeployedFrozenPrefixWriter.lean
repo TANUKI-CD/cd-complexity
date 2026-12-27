@@ -1,0 +1,752 @@
+-- Adapted from openai/math for Lean 4.35.0 in cd-complexity (Apache-2.0).
+import OAI.Porting.LocalNotation
+import Batteries.Tactic.OpenPrivate
+import OAI.Computability.BorderVNP.FragmentDirectoryReturn
+import OAI.Computability.BorderVNP.DiagonalReturnedVisitTail
+import OAI.Computability.BorderVNP.DiagonalCandidateReturnedScan
+
+import OAI.Computability.BorderVNP.DiagonalJointCalibratedClocks
+import OAI.Computability.BorderVNP.DiagonalSelectedLookupWriterLabel
+import OAI.Computability.BorderVNP.DiagonalRoutedHostAtPacket
+
+import OAI.Computability.BorderVNP.PackedLocatedEmitterOperands
+import OAI.Computability.BorderVNP.DiagonalCalendarTaskRoom
+import OAI.Computability.BorderVNP.DiagonalCalendarPlannerTask
+import OAI.Computability.BorderVNP.PackedFrozenChosenPublication
+
+import OAI.Computability.BorderVNP.PackedNativeDemandDestination
+
+set_option cleanup.letToHave false
+
+
+/-! # Publishing the selected frozen history on the deployed joint prefix -/
+
+namespace OAI
+namespace Computability
+namespace BorderVNP
+
+namespace Diagonal
+
+open Crossing Branch Cover Packing Packing.DeckGrid CellEntries ExternalSew ExternalSew.RowTrace
+open VPVNP BurstRAM VerifierNetwork ParseBatch ParseBatchVerifier Prewire VPVNP.ParseGrammar
+open TeamContraction TeamContraction.ProcessorSlots RoutingISA RoutingISA.Pins RoutingISA.Transmission
+open GeometryAdvice GeometryFrameEncoding PackedHistoryCircuit TeamScales MvPolynomial
+open PackedHistoryCircuit.Normalized PackedHistoryCircuit.Normalized.SelectedSchedule EnrichedOuter
+open Shortening Shortening.Adaptive Packing.Inherited
+open BorderVNP.Epoch BorderVNP.Epoch.Round
+open DiagonalResidueRAM ResidueEntryInput ResidueRates ResiduePins RoutingISA.Evaluator RoutingISA.CompactMachine
+open scoped Classical BigOperators BorderVNP.Epoch.Cube
+attribute [local instance] portFintype
+
+set_option maxRecDepth 6000
+set_option maxHeartbeats 1200000
+
+
+open CellMacro.Generator in
+private theorem profileAtGuessWidth {w o d k k' time dest : ℕ}
+    {a : StartupArena} {u : Fin a.teams} {slot : ℕ} {pk : ReferencePacket w d}
+    {pf : Pins.ProcessorFields (a.operands u slot pk).layout}
+    {f : BroadcastFrame} {adv : AdviceLayout} {bits : List Bool}
+    {pub : Arg → Word w} {mac : TeamOpcode.Macros w 8} {bank : RoutingISA.Bank w} {initial : Memory w}
+    {words : Fin o → ℕ} (h : k = k')
+    (paths : ProfilePaths (withStartup pinGeometry) k pub mac bank initial True time dest words
+       (BootResidence (F:=pf) a u slot pk f adv pub mac bits initial bank)) :
+    ProfilePaths (withStartup pinGeometry) k' pub mac bank initial True time dest words
+       (BootResidence (F:=pf) a u slot pk f adv pub mac bits initial bank) := by
+  subst k'
+  exact paths
+
+private theorem fieldsAtWiring {R r t d link inner n : ℕ} {Edge : Type}
+    {G H : Wiring R r t d link inner n Edge} (same : G = H)
+    (u : Fin (R+1)) (pin : Fin d → Bool) (ex : Exterior R r link → Bool) (i h s : ℕ) :
+    HEq (G.processorFields u pin ex i h s) (H.processorFields u pin ex i h s) := by
+  subst H
+  rfl
+
+variable {K : Type} [Field K] {D m : ℕ} [NeZero D] {ι : Type} [Fintype ι] {paid : PaidIdentity K D m}
+    {aux : ι → K} {characteristic lenPred s : ℕ} {literalOrder : Fin (lenPred+1) × Bool ≃ Fin (2*(lenPred+1))}
+    {C : CommonField paid aux characteristic lenPred s literalOrder} {chart : AdvisedBranch C}
+    [Fact C.p.Prime] [Algebra (ZMod C.p) chart.E]
+    {R r rw pinWidth pc a link ec d : ℕ}
+    (reader : ChosenReader chart (R+1) r rw rw rw pinWidth) (physical : UniversalMachine.Program)
+    (P : TeamOpcode.Program pc 64 32 8) (basis : SiteData R r 64 32 rw a)
+    (machineFit : fitsWith physical 64 32 r rw a R link (lenPred+1) ec)
+local_atom "indexWidth" => (pairedTableParameters (lenPred+1) s+2)*pinWidth
+local_atom "tail" => setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)
+
+local_atom "axes" => Fintype.card (Epoch.Cube D)
+variable {order : Fin (GridHosts.tileCount (Fintype.card (Epoch.Cube D)) d) ≃ (Fin (Fintype.card (Epoch.Cube D)) → Deck (d+2))}
+    (W : WiredWitness (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) (w:=rw) (e:=ec) (width:=rw+1)
+        (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a))
+        physical machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) (Fin.last lenPred) D (Fintype.card (Epoch.Cube D)) d order
+        (0 : ParseTable.State (Fin (lenPred+1) × Bool) s))
+    (position : (Fin (Fintype.card (Epoch.Cube D)) → Deck (d+2)) → {v : EuclideanSpace ℝ (Fin D) // ‖v‖ ≤ 1}) {ns ne np : ℕ}
+    (sites : (W.routedFine position).Site ↪ Fin ns) (edges : (W.routedFine position).Edge ↪ Fin ne)
+    (ports : Fin r × Fin (publicWidth (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) (w:=rw) (e:=ec) (width:=rw+1)
+      (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)) physical machineFit
+      ((pairedTableParameters (lenPred+1) s+2)*pinWidth))) ↪ Fin np)
+    {T copies headerFactor Q : ℕ} {schedule : PackedHistoryCircuit.Normalized.SiteSchedule paid}
+    (plan : PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan schedule (lenPred+1) r d T copies headerFactor Q)
+    (wireLayout : Routing.WireLayout (R+1) r link)
+    {σ : Type} [Fintype σ] (x : σ → Bool)
+local_atom "G₀" => tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) (w:=rw)
+  (e:=ec) (width:=rw+1) (k:=lenPred) (a:=tail) physical machineFit indexWidth
+variable (seedTable : (seedBundle (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) (w:=rw) (e:=ec)
+      (width:=rw+1) (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)) physical
+      machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) (Fintype.card (Epoch.Cube D)) d order position copies).Tables K)
+open PackedHistoryCircuit.Normalized.SelectedSchedule.SeedPlan
+open TerminalCells FieldExport GridHosts Diagonal.ExternalSew.RowTrace Packing.CellAddressCircuit Packing.SewnField
+open scoped Classical BorderVNP.Epoch.Cube
+open CellPacketGeometry CellPacketGeometry.History CellPacketGeometry.History.Native CellPacketGeometry.LiveWords
+open Packing.CellAddresses Packing.CellAddressPhysical Packing.RoutingOutputs CellSparse.Packet SiteWords
+set_option quotPrecheck false
+open VPVNP.BurstRAM RoutingISA RoutingISA.Evaluator ParseBatchSort
+open Diagonal DiagonalResidueRAM Branch TeamContraction.ProcessorSlots RoutingISA.Pins GeometryAdvice GeometryFrameEncoding
+attribute [local instance] portFintype
+set_option maxHeartbeats 3200000
+set_option maxRecDepth 8000
+set_option backward.isDefEq.respectTransparency false
+
+open Packing.PhysicalEpochs Shortening.PublicCapacity Shortening.PreparedBins Packing.Inherited.FrozenTape Packing.Inherited.WorkWords RoutingISA.CompactMachine
+
+local_atom "signedTag" => ParseTable.signedLiteralCode (s:=s) literalOrder
+local_atom "tiles" => GridHosts.tileCount axes d
+local_atom "w" => 60*logWidth r (lenPred+1)
+local_atom "V" => CoverScale.sites (Cube D) (d+1)
+local_atom "extent" => copies*GridHosts.inputBlockWidth r (lenPred+1) axes d
+local_atom "header" => WorkWords.grouped V extent
+local_atom "key" => Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
+local_atom "geom" => (plan.execute G₀ order position σ).choose.eval x
+local_atom "old₀" => Boundary.seedBirthPrograms schedule order position W signedTag sites edges ports seedTable geom
+local_atom "fmt" => Boundary.seedFormat G₀ order position copies
+local_atom "source" => plan.frozenStart G₀ order position σ
+
+local_atom "seed₀" => plan.frozenLeaf G₀ order position W signedTag sites edges ports seedTable x
+
+variable (wr : WidthRanges schedule (d+1) T (60*logWidth r (lenPred+1))) (hm : 0 < m)
+    (seeds : ∀ t, ∀ i : Fin schedule.rounds,
+      ((Cube D → Deck (schedule.level (offset schedule (d+1) t) (i.val+1)+1)) × (schedule.source.pattern i).bins.Bin) → ℕ)
+    (number : paid.Entry → ℕ)
+
+local_atom "compiled" => plan.compiled
+local_atom "steps" => (compiled).tapeSteps fmt header key wr hm
+local_atom "names" => (compiled).privateSiteRows key seeds
+
+
+variable {reserve : ℕ} (widths : ℕ → ℕ)
+    (ord : ∀ j, Machine.Guess schedule (d+1) (fun _ _ => 60*logWidth r (lenPred+1)) j ≃ Fin (widths j))
+    (fit : broadcastWidth (fan schedule) widths T ≤ reserve)
+
+local_atom "epochFormat" => ProgramSchemas.epoch schedule (d+1) w fmt T
+local_atom "aug" => compile steps T le_rfl (repeatLeaf (fan schedule) source T)
+local_atom "base" => (plan.execute G₀ order position σ).choose
+
+
+local_atom "actual" => wiringWith physical P basis indexWidth link (lenPred+1) ec machineFit
+local_atom "rTime" => cutWidth (lenPred+1)+(setupWidth (rw+1) (lenPred+1)+
+  (prefixCapacity r 32 64 rw (lenPred+1)+1+a))
+variable (count : (fan schedule)^T*copies=R+1)
+    {cells ownerBits packetWidth : ℕ} (cellNumber : (Cube D → Deck (EnrichedOuter.depth schedule (d+1) T+1)) ≃ Fin cells)
+    (vf : (boundaryShape schedule (d+1) T).sites ≤ 2^(60*logWidth r (lenPred+1))) (cf : cells ≤ 2^ownerBits)
+    (hg : 0 < inputBlockWidth r (lenPred+1) (Fintype.card (Cube D)) d) (short : inputBlockWidth r (lenPred+1) (Fintype.card (Cube D)) d ≤ link)
+    (pw : copies*inputBlockWidth r (lenPred+1) (Fintype.card (Cube D)) d < 2^(60*logWidth r (lenPred+1)))
+    (extend : 60*logWidth r (lenPred+1) ≤ packetWidth) (room : 15*(schedule.publicProgramFactor^T*initialMass (D:=D) (lenPred+1) r d copies headerFactor) < 2^(60*logWidth r (lenPred+1)))
+    (hook : Compiled.HookRoom schedule T (60*logWidth r (lenPred+1)) (initialMass (D:=D) (lenPred+1) r d copies headerFactor))
+    (histQ : (packHistory (plan.frozenLeaf (tapeTemplate physical machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) order position W (ParseTable.signedLiteralCode literalOrder) sites edges ports seedTable x) plan.compiled.machine.epoch T).Index)
+
+local_atom "s₁" => ((packHistory seed₀ (compiled).machine.epoch T).term histQ).val
+local_atom "N₀" => (flattenPack T (s₁).pack).layout
+local_atom "code₁" => ((compiled).machine.nativeCode seed₀ base x rfl widths ord fit histQ).val
+local_atom "input₁" => Retained.branch aug (broadcastOrder (fan schedule) widths ord T) fit x code₁
+local_atom "prior₁" => (compiled).machine.terminalPrivatePrograms names number seed₀ old₀ histQ
+local_atom "offs" => flatOffset (compiledOffset schedule (d+1)) T
+local_atom "g₁" => inputBlockWidth r (lenPred+1) axes d
+local_atom "p₁" => (⟨R,r,(actual).program.length+rTime,link,g₁,tiles⟩ : FieldExport.Params)
+local_atom "hp₁" => (⟨hg,short,gridRoom actual Fintype.card_pos⟩ : (p₁).Valid)
+local_atom "h₁" => attachedHosts actual Fintype.card_pos count N₀
+local_atom "lane₁" => groupedLane actual tiles Fintype.card_pos ((fan schedule)^T) copies count
+local_atom "edge₁" => mergedEdges p₁ hp₁ (s₁).rows.edge
+local_atom "port₁" => (finProdFinEquiv : FreeBlock R tiles ≃ Fin ((R+1)*tiles)).toEmbedding
+local_atom "oldPort" => Flat.portRows T (privatePorts schedule key T)
+local_atom "finalN" => finalLayout p₁ h₁
+local_atom "cells₁" => fun v => cellNumber (reduceMove (EnrichedOuter.depth schedule (d+1) T) ((s₁).route.origin v))
+local_atom "F₀" => TerminalCells.fields (Move := allowedMoves (Cube D) schedule.budget) (q := axes)
+  (d := EnrichedOuter.depth schedule (d+1) T) (E := (boundaryShape schedule (d+1) T).edges) vf cf (@groupRow ((fan schedule)^T) tiles offs)
+  (fun _ => copies*g₁)
+local_atom "route₁" => Retained.Terminal.route (X := σ) (reserve := reserve) epochFormat
+local_atom "ext₁" => Retained.Terminal.width (X := σ) (reserve := reserve) epochFormat true
+local_atom "source₁" => withSewnFields (boundFrame (factorEnum D) cellNumber cf route₁ ext₁)
+local_atom "F₁" => FieldExport.fields F₀ p₁ (attachedName offs copies)
+local_atom "source₂" => stagedSource F₁ source₁
+local_atom "F₂" => Fields.widenWidths (stagedFields F₁) extend (Sum.inr false)
+local_atom "rawState" => sewnPrograms N₀ lane₁ (h₁).bundle (fun _ : FreeBlock R tiles => g₁)
+    (freeLane hg (gridRoom actual Fintype.card_pos)) (h₁).groupOwner ((h₁).groupAligned hg (gridRoom actual Fintype.card_pos))
+    (s₁).rows.edge oldPort edge₁ port₁ prior₁
+local_atom "scp" => (epochFormat).schema.append
+  (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*tiles) w)
+
+open private oldWire staged_old from OAI.Computability.BorderVNP.PackedNativeDemandDestination
+open private profilePaths_eq from OAI.Computability.BorderVNP.PackedHistoryChosenProjectedReserved
+
+local_atom "desc" => seedDescriptionWidth (lenPred+1) r axes d (headerFactor*logWidth r (lenPred+1))
+  (BottomGridBank.bodyBudget (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Direction axes))))
+variable (hardwareTemplate : SignedTaskArena.Layout) (sitePos : 0 < (boundaryShape schedule (d+1) T).sites)
+    (cellPos : 0 < cells) (ownerFits : ownerBits ≤ packetWidth)
+local_atom "H₁" => boundaryShape schedule (d+1) T
+local_atom "J₁" => (fan schedule)^T*tiles
+local_atom "live₁" => (R+1)*tiles
+local_atom "dir₁" => freeDirectory R r ((actual).program.length+rTime) link tiles g₁ J₁ desc
+local_atom "publicDir" => {(dir₁) with sites := tiles, entries := J₁}
+local_atom "boxes₁" => scheduledBoxes publicDir rfl number sitePos
+
+local_atom "task₁" => hardwareTemplate.withNetwork cells ((H₁).edges+(p₁).slots)
+variable {qbits tagCap : ℕ} (gadgets digits : ℕ)
+    (ctrlFit : ∀ i : Fin 37, (hardwareTemplate.withNetwork cells ((boundaryShape schedule (d+1) T).edges+
+      4*(R+1)*(GridHosts.tileCount (Fintype.card (Cube D)) d))).controls i.val < 2^packetWidth)
+local_atom "ctrl₁" => fun i : Fin 37 => (⟨(task₁).controls i.val,ctrlFit i⟩ : Fin (2^packetWidth))
+local_atom "dataArena" => (task₁).cube.cellBank
+local_atom "dataStride" => (task₁).cube.cellStride
+local_atom "dataGap" => (task₁).p.privateGap
+local_atom "hosts₁" => originalDescriptionRows plan.compiled.machine seed₀ histQ dir₁ rfl order
+local_atom "livePorts" => Function.Embedding.refl (Fin (R+1) × Fin tiles)
+
+local_atom "final₁" => FinalTies.tieSchema ((H₁).edges+(p₁).slots) live₁ packetWidth
+local_atom "priv₁" => FinalReports.Spare.priv (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin J₁)
+local_atom "reports₁" => FinalReports.Spare.reports (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin J₁)
+variable (hs : ∀ j, (((ProgramSchemas.epoch schedule (d+1) (60*logWidth r (lenPred+1)) (Boundary.seedFormat (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) («w»:=rw) (e:=ec)
+      (width:=rw+1) (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)) physical
+      machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) order position copies) T).schema.append
+      (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d) (60*logWidth r (lenPred+1)))).tags j).length≤tagCap) (hf : ∀ j, ((FinalTies.tieSchema ((boundaryShape schedule (d+1) T).edges+4*(R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d)
+      ((R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d) packetWidth).tags j).length≤tagCap)
+    (keyFits : 60*logWidth r (lenPred+1)≤qbits) (sitesFit : (boundaryShape schedule (d+1) T).sites<2^qbits)
+    (keysFit : cells+1<2^ownerBits) (sw : ∀ j, ((ProgramSchemas.epoch schedule (d+1) (60*logWidth r (lenPred+1)) (Boundary.seedFormat (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) («w»:=rw) (e:=ec)
+      (width:=rw+1) (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)) physical
+      machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) order position copies) T).schema.append
+      (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d) (60*logWidth r (lenPred+1)))).width j≤packetWidth)
+local_atom "tpl₁" => template scp final₁ boxes₁ hs hf priv₁ reports₁
+variable (pad : (roster (boundaryShape schedule (d+1) T).sites ((ProgramSchemas.epoch schedule (d+1) (60*logWidth r (lenPred+1)) (Boundary.seedFormat (tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) («w»:=rw) (e:=ec)
+      (width:=rw+1) (k:=lenPred) (a:=setupWidth (rw+1) (lenPred+1)+(prefixCapacity r 32 64 rw (lenPred+1)+1+a)) physical
+      machineFit ((pairedTableParameters (lenPred+1) s+2)*pinWidth)) order position copies) T).schema.append
+      (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d) (60*logWidth r (lenPred+1)))) (FinalTies.tieSchema ((boundaryShape schedule (d+1) T).edges+4*(R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d)
+      ((R+1)*GridHosts.tileCount (Fintype.card (Cube D)) d) packetWidth)).length<2^qbits)
+    (dest hdr : ℕ)
+
+variable (bankLayout : CellBanks.Layout) (bundleBits : ℕ) (shapes : Fin ((fan schedule)^T*GridHosts.tileCount (Fintype.card (Cube D)) d) → BottomReports.BundleSort.Shape)
+local_atom "packetSize" => signedGridOutputCount ((H₁).edges+4*(R+1)*tiles) cells J₁ live₁
+  37 (Total (tpl₁).publicDepth (tpl₁).chunkDepth)
+local_atom "fullSize" => packetSize+(2^bundleBits+2^bundleBits)
+local_atom "fullEmit" => frozenPacketWithBundles (reserve := reserve) schedule G₀ order position σ actual
+  count cellNumber vf cf hg short extend (dir₁) number sitePos ownerFits dataArena dataStride dataGap desc gadgets digits ctrl₁ hs hf
+  keyFits sitesFit keysFit sw pad dest hdr bankLayout bundleBits shapes
+
+variable (U deg exteriorBudget : ℕ)
+local_atom "gateCeiling" => geometryGateCeiling U deg r (lenPred+1)
+local_atom "order₁" => broadcastOrder (fan schedule) widths ord T
+local_atom "tab" => reservedGeometryTable aug order₁ fit fullEmit x gateCeiling
+local_atom "early" => reader.startupArenaWith (n:=lenPred+1) (reg:=64) physical a link wireLayout.header
+local_atom "gap" => 7*(dir₁).candidates
+local_atom "fresh" => (early).next+gap
+local_atom "origin" => Allocation.dest fresh reserve (Table.size tab) fullSize packetWidth
+local_atom "query" => Fintype.card (Board.Physical (pairedTableParameters (lenPred+1) s) pinWidth rw (paid.Entry ⊕ ι))
+local_atom "guesses" => Fintype.card (Guess (Fin (pairedTableParameters (lenPred+1) s)) reader.gridRank
+  (Nat.clog 2 C.p+1) (Nat.clog 2 C.p))
+local_atom "ordinary" => SignedTaskArena.withOrdinary basis (fun _ => task₁) early
+  (fun _ => origin) (fun _ => 0) (fun _ => query) (fun _ => guesses) (fun _ => reader.gates)
+local_atom "routed" => routingExtension (signedBudgetWords rw exteriorBudget)
+  dir₁ origin (task₁).cube.cables (task₁).cube.cells
+local notation3 (prettyPrint := false) "places" i => reader.frozenTaskPlacement task₁ early i routed
+local notation3 (prettyPrint := false) "pinned" i => CubeHeaderInstall.pinFields (places i).extension
+  (Allocation.stop fresh reserve (Table.size tab) fullSize packetWidth rw) (task₁).cube.header.d ((task₁).cube.n+1)
+  ((task₁).cube.h*(task₁).cube.b) (task₁).cube.header.blocks reserve
+  (BorderVNP.Cube.Physical.declarationCap (task₁).cube.n (task₁).cube.header.d (task₁).cube.header.blocks (task₁).cube.b (task₁).cube.h (task₁).cube.s)
+local_atom "first" => freeStartWith physical r 32 64 rw (lenPred+1)
+local_atom "off" => (early).literal/4
+local_atom "stripeWidth" => GeometryAdviceRate.stripeWidth
+  (GeometryOutput.packetCount reserve (Table.size tab) fullSize packetWidth*rw) r
+local_atom "stripe" => Allocation.stripe fresh reserve (Table.size tab) fullSize packetWidth off stripeWidth
+local_atom "place₀" => fun i : Fin (R+1) => ReaderPlacement.inArena early
+  (places i).valuation (places i).entry (places i).totals (Allocation.fields (pinned i) fresh reserve (Table.size tab) fullSize packetWidth off stripeWidth)
+local_atom "slot₁" => adviceOffsetWith physical r 32 64 rw (lenPred+1)
+local_atom "args₁" => fun i : Fin (R+1) => (early).unitAddresses slot₁ (reader.packetAt (place₀ i))
+local_atom "strings" => W.seedLiteralMatrix position signedTag sites edges ports copies ((fan schedule)^T)
+  (headerFactor*logWidth r (lenPred+1))
+local_atom "deployed" => reader.deployedFrozenSites physical P basis machineFit W position sites edges ports
+  copies ((fan schedule)^T) headerFactor wireLayout tab task₁ exteriorBudget
+local_atom "machine" => wiringWith physical P deployed indexWidth link (lenPred+1) ec machineFit
+local notation3 (prettyPrint := false) "clockFrame" i => (machine).transferFrame i ((args₁) i).header ((args₁) i).dst
+local_atom "pl" => privateLayout (early).frame dest (task₁).cube.cables cells J₁ desc dataGap
+local_atom "portB" => bases dest (task₁).cube.cables cells J₁
+local_atom "ctlB" => controlsBase dest (task₁).cube.cables cells J₁ live₁
+local_atom "raw" => SignedTaskArena.rawAddress early (task₁).cube.header.profile (task₁).cube.n (task₁).cube.header.d (task₁).cube.header.cap
+
+local_atom "loaded₁" => schedule.publicProgramFactor^T*initialMass (D:=D) (lenPred+1) r d copies headerFactor
+local_atom "birth₁" => max 2 (max copies (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Direction axes))))
+local_atom "coefficient₁" => (birthWordCoefficient paid+8)*(BankCharges.bound paid+1)*(schedule.populationFactor+2)
+local_atom "scalar₁" => max (15*loaded₁) (H₁).sites +
+  max (max birth₁ (coefficient₁*(loaded₁+1))) (max 1 (15*loaded₁))+1
+
+attribute [local irreducible] Nat.clog Fintype.card Finset.univ
+
+include pw room hook seeds cellPos in
+set_option maxHeartbeats 64000000 in
+/-- The selected original history emits the packet read by this very deployed
+prefix. The physical pin, all 37 controls and the directory scan belong to
+the boot family fixed before the exterior was chosen. -/
+theorem ChosenReader.deployed_frozen_prefix_publication :
+    let «G₀» := tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) («w»:=rw)
+      (e:=ec) (width:=rw+1) (k:=lenPred) (a:=tail) physical machineFit indexWidth
+    let «tiles» : ℕ := GridHosts.tileCount axes d
+    let «w» : ℕ := 60*logWidth r (lenPred+1)
+    let «V» : ℕ := CoverScale.sites (Cube D) (d+1)
+    let «extent» : ℕ := copies*GridHosts.inputBlockWidth r (lenPred+1) axes d
+    let «header» := WorkWords.grouped «V» «extent»
+    let «key» := Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
+    let «fmt» := Boundary.seedFormat «G₀» order position copies
+    let «source» := plan.frozenStart «G₀» order position σ
+    let «seed₀» := plan.frozenLeaf «G₀» order position W signedTag sites edges ports seedTable x
+    let «compiled» := plan.compiled
+    let «steps» := («compiled»).tapeSteps «fmt» «header» «key» wr hm
+    let «epochFormat» := ProgramSchemas.epoch schedule (d+1) «w» «fmt» T
+    let «aug» := PackedHistoryCircuit.compile «steps» T le_rfl (repeatLeaf (fan schedule) «source» T)
+    let «base» := (plan.execute «G₀» order position σ).choose
+    let «actual» := wiringWith physical P basis indexWidth link (lenPred+1) ec machineFit
+    let «rTime» : ℕ := TeamContraction.cutWidth (lenPred+1)+(setupWidth (rw+1) (lenPred+1)+
+      (prefixCapacity r 32 64 rw (lenPred+1)+1+a))
+    let «s₁» := ((packHistory «seed₀» («compiled»).machine.epoch T).term histQ).val
+    let «N₀» := (flattenPack T («s₁»).pack).layout
+    let «code₁» := ((«compiled»).machine.nativeCode «seed₀» «base» x rfl widths ord fit histQ).val
+    let «input₁» := Retained.branch «aug» (broadcastOrder (fan schedule) widths ord T) fit x «code₁»
+    let «g₁» : ℕ := inputBlockWidth r (lenPred+1) axes d
+    let «p₁» := (⟨R,r,(«actual»).program.length+«rTime»,link,«g₁»,«tiles»⟩ : FieldExport.Params)
+    let «hp₁» := (⟨hg,short,gridRoom «actual» Fintype.card_pos⟩ : («p₁»).Valid)
+    let «h₁» := attachedHosts «actual» Fintype.card_pos count «N₀»
+    let «edge₁» := mergedEdges «p₁» «hp₁» («s₁»).rows.edge
+    let «port₁» := (finProdFinEquiv : FreeBlock R «tiles» ≃ Fin ((R+1)*«tiles»)).toEmbedding
+    let «finalN» := finalLayout «p₁» «h₁»
+    let «scp» := («epochFormat»).schema.append
+      (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*«tiles») «w»)
+    let «desc» : ℕ := seedDescriptionWidth (lenPred+1) r axes d (headerFactor*logWidth r (lenPred+1))
+      (BottomGridBank.bodyBudget (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Packing.DeckGrid.Direction axes))))
+    let «H₁» := boundaryShape schedule (d+1) T
+    let «J₁» : ℕ := (fan schedule)^T*«tiles»
+    let «live₁» : ℕ := (R+1)*«tiles»
+    let «dir₁» := freeDirectory R r ((«actual»).program.length+«rTime») link «tiles» «g₁» «J₁» «desc»
+    let «publicDir» := {(«dir₁») with sites := «tiles», entries := «J₁»}
+    let «boxes₁» := scheduledBoxes «publicDir» rfl number sitePos
+    let «task₁» := hardwareTemplate.withNetwork cells ((«H₁»).edges+(«p₁»).slots)
+    let «ctrl₁» := fun i : Fin 37 => (⟨(«task₁»).controls i.val,ctrlFit i⟩ : Fin (2^packetWidth))
+    let «dataArena» : ℕ := («task₁»).cube.cellBank
+    let «dataStride» : ℕ := («task₁»).cube.cellStride
+    let «dataGap» : ℕ := («task₁»).p.privateGap
+    let «hosts₁» := originalDescriptionRows plan.compiled.machine «seed₀» histQ «dir₁» rfl order
+    let «livePorts» := Function.Embedding.refl (Fin (R+1) × Fin «tiles»)
+    let «final₁» := FinalTies.tieSchema ((«H₁»).edges+(«p₁»).slots) «live₁» packetWidth
+    let «priv₁» := FinalReports.Spare.priv (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin «J₁»)
+    let «reports₁» := FinalReports.Spare.reports (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin «J₁»)
+    let «tpl₁» := template «scp» «final₁» «boxes₁» hs hf «priv₁» «reports₁»
+    let «packetSize» : ℕ := signedGridOutputCount ((«H₁»).edges+4*(R+1)*«tiles») cells «J₁» «live₁»
+      37 (Total («tpl₁»).publicDepth («tpl₁»).chunkDepth)
+    let «fullSize» : ℕ := «packetSize»+(2^bundleBits+2^bundleBits)
+    let «fullEmit» := frozenPacketWithBundles (reserve := reserve) schedule «G₀» order position σ «actual»
+      count cellNumber vf cf hg short extend («dir₁») number sitePos ownerFits «dataArena» «dataStride» «dataGap» «desc» gadgets digits «ctrl₁» hs hf
+      keyFits sitesFit keysFit sw pad dest hdr bankLayout bundleBits shapes
+    let «gateCeiling» : ℕ := geometryGateCeiling U deg r (lenPred+1)
+    let «order₁» := broadcastOrder (fan schedule) widths ord T
+    let «tab» := reservedGeometryTable «aug» «order₁» fit «fullEmit» x «gateCeiling»
+    let «early» := reader.startupArenaWith (n:=lenPred+1) (reg:=64) physical a link wireLayout.header
+    let «gap» : ℕ := 7*(«dir₁»).candidates
+    let «fresh» : ℕ := («early»).next+«gap»
+    let «origin» : ℕ := Allocation.dest «fresh» reserve (Table.size «tab») «fullSize» packetWidth
+    let «routed» := routingExtension (signedBudgetWords rw exteriorBudget)
+      «dir₁» «origin» («task₁»).cube.cables («task₁»).cube.cells
+    let «places» := fun i : Fin (R+1) => reader.frozenTaskPlacement «task₁» «early» i «routed»
+    let «pinned» := fun i : Fin (R+1) => CubeHeaderInstall.pinFields («places» i).extension
+      (Allocation.stop «fresh» reserve (Table.size «tab») «fullSize» packetWidth rw) («task₁»).cube.header.d ((«task₁»).cube.n+1)
+      ((«task₁»).cube.h*(«task₁»).cube.b) («task₁»).cube.header.blocks reserve
+      (BorderVNP.Cube.Physical.declarationCap («task₁»).cube.n («task₁»).cube.header.d («task₁»).cube.header.blocks («task₁»).cube.b («task₁»).cube.h («task₁»).cube.s)
+    let «first» : ℕ := freeStartWith physical r 32 64 rw (lenPred+1)
+    let «off» : ℕ := («early»).literal/4
+    let «stripeWidth» : ℕ := GeometryAdviceRate.stripeWidth
+      (GeometryOutput.packetCount reserve (Table.size «tab») «fullSize» packetWidth*rw) r
+    let «stripe» := Allocation.stripe «fresh» reserve (Table.size «tab») «fullSize» packetWidth «off» «stripeWidth»
+    let «place₀» := fun i : Fin (R+1) => ReaderPlacement.inArena «early»
+      («places» i).valuation («places» i).entry («places» i).totals (Allocation.fields («pinned» i) «fresh» reserve (Table.size «tab») «fullSize» packetWidth «off» «stripeWidth»)
+    let «slot₁» : ℕ := adviceOffsetWith physical r 32 64 rw (lenPred+1)
+    let «args₁» := fun i : Fin (R+1) => («early»).unitAddresses «slot₁» (reader.packetAt («place₀» i))
+    let «deployed» := reader.deployedFrozenSites physical P basis machineFit W position sites edges ports
+      copies ((fan schedule)^T) headerFactor wireLayout «tab» «task₁» exteriorBudget
+    let «machine» := wiringWith physical P «deployed» indexWidth link (lenPred+1) ec machineFit
+    let «clockFrame» := fun i : Fin (R+1) => («machine»).transferFrame i ((«args₁») i).header ((«args₁») i).dst
+    let «pl» := privateLayout («early»).frame dest («task₁»).cube.cables cells «J₁» «desc» «dataGap»
+    let «portB» := bases dest («task₁»).cube.cables cells «J₁»
+    let «ctlB» : ℕ := controlsBase dest («task₁»).cube.cables cells «J₁» «live₁»
+    let «loaded₁» : ℕ := schedule.publicProgramFactor^T*initialMass (D:=D) (lenPred+1) r d copies headerFactor
+    let «birth₁» : ℕ := max 2 (max copies (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Packing.DeckGrid.Direction axes))))
+    let «coefficient₁» : ℕ := (birthWordCoefficient paid+8)*(BankCharges.bound paid+1)*(schedule.populationFactor+2)
+    let «scalar₁» : ℕ := max (15*«loaded₁») («H₁»).sites +
+      max (max «birth₁» («coefficient₁»*(«loaded₁»+1))) (max 1 (15*«loaded₁»))+1
+    ∀ {slope power coeff : ℕ}
+    (_digitsChoice : digits=packetWidth)
+    (_capChoice : tagCap=ProgramSchemas.signedTagCapacity (e:=paid))
+    (_inputBounds : SignedPacketInputBounds schedule (d+1) T cells «live₁» «w» packetWidth slope power coeff gadgets «fmt» «publicDir» rfl number)
+    (_numerals : FrozenPacketNumerals paid number gadgets hdr packetWidth «scalar₁» «loaded₁»)
+    (_packetAddress : Allocation.stop «fresh» reserve «gateCeiling» «fullSize» packetWidth packetWidth<2^packetWidth)
+    (_gateFit : (geometryTable «aug» «order₁» fit «fullEmit» x).size≤«gateCeiling»)
+    (_geometryDest : Allocation.dest «fresh» reserve «gateCeiling» «fullSize» packetWidth=dest)
+    (_headerWidth : wireLayout.header=JointHeader.PositiveFields.width reserve («task₁»).cube.n («task₁»).cube.header.d
+      («task₁»).cube.header.cap (R+1) («task₁»).dim rw)
+    (fixed : Routing.Block (R+1))
+    (regions : JointRoom «dir₁» «first» a (signedBootStripe «first») «stripe»)
+    (copiesFit : reader.packetBitCount≤r)
+    (_wfit : packetWidth≤rw)
+    (_endFits : Allocation.stop «fresh» reserve «gateCeiling» «fullSize» packetWidth rw<2^rw)
+    (memFit : («early»).next<2^rw)
+    (hw : 0<rw)
+    (threeTeams : 2<R+1)
+    (hdrPos : 0<wireLayout.header)
+    (cap : wireLayout.header≤r*link)
+    (clock : ∀ u,packetUnitBudget ((«args₁») u).advice.count rw («clockFrame» u)
+      ((«machine»).pinLayout u ((«args₁») u).ibase ((«args₁») u).hbase ((«args₁») u).starbase)≤basis.limit.val)
+    (p : JointHeader.PositiveFields reserve («task₁»).cube.n («task₁»).cube.header.d («task₁»).cube.header.cap (R+1) («task₁»).dim rw)
+    (pin : Fin indexWidth → Bool)
+    (ex : {z // PositiveExterior «machine» «args₁» pin rw z})
+    (_common : ∀ b, JointHeader.observed wireLayout ex.val b=p.bits)
+    (_encoded : «code₁»=p.profile)
+    (bufferExtent : ℕ)
+    (_budgetFits : exteriorBudget<2^rw)
+    (_room₀ : («task₁»).cube.stop<2^rw)
+    (_cellsFit : cells≤2^rw)
+    (_span : («early»).next+7*(«dir₁»).candidates≤dest)
+    (_rawRoom : («early»).next+7*(«dir₁»).candidates≤(«task₁»).cube.header.header)
+    (_rs : r≤«tiles»)
+    (_posR : 0<r)
+    (_positiveTail : 0<((«actual»).program.length+«rTime»)/2)
+    (_privateTail : «J₁»*«desc»≤(R+1)*r*(((«actual»).program.length+«rTime»)/2))
+    (_localRoom : ∀ c,suppliedSize «finalN» cells₁ c+«dataGap»+(∑ j,if cells₁ («hosts₁» j)=c then «desc» else 0)≤(«task₁»).cube.cellStride)
+    (_globalRoom : ∀ c,suppliedSize «finalN» cells₁ c+«dataGap»+«J₁»*«desc»≤bufferExtent)
+    (_ctl : «ctlB»+8<2^rw)
+    (_wordRoom : Directory.ISA.wordBound (Directory.ISA.placementBound («dir₁») («pl»).raw («portB»).livePairs bufferExtent)<2^rw),
+    let chosen := reader.deployedFrozenSites_boots physical P basis machineFit W position sites edges ports copies
+      ((fan schedule)^T) headerFactor wireLayout «tab» «task₁» exteriorBudget fixed regions copiesFit memFit hw threeTeams hdrPos cap clock
+    let nodes := chosen.2.choose pin ex
+    ∀ (u : Fin (R+1)) (g : Fin (nodes u).start.guessWidth → Bool),
+      let pk := reader.packetAt («place₀» u)
+      let node := nodes u
+      let lib := install SparseExterior.driver (lenPred+1) node.start.routines
+      let pub := («deployed»).publicWords u
+      let bank := («deployed»).registers u
+      let op := («early»).operands u «slot₁» pk
+      let ad := («args₁») u
+      let fs := («machine»).processorFields u pin ex.val ad.ibase ad.hbase ad.starbase
+      let init := processorMemory fs rw
+      let bc := («machine»).transferFrame u ad.header ad.dst
+      let time := jointBudget pk.bits.length rw+bc.readTicks+2+((pinSetup.slots+17*op.layout.count+1)+
+        GeometryAdviceRate.ticks («tab»).size reserve «fullSize» packetWidth rw)
+      ∃ ret : Returns (withStartup pinGeometry) pub lib bank init,
+        ProfilePaths (withStartup pinGeometry) node.start.guessWidth pub lib bank init True time «origin»
+          (emittedWords «aug» «order₁» fit «fullEmit» x «code₁») (BootResidence (F:=fs) «early» u «slot₁» pk bc ad.advice pub lib p.bits init bank) ∧
+        ret.val.1.flatMap TeamRAM.Event.choices=List.ofFn g ∧
+        PublishedPin «task₁» «dir₁» «finalN» cells₁ «edge₁» «port₁» «hosts₁» «livePorts» «early» u «slot₁» pk «origin» «dataGap» bc p.bits fs
+          pub lib g (node.pins g).val.2.1 (node.pins g).val.2.2 ret.val.2.1 ret.val.2.2
+          (node.used+traceCost (node.pins g).val.1) (traceCost ret.val.1) ∧
+        Image F₂ ((«s₁»).rows.site ∘ «hosts₁») («port₁» ∘ «livePorts» ∘ finProdFinEquiv.symm)
+          ((source₂).eval «input₁») «origin» (readings ret.val.2.2) ∧
+        ∀ j : Fin 37, readings ret.val.2.2 (controlsBase «origin» («task₁»).cube.cables cells «J₁» «live₁»+j.val)=(«task₁»).controls j.val := by
+  intro «G₀» «tiles» «w» «V» «extent» «header» «key» «fmt» «source» «seed₀» «compiled» «steps» «epochFormat» «aug» «base»
+    «actual» «rTime» «s₁» «N₀» «code₁» «input₁» «g₁» «p₁» «hp₁» «h₁» «edge₁» «port₁» «finalN» «scp» «desc» «H₁» «J₁»
+    «live₁» «dir₁» «publicDir» «boxes₁» «task₁» «ctrl₁» «dataArena» «dataStride» «dataGap» «hosts₁» «livePorts»
+    «final₁» «priv₁» «reports₁» «tpl₁» «packetSize» «fullSize» «fullEmit» «gateCeiling» «order₁» «tab» «early» «gap»
+    «fresh» «origin» «routed» «places» «pinned» «first» «off» «stripeWidth» «stripe» «place₀» «slot₁» «args₁»
+    «deployed» «machine» «clockFrame» «pl» «portB» «ctlB» «loaded₁» «birth₁» «coefficient₁» «scalar₁» slope power
+    coeff digitsChoice capChoice inputBounds numerals packetAddress gateFit geometryDest headerWidth fixed regions
+    copiesFit wfit endFits memFit hw threeTeams hdrPos cap clock p pin ex common encoded bufferExtent budgetFits room₀
+    cellsFit span rawRoom rs posR positiveTail privateTail localRoom globalRoom ctl wordRoom chosen nodes u g pk node
+    lib pub bank op ad fs init bc time
+  let «ordinary» := SignedTaskArena.withOrdinary basis (fun _ => «task₁») «early»
+    (fun _ => «origin») (fun _ => 0) (fun _ => query) (fun _ => guesses) (fun _ => reader.gates)
+  let «raw» := SignedTaskArena.rawAddress «early» («task₁»).cube.header.profile
+    («task₁»).cube.n («task₁»).cube.header.d («task₁»).cube.header.cap
+  have size : («tab»).size=gateCeiling := (geometryTable «aug» «order₁» fit «fullEmit» x).reserve_size «gateCeiling» gateFit
+  have orig : «origin»=dest := (congrArg (fun boundGates => Allocation.dest «fresh» reserve boundGates
+    «fullSize» packetWidth) size).trans geometryDest
+  have bound := reader.deployedFrozenSites_publication physical P basis machineFit W position sites edges ports
+    copies ((fan schedule)^T) headerFactor wireLayout «tab» «task₁» exteriorBudget u budgetFits
+  have pubEq := bound.1
+  have installed := bound.2.1
+  let publicAt := fun bankAddress => ((«early»).operands u «slot₁» pk).bank (core
+    (withDemandBase ((«task₁»).routeBank («early»).frame ((«ordinary»).publicWords u)) («early»).next)
+    bankAddress («task₁»).cube.cables cells)
+  have publicAtDest := pubEq.trans (congrArg publicAt orig)
+  let fieldsAt := fun bankAddress gates => signedProfileExtension «task₁» (signedBudgetWords rw exteriorBudget) «dir₁»
+    bankAddress («task₁»).cube.cables cells «raw» u.val rw «fresh» reserve gates «fullSize» packetWidth «off» «stripeWidth»
+  have fieldsAtDest := installed.trans (congrArg₂ fieldsAt orig size)
+  have grid := (plan.frozen_leaf_installed «G₀» order position W signedTag sites edges ports seedTable x).trans
+    (SewnTape.native_grid_installed order position physical P basis machineFit)
+  let wire : HeaderExterior wireLayout p.bits := ⟨ex.val,common⟩
+  have original := plan.frozen_chosen_publication «G₀» order position W
+    signedTag sites edges ports seedTable x wr hm seeds number widths ord fit «actual» count cellNumber vf cf hg short pw
+    extend room hook histQ hardwareTemplate «desc» sitePos cellPos ownerFits gadgets digits ctrlFit hs hf keyFits sitesFit
+    keysFit sw pad dest hdr bankLayout bundleBits shapes reader physical P «ordinary» machineFit (fun u => («places» u).valuation)
+    (fun u => («places» u).entry) (fun u => («places» u).totals) (fun u => «pinned» u) wireLayout «gateCeiling»
+    (signedBootStripe «first») (fun _ => []) strings p SparseExterior.driver ((«ordinary»).publicWords u)
+    (signedBudgetWords rw exteriorBudget) «raw» u.val rw bufferExtent digitsChoice capChoice inputBounds numerals grid
+    packetAddress gateFit geometryDest
+    (p.bits_length.trans headerWidth.symm) wire u pin regions copiesFit wfit endFits encoded rfl node g publicAtDest fieldsAtDest
+    room₀ cellsFit span rawRoom rs posR positiveTail privateTail localRoom globalRoom ctl wordRoom
+  let oldOp := reader.siteOperandsWith physical P «ordinary» «place₀» machineFit wireLayout.header u
+  have operands : oldOp=op := reader.siteOperands_arenaWith physical P «ordinary» machineFit
+    (fun i => («places» i).valuation) (fun i => («places» i).entry) (fun i => («places» i).totals)
+    (fun i => Allocation.fields («pinned» i) «fresh» reserve (Table.size «tab») «fullSize» packetWidth «off» «stripeWidth») wireLayout u
+  let ticks := fun count gates => jointBudget pk.bits.length rw+bc.readTicks+2+
+    ((pinSetup.slots+17*count+1)+GeometryAdviceRate.ticks gates reserve «fullSize» packetWidth rw)
+  have timeEq : ticks oldOp.layout.count «gateCeiling»=time :=
+    congrArg₂ ticks (congrArg (fun p : PacketOperands => p.layout.count) operands) size.symm
+  have siteEq : «deployed» = _ := reader.deployedFrozenSites_eq_startup physical P basis machineFit W position sites
+    edges ports copies ((fan schedule)^T) headerFactor wireLayout «tab» «task₁» exteriorBudget
+  let wired := fun teamSite : SiteData R r 64 32 rw a => wiringWith physical P teamSite indexWidth link (lenPred+1) ec machineFit
+  have rawWire := (congrArg wired siteEq).symm
+  have atPub := (congrArg (fun teamSite : SiteData R r 64 32 rw a => teamSite.publicWords u) siteEq).symm
+  have atBank := (congrArg (fun teamSite : SiteData R r 64 32 rw a => teamSite.registers u) siteEq).symm
+  have atMac := node.installed_routines_at
+  have atMem := Wiring.processorMemory_at («w»:=rw) u pin ex.val rawWire
+    oldOp.layout.ibase oldOp.layout.hbase oldOp.layout.starbase ad.ibase ad.hbase ad.starbase
+  have packetFacts := original.choose_spec
+  let returned := packetFacts.2.2.choose
+  have run := packetFacts.2.2.choose_spec
+  -- Identify the two pin counts through the team number so the kernel
+  -- can compare these paths without expanding the encoded site literal.
+  have widthsAgree : oldOp.layout.guessWidth = node.start.guessWidth :=
+    (show oldOp.layout.guessWidth = (if u.val = 0 then indexWidth else 0) from rfl).trans
+      (show (if u.val = 0 then indexWidth else 0) = node.start.guessWidth from rfl)
+  have pathsAtPin := profileAtGuessWidth widthsAgree packetFacts.2.1
+  have fieldEq := HEq.trans packetFacts.1 (fieldsAtWiring rawWire u pin ex.val ad.ibase ad.hbase ad.starbase)
+  exact published_pin_at_native_inputs «task₁» «dir₁» «finalN» cells₁ «edge₁» «port₁» «hosts₁» «livePorts» «early» u «slot₁» pk «dataGap»
+    bc p.bits pub lib init bank g (node.pins g).val.2.1 (node.pins g).val.2.2 (node.used+traceCost (node.pins g).val.1)
+    (fs:=fs) fieldEq orig.symm timeEq (congrArg PacketOperands.advice operands)
+    (emittedWords «aug» «order₁» fit «fullEmit» x «code₁») atPub atMac atBank atMem
+    pathsAtPin returned run.1 run.2.2.2.2.1 («s₁»).rows.site F₂ ((source₂).eval «input₁»)
+    run.2.2.2.2.2.1 run.2.2.2.1
+
+open RoutingISA.Evaluator.ScheduleClock JointHeader Cube.Physical
+
+include pw room hook seeds cellPos in
+set_option maxHeartbeats 12800000 in
+/-- The jointly returning pin pays for its native geometry, directory, signed writer
+and transfer on the deployed receiver of the authenticated frozen history. -/
+theorem ChosenReader.deployed_frozen_prefix_early :
+    let «G₀» := tapeTemplate (R:=R) (r:=r) (link:=link) (regs:=64) («w»:=rw)
+      (e:=ec) (width:=rw+1) (k:=lenPred) (a:=tail) physical machineFit indexWidth
+    let «tiles» : ℕ := GridHosts.tileCount axes d
+    let «w» : ℕ := 60*logWidth r (lenPred+1)
+    let «V» : ℕ := CoverScale.sites (Cube D) (d+1)
+    let «extent» : ℕ := copies*GridHosts.inputBlockWidth r (lenPred+1) axes d
+    let «header» := WorkWords.grouped «V» «extent»
+    let «key» := Equiv.toEmbedding (finCongr (seedPortCount (D:=D) d))
+    let «fmt» := Boundary.seedFormat «G₀» order position copies
+    let «source» := plan.frozenStart «G₀» order position σ
+    let «seed₀» := plan.frozenLeaf «G₀» order position W signedTag sites edges ports seedTable x
+    let «compiled» := plan.compiled
+    let «steps» := («compiled»).tapeSteps «fmt» «header» «key» wr hm
+    let «epochFormat» := ProgramSchemas.epoch schedule (d+1) «w» «fmt» T
+    let «aug» := PackedHistoryCircuit.compile «steps» T le_rfl (repeatLeaf (fan schedule) «source» T)
+    let «base» := (plan.execute «G₀» order position σ).choose
+    let «actual» := wiringWith physical P basis indexWidth link (lenPred+1) ec machineFit
+    let «rTime» : ℕ := TeamContraction.cutWidth (lenPred+1)+(setupWidth (rw+1) (lenPred+1)+
+      (prefixCapacity r 32 64 rw (lenPred+1)+1+a))
+    let «s₁» := ((packHistory «seed₀» («compiled»).machine.epoch T).term histQ).val
+    let «N₀» := (flattenPack T («s₁»).pack).layout
+    let «code₁» := ((«compiled»).machine.nativeCode «seed₀» «base» x rfl widths ord fit histQ).val
+    let «g₁» : ℕ := inputBlockWidth r (lenPred+1) axes d
+    let «p₁» := (⟨R,r,(«actual»).program.length+«rTime»,link,«g₁»,«tiles»⟩ : FieldExport.Params)
+    let «hp₁» := (⟨hg,short,gridRoom «actual» Fintype.card_pos⟩ : («p₁»).Valid)
+    let «h₁» := attachedHosts «actual» Fintype.card_pos count «N₀»
+    let «edge₁» := mergedEdges «p₁» «hp₁» («s₁»).rows.edge
+    let «port₁» := (finProdFinEquiv : FreeBlock R «tiles» ≃ Fin ((R+1)*«tiles»)).toEmbedding
+    let «finalN» := finalLayout «p₁» «h₁»
+    let «scp» := («epochFormat»).schema.append
+      (Sewn.schema (2*(boundaryShape schedule (d+1) T).edges+6*(R+1)*«tiles») «w»)
+    let «desc» : ℕ := seedDescriptionWidth (lenPred+1) r axes d (headerFactor*logWidth r (lenPred+1))
+      (BottomGridBank.bodyBudget (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Packing.DeckGrid.Direction axes))))
+    let «H₁» := boundaryShape schedule (d+1) T
+    let «J₁» : ℕ := (fan schedule)^T*«tiles»
+    let «live₁» : ℕ := (R+1)*«tiles»
+    let «dir₁» := freeDirectory R r ((«actual»).program.length+«rTime») link «tiles» «g₁» «J₁» «desc»
+    let «publicDir» := {(«dir₁») with sites := «tiles», entries := «J₁»}
+    let «boxes₁» := scheduledBoxes «publicDir» rfl number sitePos
+    let «task₁» := hardwareTemplate.withNetwork cells ((«H₁»).edges+(«p₁»).slots)
+    let «ctrl₁» := fun i : Fin 37 => (⟨(«task₁»).controls i.val,ctrlFit i⟩ : Fin (2^packetWidth))
+    let «dataArena» : ℕ := («task₁»).cube.cellBank
+    let «dataStride» : ℕ := («task₁»).cube.cellStride
+    let «dataGap» : ℕ := («task₁»).p.privateGap
+    let «hosts₁» := originalDescriptionRows plan.compiled.machine «seed₀» histQ «dir₁» rfl order
+    let «livePorts» := Function.Embedding.refl (Fin (R+1) × Fin «tiles»)
+    let «final₁» := FinalTies.tieSchema ((«H₁»).edges+(«p₁»).slots) «live₁» packetWidth
+    let «priv₁» := FinalReports.Spare.priv (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin «J₁»)
+    let «reports₁» := FinalReports.Spare.reports (C:=cells) (g:=gadgets) (digits:=digits) (E:=Fin «J₁»)
+    let «tpl₁» := template «scp» «final₁» «boxes₁» hs hf «priv₁» «reports₁»
+    let «packetSize» : ℕ := signedGridOutputCount ((«H₁»).edges+4*(R+1)*«tiles») cells «J₁» «live₁»
+      37 (Total («tpl₁»).publicDepth («tpl₁»).chunkDepth)
+    let «fullSize» : ℕ := «packetSize»+(2^bundleBits+2^bundleBits)
+    let «fullEmit» := frozenPacketWithBundles (reserve := reserve) schedule «G₀» order position σ «actual»
+      count cellNumber vf cf hg short extend («dir₁») number sitePos ownerFits «dataArena» «dataStride» «dataGap» «desc» gadgets digits «ctrl₁» hs hf
+      keyFits sitesFit keysFit sw pad dest hdr bankLayout bundleBits shapes
+    let «gateCeiling» : ℕ := geometryGateCeiling U deg r (lenPred+1)
+    let «order₁» := broadcastOrder (fan schedule) widths ord T
+    let «tab» := reservedGeometryTable «aug» «order₁» fit «fullEmit» x «gateCeiling»
+    ∀ (siteTable : Table (Fin reserve ⊕ Fin 0) «fullSize» packetWidth) (_ : siteTable=«tab»)
+      (siteTask : SignedTaskArena.Layout) (_ : siteTask=«task₁»),
+    let «early» := reader.startupArenaWith (n:=lenPred+1) (reg:=64) physical a link wireLayout.header
+    let «gap» : ℕ := 7*(«dir₁»).candidates
+    let «fresh» : ℕ := («early»).next+«gap»
+    let «origin» : ℕ := Allocation.dest «fresh» reserve (Table.size siteTable) «fullSize» packetWidth
+    let «routed» := routingExtension (signedBudgetWords rw exteriorBudget)
+      «dir₁» «origin» (siteTask).cube.cables (siteTask).cube.cells
+    let «places» := fun i : Fin (R+1) => reader.frozenTaskPlacement siteTask «early» i «routed»
+    let «pinned» := fun i : Fin (R+1) => CubeHeaderInstall.pinFields («places» i).extension
+      (Allocation.stop «fresh» reserve (Table.size siteTable) «fullSize» packetWidth rw) (siteTask).cube.header.d ((siteTask).cube.n+1)
+      ((siteTask).cube.h*(siteTask).cube.b) (siteTask).cube.header.blocks reserve
+      (BorderVNP.Cube.Physical.declarationCap (siteTask).cube.n (siteTask).cube.header.d (siteTask).cube.header.blocks (siteTask).cube.b (siteTask).cube.h (siteTask).cube.s)
+    let «first» : ℕ := freeStartWith physical r 32 64 rw (lenPred+1)
+    let «off» : ℕ := («early»).literal/4
+    let «stripeWidth» : ℕ := GeometryAdviceRate.stripeWidth
+      (GeometryOutput.packetCount reserve (Table.size siteTable) «fullSize» packetWidth*rw) r
+    let «stripe» := Allocation.stripe «fresh» reserve (Table.size siteTable) «fullSize» packetWidth «off» «stripeWidth»
+    let «place₀» := fun i : Fin (R+1) => ReaderPlacement.inArena «early»
+      («places» i).valuation («places» i).entry («places» i).totals (Allocation.fields («pinned» i) «fresh» reserve (Table.size siteTable) «fullSize» packetWidth «off» «stripeWidth»)
+    let «slot₁» : ℕ := adviceOffsetWith physical r 32 64 rw (lenPred+1)
+    let «args₁» := fun i : Fin (R+1) => («early»).unitAddresses «slot₁» (reader.packetAt («place₀» i))
+    let «deployed» := reader.deployedFrozenSites physical P basis machineFit W position sites edges ports
+      copies ((fan schedule)^T) headerFactor wireLayout siteTable siteTask exteriorBudget
+    let «machine» := wiringWith physical P «deployed» indexWidth link (lenPred+1) ec machineFit
+    let «clockFrame» := fun i : Fin (R+1) => («machine»).transferFrame i ((«args₁») i).header ((«args₁») i).dst
+    let «pl» := privateLayout («early»).frame dest (siteTask).cube.cables cells «J₁» «desc» «dataGap»
+    let «portB» := bases dest (siteTask).cube.cables cells «J₁»
+    let «ctlB» : ℕ := controlsBase dest (siteTask).cube.cables cells «J₁» «live₁»
+    let «loaded₁» : ℕ := schedule.publicProgramFactor^T*initialMass (D:=D) (lenPred+1) r d copies headerFactor
+    let «birth₁» : ℕ := max 2 (max copies (seedBoxCapacity (lenPred+1) r axes d (Fintype.card (Packing.DeckGrid.Direction axes))))
+    let «coefficient₁» : ℕ := (birthWordCoefficient paid+8)*(BankCharges.bound paid+1)*(schedule.populationFactor+2)
+    let «scalar₁» : ℕ := max (15*«loaded₁») («H₁»).sites +
+      max (max «birth₁» («coefficient₁»*(«loaded₁»+1))) (max 1 (15*«loaded₁»))+1
+    ∀ {slope power coeff : ℕ}
+    (_digitsChoice : digits=packetWidth)
+    (_capChoice : tagCap=ProgramSchemas.signedTagCapacity (e:=paid))
+    (_inputBounds : SignedPacketInputBounds schedule (d+1) T cells «live₁» «w» packetWidth slope power coeff gadgets «fmt» «publicDir» rfl number)
+    (_numerals : FrozenPacketNumerals paid number gadgets hdr packetWidth «scalar₁» «loaded₁»)
+    (_packetAddress : Allocation.stop «fresh» reserve «gateCeiling» «fullSize» packetWidth packetWidth<2^packetWidth)
+    (_gateFit : (geometryTable «aug» «order₁» fit «fullEmit» x).size≤«gateCeiling»)
+    (_geometryDest : Allocation.dest «fresh» reserve «gateCeiling» «fullSize» packetWidth=dest)
+    (_headerWidth : wireLayout.header=JointHeader.PositiveFields.width reserve (siteTask).cube.n (siteTask).cube.header.d
+      (siteTask).cube.header.cap (R+1) (siteTask).dim rw)
+    (fixed : Routing.Block (R+1))
+    (regions : JointRoom «dir₁» «first» a (signedBootStripe «first») «stripe»)
+    (copiesFit : reader.packetBitCount≤r)
+    (_wfit : packetWidth≤rw)
+    (_endFits : Allocation.stop «fresh» reserve «gateCeiling» «fullSize» packetWidth rw<2^rw)
+    (memFit : («early»).next<2^rw)
+    (hw : 0<rw)
+    (threeTeams : 2<R+1)
+    (hdrPos : 0<wireLayout.header)
+    (cap : wireLayout.header≤r*link)
+    (clock : ∀ u,packetUnitBudget ((«args₁») u).advice.count rw («clockFrame» u)
+      ((«machine»).pinLayout u ((«args₁») u).ibase ((«args₁») u).hbase ((«args₁») u).starbase)≤basis.limit.val)
+    (p : JointHeader.PositiveFields reserve (siteTask).cube.n (siteTask).cube.header.d (siteTask).cube.header.cap (R+1) (siteTask).dim rw)
+    (pin : Fin indexWidth → Bool)
+    (ex : {z // PositiveExterior «machine» «args₁» pin rw z})
+    (_common : ∀ b, JointHeader.observed wireLayout ex.val b=p.bits)
+    (_encoded : «code₁»=p.profile)
+    (bufferExtent : ℕ)
+    (_budgetFits : exteriorBudget<2^rw)
+    (_room₀ : (siteTask).cube.stop<2^rw)
+    (_cellsFit : cells≤2^rw)
+    (_span : («early»).next+7*(«dir₁»).candidates≤dest)
+    (_rawRoom : («early»).next+7*(«dir₁»).candidates≤(siteTask).cube.header.header)
+    (_rs : r≤«tiles»)
+    (_posR : 0<r)
+    (_positiveTail : 0<((«actual»).program.length+«rTime»)/2)
+    (_privateTail : «J₁»*«desc»≤(R+1)*r*(((«actual»).program.length+«rTime»)/2))
+    (_localRoom : ∀ c,suppliedSize «finalN» cells₁ c+«dataGap»+(∑ j,if cells₁ («hosts₁» j)=c then «desc» else 0)≤(siteTask).cube.cellStride)
+    (_globalRoom : ∀ c,suppliedSize «finalN» cells₁ c+«dataGap»+«J₁»*«desc»≤bufferExtent)
+    (_ctl : «ctlB»+8<2^rw)
+    (_wordRoom : Directory.ISA.wordBound (Directory.ISA.placementBound («dir₁») («pl»).raw («portB»).livePairs bufferExtent)<2^rw)
+    (_shortDescription : «desc»≤(«dir₁»).literal)
+    (_enoughTeams : (siteTask).cube.teams=R+1)
+    (_guard : SelectedRawWriterRoom (siteTask).cube «dir₁» rw exteriorBudget («early»).next reserve (siteTable).size «fullSize» packetWidth)
+    (_traffic : intercellWidth «finalN» cells₁≤2*(«dir₁»).teams*exteriorBudget)
+    {α ξ : ℝ}
+    (_route : RouteTableInputs (siteTask).cube «dir₁» α ξ (lenPred+1) rw («early»).frame link)
+    (_budgetEq : exteriorBudget=TeamScales.exterior ξ r (lenPred+1))
+    (_literalBound : («early»).literal≤TeamScales.literal α (lenPred+1))
+    (_headerBound : (wireLayout.header:ℝ)≤r*((lenPred+1:ℕ):ℝ)^(24/25:ℝ))
+    (_bound : RoutingISA.Evaluator.ScheduleClock.CoreAt α ξ (lenPred+1))
+    (budget : PhaseCharges)
+    (_window : ∀ after : ℕ → ℕ, let layout := Cube.LabelIndex.layout («early»).frame after
+      let ar := (siteTask).cube
+      let rows := NativeDemands.rows «finalN» cells₁ «edge₁» «port₁» «dir₁» «hosts₁» «livePorts» «dataGap»
+      let axis := Fin.ofNat (ar.n+1) (Cube.Physical.readCode (ar.n+1) p.cube.1)
+      layout.cells=ar.cells → layout.cableCount=ar.cables → layout.deliveryCount=rows.length → layout.labels=ar.alphabet →
+      2048*(exteriorBudget+(R+1+1)^3+(rows.length+ar.header.d.choose 2)+r+1)≤budget.core ∧
+        GeometryAdviceRate.ticks (siteTable).size reserve «fullSize» packetWidth rw+
+          ScheduleClock.beforeDirectory (R+1) («dir₁»).sites («dir₁»).entries+
+          ScheduleClock.rawScheduleTicks ar («early»).frame («early»).broadcastBase axis.val R rows.length after≤budget.before),
+    let chosen := reader.deployedFrozenSites_boots physical P basis machineFit W position sites edges ports copies
+      ((fan schedule)^T) headerFactor wireLayout siteTable siteTask exteriorBudget fixed regions copiesFit memFit hw threeTeams hdrPos cap clock
+    let nodes := chosen.2.choose pin ex
+    ∀ (tuple : PinStart.JointPrefix (siteTask).id (fun u => (nodes u).start)) (u : Fin (R+1)),
+      let v := PinStart.visits (siteTask).id (fun u => (nodes u).start) (tuple u)
+      (nodes u).used+traceCost ((nodes u).pins (tuple u).1).val.1+traceCost v.profile.val.1+traceCost v.routing.val.1≤
+        budget.core+budget.before := by
+  intro «G₀» «tiles» «w» «V» «extent» «header» «key» «fmt» «source» «seed₀» «compiled» «steps» «epochFormat» «aug» «base»
+    «actual» «rTime» «s₁» «N₀» «code₁» «g₁» «p₁» «hp₁» «h₁» «edge₁» «port₁» «finalN» «scp» «desc» «H₁» «J₁» «live₁»
+    «dir₁» «publicDir» «boxes₁» «task₁» «ctrl₁» «dataArena» «dataStride» «dataGap» «hosts₁» «livePorts» «final₁»
+    «priv₁» «reports₁» «tpl₁» «packetSize» «fullSize» «fullEmit» «gateCeiling» «order₁» «tab» siteTable sameTable siteTask sameTask
+  subst siteTable siteTask
+  intro «early» «gap» «fresh»
+    «origin» «routed» «places» «pinned» «first» «off» «stripeWidth» «stripe» «place₀» «slot₁» «args₁» «deployed»
+    «machine» «clockFrame» «pl» «portB» «ctlB» «loaded₁» «birth₁» «coefficient₁» «scalar₁» slope power coeff
+    digitsChoice capChoice inputBounds numerals packetAddress gateFit geometryDest headerWidth fixed regions copiesFit
+    wfit endFits memFit hw threeTeams hdrPos cap clock p pin ex common encoded bufferExtent budgetFits room₀ cellsFit
+    span rawRoom rs posR positiveTail privateTail localRoom globalRoom ctl wordRoom shortDescription enoughTeams guard
+    traffic α ξ route budgetEq literalBound headerBound bound budget window chosen nodes tuple
+  let packageOn := reader.deployed_frozen_prefix_publication (physical:=physical) (P:=P) (basis:=basis) (machineFit:=machineFit) (W:=W) (position:=position)
+    (sites:=sites) (edges:=edges) (ports:=ports) (plan:=plan) (wireLayout:=wireLayout) (x:=x) (seedTable:=seedTable)
+    (wr:=wr) (hm:=hm) (seeds:=seeds) (number:=number) (widths:=widths) (ord:=ord) (fit:=fit) (count:=count)
+    (cellNumber:=cellNumber) (vf:=vf) (cf:=cf) (hg:=hg) (short:=short) (pw:=pw) (extend:=extend) (room:=room)
+    (hook:=hook) (histQ:=histQ) (hardwareTemplate:=hardwareTemplate) (sitePos:=sitePos) (cellPos:=cellPos)
+    (ownerFits:=ownerFits) (gadgets:=gadgets) (digits:=digits) (ctrlFit:=ctrlFit) (hs:=hs) (hf:=hf) (keyFits:=keyFits)
+    (sitesFit:=sitesFit) (keysFit:=keysFit) (sw:=sw) (pad:=pad) (dest:=dest) (hdr:=hdr) (bankLayout:=bankLayout)
+    (bundleBits:=bundleBits) (shapes:=shapes) (U:=U) (deg:=deg) (exteriorBudget:=exteriorBudget)
+    digitsChoice capChoice inputBounds numerals packetAddress gateFit geometryDest headerWidth fixed regions copiesFit wfit
+    endFits memFit hw threeTeams hdrPos cap clock p pin ex common encoded bufferExtent budgetFits room₀ cellsFit span rawRoom
+    rs posR positiveTail privateTail localRoom globalRoom ctl wordRoom
+  have grid := (plan.frozen_leaf_installed «G₀» order position W signedTag sites edges ports seedTable x).trans
+    (SewnTape.native_grid_installed order position physical P basis machineFit)
+  have sizeFit := (plan.frozen_packet_operands «G₀» order position W signedTag sites edges ports seedTable x wr hm seeds number widths ord fit
+    «actual» count cellNumber vf cf hg short pw extend room hook histQ «dir₁» sitePos cellPos
+    «dataArena» «dataStride» «dataGap» «desc» gadgets digits hs hf dest hdr
+    digitsChoice capChoice rfl inputBounds numerals grid «fresh» «gateCeiling» bundleBits geometryDest packetAddress).1
+  have net := (plan.frozen_signed_packet_geometry «G₀» order position W signedTag sites edges ports seedTable x wr hm seeds number
+    widths ord fit «actual» count cellNumber vf cf hg short pw extend room hook histQ).2.1
+  have realBounds : («dir₁»).DestinationBounds := by
+    refine ⟨positiveTail,hg,posR,le_rfl,?_⟩
+    simpa only [«dir₁»,«rTime»,«g₁»,freeDirectory,Directory.Layout.stride,Nat.add_sub_cancel,publicWidth] using
+      gridRoom «actual» (show 0<«tiles» from Fintype.card_pos)
+  have limits := guard.located_writer_fields (Total («tpl₁»).publicDepth («tpl₁»).chunkDepth) bundleBits rfl shortDescription
+  have headerSize := (congrArg List.length p.bits_eq_emitted).symm.trans (p.bits_length.trans headerWidth.symm)
+  apply reader.deployed_joint_prefix_early physical P basis machineFit W position sites edges ports copies ((fan schedule)^T)
+    headerFactor wireLayout «tab» «task₁» exteriorBudget (List.ofFn p.profile) (DiagonalTallyRAM.broadcast rw p.rawCounts) 0 p.cube
+    «finalN» cells₁ (fun v => (rawState v).program.size) («s₁»).rows.site «edge₁» «port₁» F₂ «hosts₁» «livePorts»
+    (fun _ => rfl) realBounds fixed regions copiesFit memFit hw threeTeams hdrPos cap clock pin ex tuple net (fun _ => rfl)
+    sizeFit ownerFits wfit cellPos privateTail (List.length_ofFn ..) headerSize (Nat.le_trans (Nat.add_le_add_left (by decide : 28≤37) _) limits.1)
+    limits.2 enoughTeams posR guard traffic route budgetEq literalBound headerBound bound budget window
+  intro i
+  have package := packageOn i (tuple i).1
+  let ret := package.choose
+  have parts := package.choose_spec
+  have heads := published_return_at_header p.bits_eq_emitted parts.1 parts.2.2.1
+  exact ⟨«origin»,emittedWords «aug» «order₁» fit «fullEmit» x «code₁»,ret,heads.1,parts.2.1,heads.2,parts.2.2.2⟩
+
+end Diagonal
+
+end BorderVNP
+end Computability
+end OAI

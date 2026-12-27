@@ -5,6 +5,11 @@ Lean 4 formalizations of the papers *Quasilinear multiplication in the Cayley–
 Cayley–Dickson loop algebras* ([arXiv:2611.39853](https://arxiv.org/abs/2611.39853)), built with
 Lean 4.35.0 and Mathlib v4.35.0.
 
+*Arithmetic complexity and tensor rank for Cayley–Dickson multiplication*
+([draft](draft.pdf), [Lean 4 formalization](CDComplexity.lean)) establishes the arithmetic
+complexity $N(\log N)^{1/2+o(1)}$ over nonzero commutative rings in which $2$ is invertible.
+The lower bound uses [OpenAI’s Lean proof for finite Fourier transforms](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean).
+
 ## Licensing
 
 This repository uses two licenses.

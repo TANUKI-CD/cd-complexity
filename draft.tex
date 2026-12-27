@@ -1,0 +1,1854 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=alphabetic,
+  sorting=none,
+  maxbibnames=10,
+  giveninits=true
+]{biblatex}
+\addbibresource{references.bib}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true, linkcolor=blue!45!black, citecolor=blue!45!black,
+  urlcolor=blue!45!black
+]{hyperref}
+\usepackage{orcidlink}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\numberwithin{equation}{section}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\KK}{\mathbb{K}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\jN}{\mathbf{j}_N}
+\newcommand{\Lin}{\mathrm{L}^{\mathrm{lin}}}
+\newcommand{\Ar}{\mathrm{L}}
+
+\newcommand{\words}[1]{\{0,1\}^{#1}}
+\newcommand{\cube}{\mathcal C}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\step}{\mathbf e}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\lgstar}{\log^*}
+\newcommand{\tow}{\operatorname{tow}}
+\newcommand{\Sm}{\Sigma}
+\newcommand{\dl}{\partial}
+\newcommand{\Ap}{A^{+}}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\OD}{\mathcal O_D}
+\newcommand{\cyc}{\operatorname{cyc}}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\lin}{^{\mathrm{lin}}}
+\newcommand{\const}{^{\mathrm{const}}}
+
+\hypersetup{pdftitle={Arithmetic complexity and tensor rank for Cayley--Dickson multiplication},
+  pdfauthor={Harrison Lemley}}
+\title{Arithmetic complexity and tensor rank for\\ Cayley--Dickson multiplication}
+\author{Harrison Lemley\,\orcidlink{0009-0004-5016-2152}\\[2pt]
+  \small Department of Mathematics, Purdue University\\
+  \small West Lafayette, IN 47907, USA\\
+  \small \href{mailto:hlemley@purdue.edu}{hlemley@purdue.edu}%
+  \thanks{This work is part of the TANUKI-CD research program on Cayley--Dickson algebras (\url{https://www.tanuki-cd.com}).}}
+\date{December 22, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multiplication in the standard Cayley--Dickson algebra $A_n$ of rank $N := 2^n$ over a unital commutative ring $R$ with $2\in R^\times$ can be computed with $O(N\log N)$ arithmetic operations, and it has been open whether the logarithmic factor can be reduced. This paper shows that over every such nonzero ring the arithmetic complexity of the product is $N(\log N)^{1/2+o(1)}$. The lower bound of $\Omega(N\sqrt{\log N})$ operations holds even for multiplication by a single fixed element, which contains a Walsh--Hadamard transform of dimension $N/4$, and the upper bound of $O_\epsilon(N(\log N)^{1/2+\epsilon})$ operations follows from an exact identity expressing the product, after one Walsh--Hadamard transform of each argument, in terms of signed pairings on a dyadic tree; both bounds rest on a recent theorem on the complexity of finite Fourier transforms. Independently of that theorem, the bilinear complexity of multiplication in $A_n$ is $O(N(1+\log^* n))$ and its border rank is at most $3N-1$, so that both are of smaller order than the arithmetic complexity. Corresponding bounds hold for the loop algebras of the Cayley--Dickson loops. To the author's knowledge, these are the first lower bounds of order greater than $N$ and the first upper bounds of order less than $N\log N$ for multiplication in the Cayley--Dickson tower.
+\end{abstract}
+
+\begin{quote}
+\small
+\noindent\textbf{2020 Mathematics Subject Classification.}
+Primary 68Q17, 17-08; Secondary 15A69, 68W30.
+
+\noindent\textbf{Keywords.}
+Cayley--Dickson algebras, arithmetic circuits, lower bounds, tensor rank, border rank, bilinear complexity, Walsh--Hadamard transform.
+\end{quote}
+
+\clearpage
+\begingroup
+\small
+\setcounter{tocdepth}{2}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Introduction}
+
+For $n\in\Z_{\ge 0}$, the standard Cayley--Dickson algebra $A_n$ over a unital commutative ring $R$ is the algebra of rank $N := 2^n$ obtained from $R$ by $n$ successive doublings with parameter $-1$. Over $\R$ these are the real numbers, the complex numbers, the quaternions, the octonions, the sedenions, and their successors. Direct evaluation of the defining product uses a quadratic number of multiplications in $R$. When $2\in R^\times$, the product can instead be computed by a bilinear algorithm using $O(N\log N)$ arithmetic operations in $R$ \cite{LemTower}, and this algorithm has been applied to multiplication in the loop algebras of the Cayley--Dickson loops, whose dimension is $2N$ \cite{LemLoop}.
+
+The algorithm of \cite{LemTower} was presented without a claim of optimality, and whether its logarithmic overhead can be reduced was left open \cite[Section~6]{LemTower}. In the other direction only the trivial bound was available: every coordinate of both factors must be read, so at least of the order of $N$ operations are required. Thus the exponent of $\log N$ in the cost of the product was known only to lie between $0$ and $1$. The purpose of this paper is to determine this exponent, and to bound the number of multiplications that are essential when all linear operations are free.
+
+Three measures of the cost of a bilinear map are considered, and their definitions are recalled in Section~\ref{sec:models}. The \emph{arithmetic complexity} is the least number of additions, subtractions, and multiplications in an arithmetic circuit computing the map, including multiplications by fixed scalars. The \emph{bilinear complexity}, or tensor rank, is the least number of products of a linear form in the first argument with a linear form in the second from which the map can be recovered linearly, all linear maps being free \cite[Chapter~14]{BCS97}. The \emph{border rank} allows the tensor of the map to be approximated by tensors of a given rank \cite[Chapter~15]{BCS97}, and is at most the rank. For the multiplication tensor $T_{A_n}$ of $A_n$, each of the three is at least $N$.
+
+The cost of the Walsh--Hadamard transform $H_N$ enters both bounds on the arithmetic complexity. The fast transform evaluates $H_N$ with $N\log N$ additions and subtractions \cite{FA76}. For linear algorithms whose constants have bounded modulus, a determinant argument of Morgenstern gives a lower bound of order $N\log N$ for the unnormalized Fourier transform \cite{Mor73}, and Alman and Rao lowered the leading constant of the operation count of the Walsh--Hadamard transform using the non-rigidity of $H_N$ \cite{AR23}. A recent theorem \cite{Ope26} states that when arbitrary constants are allowed, the least number of linear gates for the Fourier transform of a finite abelian group of order $N$ is $N(\log N)^{1/2+o(1)}$, over every field in which $N$ is invertible and which contains the required roots of unity. For the Cayley--Dickson algebras themselves, explicit descriptions of the signs of the products of standard basis elements were given in \cite{Bal09,RZ23}, and earlier algorithms for the product are surveyed in \cite[Section~1]{LemTower}.
+
+The first result of this paper is a lower bound. It holds even for multiplication by the single fixed element $\jN := \sum_{p<N}e_p$, whose coordinates in the standard basis $e_0,\dots,e_{N-1}$ of $A_n$ all equal $1$.
+
+\begin{maintheorem}\label{thm:A}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$, and for $n\ge 3$ let $A_n$ be the standard Cayley--Dickson algebra of rank $N = 2^n$ over $R$. There is an absolute constant $c>0$ such that every arithmetic circuit over $R$ computing the product of two elements of $A_n$ uses at least
+\[
+c\,N\sqrt{\log N}
+\]
+arithmetic operations. The same bound holds for every arithmetic circuit computing the $R$-linear map $x\mapsto x\jN$, and every arithmetic circuit computing the products of $J$ independent pairs of elements of $A_n$ uses at least $cJN\sqrt{\log N}$ operations, even if it combines data from different pairs.
+\end{maintheorem}
+
+The second result is an upper bound whose exponent exceeds that of Theorem~\ref{thm:A} by an arbitrarily small amount. It applies also to a family of bilinear maps to which the product reduces, the signed dyadic mirror pairings $\Omega_n$ of two vectors in $R^N$, which are defined in Section~\ref{sec:identity}.
+
+\begin{maintheorem}\label{thm:B}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$. For every $\epsilon>0$ there is a constant $C_\epsilon$, independent of $R$, such that for all $n\ge 1$, multiplication of two arbitrary elements of $A_n$ over $R$ can be computed by an arithmetic circuit using at most
+\[
+C_\epsilon N(1+\log N)^{1/2+\epsilon}
+\]
+operations in $R$. The same bound holds for computing all $N-1$ signed dyadic mirror pairings of two vectors in $R^N$.
+\end{maintheorem}
+
+Write $\Ar_R(T_{A_n})$ for the arithmetic complexity of the product. By Theorems~\ref{thm:A} and~\ref{thm:B},
+\[
+\lim_{n\to\infty}\frac{\log(\Ar_R(T_{A_n})/N)}{\log\log N}=\frac12 ,
+\qquad\text{that is,}\qquad
+\Ar_R(T_{A_n})=N(\log N)^{1/2+o(1)} .
+\]
+Indeed, the lower limit of the quotient is at least $1/2$ by Theorem~\ref{thm:A}, and its upper limit is at most $1/2+\epsilon$ for every $\epsilon>0$ by Theorem~\ref{thm:B}. The dependence of $C_\epsilon$ on $\epsilon$ leaves open whether $O(N\sqrt{\log N})$ operations suffice.
+
+When only the products of two input-dependent linear forms are counted, the factor depending on $\log N$ can be reduced much further. Write $\lgstar u$ for the least number of successive binary logarithms taking a real number $u\ge1$ to a value at most $1$, and $R_R$ for bilinear complexity over $R$.
+
+\begin{maintheorem}\label{thm:C}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$. The bilinear complexities of multiplication in $A_n$ and of the signed dyadic mirror pairings satisfy
+\[
+R_R(T_{A_n})=O\bigl(N(1+\lgstar n)\bigr) ,\qquad
+R_R(\Omega_n)=O\bigl(N(1+\lgstar n)\bigr)
+\]
+for $n\ge1$, with absolute implied constants.
+\end{maintheorem}
+
+Since $R_R(T_{A_n})\ge N$, the bounds on the bilinear complexity differ by at most a factor of order $1+\lgstar n$. Moreover $1+\lgstar n=o(\sqrt n)$, so that Theorems~\ref{thm:A} and~\ref{thm:C} give
+\[
+R_R(T_{A_n})=o\bigl(\Ar_R(T_{A_n})\bigr) .
+\]
+Consequently, in any bilinear algorithm attaining the order of the rank bound of Theorem~\ref{thm:C}, the linear maps applied to the operands and to the products together require $\Omega(N\sqrt{\log N})$ operations: the cost of multiplication in $A_n$ is dominated by its linear part.
+
+When a limit of sums of simple tensors is allowed, the factor $1+\lgstar n$ of Theorem~\ref{thm:C} can be removed. The formal border rank $\underline R_R$ is defined in Section~\ref{sec:models} by degenerations over the ring of Laurent series.
+
+\begin{maintheorem}\label{thm:D}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$. For $n\ge1$, the formal border rank of multiplication in $A_n$ satisfies
+\[
+N\le\underline R_R(T_{A_n})\le 3N-1 ,
+\]
+and hence $\underline R_R(T_{A_n})=\Theta(N)$. The same bounds hold for Zariski border rank over algebraically closed fields of characteristic different from $2$ and for real border rank, in the latter case with approximating decompositions over $\Q$. The signed dyadic mirror pairings likewise satisfy $\underline R_R(\Omega_n)=\Theta(N)$.
+\end{maintheorem}
+
+Finally, the decomposition of the loop algebra $R[Q_n]$ of the Cayley--Dickson loop $Q_n$ into a direct sum of a split commutative algebra and $A_n$ \cite{LemLoop} gives corresponding bounds for multiplication in $R[Q_n]$ (Corollary~\ref{cor:loops}). The bounds for the two families of algebras are collected in the following table, with $N=2^n$ in both columns.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $A_n(R)$, rank $N$ & $R[Q_n]$, rank $2N$ \\
+\midrule
+Arithmetic complexity & $N(\log N)^{1/2+o(1)}$ & $N(\log N)^{1/2+o(1)}$ \\
+Bilinear complexity & $O(N(1+\lgstar n))$ & $O(N(1+\lgstar n))$ \\
+Formal border rank, lower bound & $N$ & $2N$ \\
+Formal border rank, upper bound & $3N-1$ & $4N-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proofs are organized around five ideas, which are now described in the order in which they appear.
+
+The lower bound comes from a restriction of the product. By the signed-XOR description of the standard basis \cite{Bal09,RZ23}, the coordinates of $x\jN$ at the indices $4r+3$, as functions of the coordinates of $x$ at the indices $4p+1$, form the Walsh--Hadamard transform $H_{N/4}$ up to sign changes of the inputs and outputs (Proposition~\ref{prop:walsh}). Taking the linear part of every gate of an arithmetic circuit, a standard reduction that is also described in \cite{Ope26}, turns a circuit for the product into a linear circuit for $H_{N/4}$ of no greater size, and the lower bound of \cite{Ope26} applies after reduction modulo a maximal ideal of $R$.
+
+The upper bounds start from an exact identity (Proposition~\ref{prop:identity}). Index the coordinates of a vector of length $2^n$ by the binary words of length $n$, that is, by the leaves of the binary tree of depth $n$. At each node of this tree, pair every leaf below one child with its mirror image below the other child, with opposite signs for the two orders of the children; these are the signed dyadic mirror pairings. After one phase-weighted Walsh--Hadamard transform of each of $x$, $y$, and $z$, the trilinear form $\langle xy,z\rangle$ of the product is the sum of three terms of linear cost and of the mirror pairings of each two of the transformed vectors, weighted by the Haar contrasts of the third. The identity was found in the coordinates of the balanced Barnes--Wall lattice \cite{NRS02} as embedded in $A_n(\R)$ by Zhilina \cite{Zhi26}, and Remark~\ref{rem:zhilina} explains how these coordinates lead to it. Conversely, all the mirror pairings are recovered from a single product in $A_{n+2}$, so the product and the pairings have the same complexity up to the cost of the transforms.
+
+A permutation of the binary words turns the pairings at the first $L$ depths of the tree into a weighted sum over the edges of the $L$-dimensional cube, in which the weight of each edge is shared by $2^{n-L}$ pairs of coordinates (Lemma~\ref{lem:cut}). If the weights at a vertex were the same in every direction, such a sum could be evaluated by applying the weight once at each vertex and summing over the neighbors of every vertex by a Walsh--Hadamard transform in the $L$ digits. To allow independent weights, the construction of Section~\ref{sec:arith} selects the direction of an edge by a short code word, at a cost of order $\sqrt L$ per coordinate when sufficiently many copies of the data share the weights, and alternates between the two endpoints of the edges so that at one endpoint a single linear map is applied for all the neighbors, while at the other the map depends only on the direction. This is the second place at which the bounds of \cite{Ope26} are used.
+
+For tensor rank all fixed linear maps are free, and a different separation of the weight of an edge from its direction is available (Section~\ref{sec:rank}). A configuration of integer points and sign vectors with few short displacements gives an identity in which fixed matrices depending only on the direction are composed with matrices depending linearly on the weights at one vertex, each of the latter being applied once. This treats all but $\lceil(\log(2k))^5\rceil$ of the $k$ depths of a tree with $O(2^k)$ products, and applying the same construction to the subtrees left by these depths gives the iterated logarithm of Theorem~\ref{thm:C}.
+
+For border rank (Section~\ref{sec:border}), the coordinates read at the nodes of the dyadic tree express the alternating part of the multiplication tensor in terms of triples of words: two words differing in a single digit, and their common prefix preceding that digit. A family of rational functions that is orthogonal under a linear combination of evaluations has triple moments equal to differences of reciprocals of the separations of their poles. Placing the poles at successive scales of the dyadic tree selects exactly the required triples in a limit.
+
+The Fourier bounds of \cite{Ope26} are used as stated and are not reproved here. Theorems~\ref{thm:A} and~\ref{thm:B} and the statement on arithmetic complexity in Corollary~\ref{cor:loops} depend on them, whereas Theorems~\ref{thm:C} and~\ref{thm:D} do not. The balanced Barnes--Wall lattice is due to Nebe, Rains, and Sloane \cite{NRS02}, and its embedding into $A_n(\R)$ and closure under multiplication to Zhilina \cite{Zhi26}; neither is used in the proofs, and neither is claimed as a contribution of the present work. To the author's knowledge, Theorem~\ref{thm:A} is the first lower bound of order greater than $N$ for multiplication in $A_n$, and Theorems~\ref{thm:B}, \ref{thm:C}, and~\ref{thm:D} are the first upper bounds of order less than $N\log N$ for the respective measures.
+
+All the bounds of this paper are asymptotic. The constructions behind Theorems~\ref{thm:B} and~\ref{thm:C} require dimensions far beyond any practical range before they improve on \cite{LemTower} (Remark~\ref{rem:size}), no implementation accompanies this paper, and no claim is made about dimensions of practical interest. The hypothesis $2\in R^\times$ is used in every construction, and the lower bound gives nothing in characteristic $2$ (Remark~\ref{rem:scope}).
+
+The remainder of this paper is organized as follows. Section~\ref{sec:prelim} recalls the Cayley--Dickson construction, the models of computation, and the theorem of \cite{Ope26}. Section~\ref{sec:lower} proves Theorem~\ref{thm:A}. Section~\ref{sec:identity} proves the identity relating multiplication to the mirror pairings and gives reductions in both directions for arithmetic complexity and tensor rank. Section~\ref{sec:cube} reduces the mirror pairings to weighted sums on cubes and deduces Theorems~\ref{thm:B} and~\ref{thm:C} from two bounds on these sums, which are proved in Sections~\ref{sec:arith} and~\ref{sec:rank}, respectively. Section~\ref{sec:border} proves Theorem~\ref{thm:D}, and Section~\ref{sec:loops} deduces the bounds for Cayley--Dickson loop algebras. Section~\ref{sec:open} discusses the remaining questions, and Section~\ref{sec:disclosures} gives statements and disclosures.
+
+\section{Preliminaries}\label{sec:prelim}
+
+This section fixes the Cayley--Dickson algebras and their standard coordinates, recalls the scalar--imaginary decomposition of the product from \cite{LemTower}, and states the models of computation and the theorem on finite Fourier transforms that are used below. The conventions on notation are collected in Section~\ref{sec:conventions}.
+
+\subsection{Cayley--Dickson algebras}
+Let $R$ be a unital commutative ring with $2\in R^\times$. For $n\in\Z_{\ge 0}$, the standard Cayley--Dickson algebra $A_n := A_n(R)$ is the $R$-algebra, free of rank $N := 2^n$ as an $R$-module, defined by $A_0 := R$ and for each $n\ge 1$,
+\[
+A_n := A_{n-1}\oplus A_{n-1} ,
+\]
+with the product and the conjugation
+\begin{equation}\label{eq:doubling}
+(a,b)(c,d) := \bigl(ac-\bar d b,\ da+b\bar c\bigr) , \qquad \overline{(a,b)} := (\bar a,-b) ,
+\end{equation}
+for $a,b,c,d\in A_{n-1}$, where $\bar r = r$ for $r\in R$. This is the construction of \cite[Section~2]{LemTower} with every doubling parameter equal to $-1$. Elements of $A_n$ are represented in the recursively concatenated standard basis $e_0 = 1, e_1,\dots,e_{N-1}$, in which the coordinates of $(a,b)$ are those of $a$ followed by those of $b$. The doubling formula \eqref{eq:doubling} is defined over $\Z$ and hence defines $A_n(S)$ over every unital commutative ring $S$. The structure constants of $A_n(R)$ in the standard basis are the images of those of $A_n(\Z)$, and the latter are given by the signed-XOR rule \cite{Bal09,RZ23}
+\begin{equation}\label{eq:xor}
+e_pe_q = \sigma_n(p,q)\,e_{p\oplus q} ,\qquad \sigma_n(p,q)\in\{1,-1\} ,
+\end{equation}
+where $p\oplus q$ is the bitwise exclusive or of $p$ and $q$. By \cite[Theorem~1.1]{LemTower}, multiplication in $A_n$ can be computed by a bilinear algorithm using $O(N\log N)$ arithmetic operations in $R$.
+
+Throughout this paper, an integer index $0\le r<N$ is identified with the binary word $r_1r_2\cdots r_n$ of its $n$ binary digits, most significant first. Thus the coordinates of $(a,b)$ indexed by words beginning with $0$ are those of $a$, and those indexed by words beginning with $1$ are those of $b$. For integer indices $p$ and $q$, write $\lvert p\rvert$ for the number of binary digits of $p$ equal to $1$ and $p\cdot q$ for the dot product of the binary digits of $p$ and $q$ modulo $2$.
+
+\subsection{Scalar and imaginary parts}
+Define a quadratic form $q_n : A_n\to R$ recursively by
+\[
+q_0(r) := r^2 , \qquad q_n(a,b) := q_{n-1}(a) + q_{n-1}(b) ,
+\]
+and put
+\begin{equation}\label{eq:pairing}
+\langle x,y\rangle_n := \frac{q_n(x+y)-q_n(x)-q_n(y)}{2} .
+\end{equation}
+This is a symmetric $R$-bilinear form. In standard coordinates,
+\begin{equation}\label{eq:pairing-coords}
+q_n(x) = \sum_{j=0}^{N-1} x_j^2 , \qquad \langle x,y\rangle_n = \sum_{j=0}^{N-1} x_jy_j .
+\end{equation}
+The subscript on the pairing will be omitted when the level is clear. Over a ring $S$ containing a square root $\iota$ of $-1$, the pairing on $A_n(S)$ is the $S$-bilinear form given by \eqref{eq:pairing-coords}; it is not Hermitian. Throughout this paper, a scalar denotes the corresponding scalar multiple of the unit, and these scalars are central in every $A_n$ by induction from \eqref{eq:doubling}.
+
+For $x\in A_n$, define its scalar and imaginary parts by
+\[
+\Re(x) := \frac{x+\bar x}{2} , \qquad \Im(x) := \frac{x-\bar x}{2} ,
+\]
+identifying the scalar part with its coefficient in $R$. Put
+\[
+V_n := \Im(A_n) = \{x\in A_n : \bar x = -x\} .
+\]
+Then $A_n = R\oplus V_n$, and $V_n$ is free of rank $2^n-1$ over $R$. By induction from \eqref{eq:doubling}, $\bar x = x_0e_0 - \sum_{j\ge 1}x_je_j$ in standard coordinates, so $\Re(x)$ is the coordinate $x_0 = \langle x,1\rangle_n$ and $V_n$ is spanned by $e_1,\dots,e_{N-1}$.
+
+The following statements are \cite[Definition~2.2, Lemma~2.3, and Proposition~2.4]{LemTower} with every doubling parameter equal to $-1$.
+
+\begin{definition}
+For $u,v\in V_n$, define
+\begin{equation}\label{eq:cross}
+u\times_n v := \frac{1}{2}(uv-vu) .
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Product of imaginary elements]\label{lem:imag}
+For $u,v\in V_n$,
+\begin{equation}\label{eq:imag}
+uv = -\langle u,v\rangle_n + u\times_n v .
+\end{equation}
+Moreover, $u\times_n v\in V_n$ and $\times_n$ is $R$-bilinear and alternating.
+\end{lemma}
+
+\begin{proposition}[Scalar--imaginary decomposition]\label{prop:decomp}
+Let $x = \alpha + X$ and $y = \beta + Y$, where $\alpha,\beta\in R$ and $X,Y\in V_n$. Then
+\begin{equation}\label{eq:decomp}
+xy = \bigl(\alpha\beta - \langle X,Y\rangle_n\bigr) + \alpha Y + \beta X + X\times_n Y .
+\end{equation}
+\end{proposition}
+
+As in \cite[Section~3.1]{LemTower}, these identities remain valid after scalar extension, as they are identities with structure constants in $R$. Two consequences are used repeatedly. First, taking scalar parts in \eqref{eq:decomp} and using $\bar y=\beta-Y$ gives
+\begin{equation}\label{eq:repair}
+\Re(xy)=\alpha\beta-\langle X,Y\rangle_n=\langle x,\bar y\rangle_n .
+\end{equation}
+The second is the following identity.
+
+\begin{lemma}[Anticommutator]\label{lem:anticomm}
+For $n\ge 0$ and $x,y\in A_n$,
+\begin{equation}\label{eq:anticomm}
+xy+yx = 2\Re(x)\,y + 2\Re(y)\,x - 2\langle x,y\rangle_n .
+\end{equation}
+In particular, $e_pe_q = -e_qe_p$ whenever $p\ne q$ and $p,q\ne 0$.
+\end{lemma}
+
+\begin{proof}
+Write $x = \alpha+X$ and $y = \beta+Y$ as in Proposition~\ref{prop:decomp}. Applying \eqref{eq:decomp} to $xy$ and to $yx$ and using that $\times_n$ is alternating gives
+\[
+xy + yx = 2\alpha\beta - 2\langle X,Y\rangle_n + 2\alpha Y + 2\beta X .
+\]
+Since $V_n$ is orthogonal to $e_0$ by \eqref{eq:pairing-coords}, $\langle x,y\rangle_n = \alpha\beta + \langle X,Y\rangle_n$, and the right-hand side equals $2\alpha y + 2\beta x - 2\langle x,y\rangle_n$. For distinct nonzero indices, $\Re(e_p) = \Re(e_q) = 0$ and $\langle e_p,e_q\rangle_n = 0$.
+\end{proof}
+
+\subsection{The Walsh--Hadamard transform}
+Let $H_N$ be the $N\times N$ matrix with entries
+\[
+(H_N)_{a,b} := (-1)^{a\cdot b} ,
+\]
+where $a\cdot b$ is the dot product of binary digits modulo $2$ for two integer indices $a$ and $b$. Since $H_N^2 = NI_N$ and $N = 2^n$ is invertible in $R$, the matrix $H_N$ is invertible over $R$ with
+\[
+H_N^{-1} = N^{-1}H_N .
+\]
+It is evaluated in place in $n$ stages of $N/2$ butterflies
+\[
+(u,v)\longmapsto(u+v,\,u-v) ,
+\]
+using $nN$ additions and subtractions \cite{FA76}.
+
+The phase-weighted form of this transform is used in Section~\ref{sec:identity}. Let $S$ be a unital commutative ring with $2\in S^\times$ containing an element $\iota$ with $\iota^2 = -1$, such as $S = \C$. Put
+\[
+\Psi := \begin{pmatrix} 1 & -\iota\\ 1 & \iota\end{pmatrix} , \qquad \Psi_n := \Psi^{\otimes n} ,
+\]
+where the first tensor factor acts on the most significant binary digit. Since $\Psi = H_2\operatorname{diag}(1,-\iota)$,
+\begin{equation}\label{eq:psi}
+\Psi_n = H_N\operatorname{diag}\bigl((-\iota)^{\lvert r\rvert}\bigr)_{r<N} , \qquad \Psi_n^{-1} = 2^{-n}\operatorname{diag}\bigl(\iota^{\lvert r\rvert}\bigr)_{r<N}H_N .
+\end{equation}
+Thus $\Psi_n$, $\Psi_n^{-1}$, and their transposes are each the composition of a Walsh--Hadamard transform of a vector in $S^N$ with a diagonal matrix whose entries are powers of $\iota$, up to the scalar $2^{-n}$.
+
+\subsection{Models of computation}\label{sec:models}
+\emph{Arithmetic circuits.} Let $R$ be a unital commutative ring. An arithmetic circuit over $R$ with input variables $x_1,\dots,x_m$ is a finite sequence of gates, each of which is an input variable, an element of $R$, or the sum, difference, or product of two earlier gates. Its size is the number of sums, differences, and products. As in \cite[Section~4.1]{LemTower}, every addition, subtraction, and multiplication in $R$ is counted, including multiplication by fixed scalars, and arbitrary constants of $R$ are allowed. Each gate computes a polynomial in $R[x_1,\dots,x_m]$, and a circuit computes a polynomial map if each coordinate of the map is the polynomial computed by some gate. For a polynomial map $f$, write $\Ar_R(f)$ for the least size of an arithmetic circuit over $R$ computing $f$. Thus equality of polynomials is required, which over an infinite field is the same as agreement at every input. A ring homomorphism $R\to R'$, applied to the constants of a circuit, maps a circuit computing $f$ to a circuit of the same size computing the image of $f$.
+
+\emph{Linear circuits.} Following \cite{Ope26}, a linear circuit over a field $F$ with inputs $x_1,\dots,x_m$ is a finite sequence of gates, each of which forms $au+bv$ from two available values $u$ and $v$, namely inputs or earlier gates, with arbitrary $a,b\in F$. Each output selects a single input or gate value and multiplies it by an element of $F$, or is zero. The size of the circuit is its number of gates. For a matrix $M$ over $F$, write $\Lin_F(M)$ for the least size of a linear circuit computing $x\mapsto Mx$. Since a gate $au+bv$ uses at most three arithmetic operations, $\Ar_F(x\mapsto Mx)\le 3\Lin_F(M) + (\text{number of rows of }M)$.
+
+\emph{Bilinear complexity.} For a bilinear map $f : U_1\times U_2\to W$ between free $R$-modules of finite rank, its bilinear complexity \cite{BCS97} is the least integer $r$ for which
+\[
+f(x,y) = \sum_{j=1}^{r}\alpha_j(x)\,\beta_j(y)\,w_j
+\]
+with $R$-linear forms $\alpha_j : U_1\to R$, $\beta_j : U_2\to R$, and fixed $w_j\in W$. Since $W$ is finite free, an expression of this form is the same as a decomposition of the trilinear form $(x,y,\zeta)\mapsto\zeta(f(x,y))$, $\zeta\in W^*$, into a sum of $r$ products of three linear forms, one in each argument \cite[Chapter~14]{BCS97}; such a product is called a simple tensor, and the least $r$ is also called the tensor rank of $f$ or of its trilinear form. Write $T_{A_n}$ for the multiplication tensor of $A_n$ and $R_R(T_{A_n})$ for its bilinear complexity. For $f = T_{A_n}$ the pairing \eqref{eq:pairing-coords} identifies $W^*$ with $A_n$, and $R_R(T_{A_n})$ is the rank of the trilinear form $(x,y,z)\mapsto\langle xy,z\rangle_n$. Likewise, $\Ar_R(T_{A_n})$ denotes the arithmetic complexity of the product, as a polynomial map in the $2N$ standard coordinates of the two factors. The rank $R_R$ is subadditive, does not increase when linear maps are applied to the arguments, and is unchanged when the three arguments are permuted. Dimensions of free modules below refer to their ranks.
+
+\emph{Formal border rank.} Let $T$ be a trilinear form on free $R$-modules of finite rank, and let $R((u))=R[[u]][u^{-1}]$ be the ring of Laurent series, in which only finitely many negative powers of $u$ occur in each element. A \emph{degeneration} to $T$ of length $r$ is a sum of $r$ simple tensors over $R((u))$ whose coefficients in the standard bases lie in $R[[u]]$ and have the coefficients of $T$ as their constant terms. The \emph{formal border rank} $\underline R_R(T)$ is the least length of a degeneration to $T$. A decomposition of $T$ is a degeneration, so $\underline R_R(T)\le R_R(T)$. Three properties are used.
+\begin{enumerate}
+\item \emph{Base change.} A ring homomorphism $R\to R'$ maps a decomposition or a degeneration over $R$ to one of the same length over $R'$. Hence a bound on the rank or on the formal border rank of a tensor defined over $\Z[1/2]$ holds over every ring $R$ with $2\in R^\times$.
+\item \emph{Linear maps.} Formal border rank is subadditive and does not increase when linear maps are applied to the arguments, since these operations may be applied to a degeneration term by term.
+\item \emph{Minors.} Substituting a fixed value for one argument of $T$ gives a matrix, called a \emph{restriction} of $T$; regarding $T$ as a bilinear form in one argument and in the tensor product of the other two also gives a matrix, called a \emph{flattening} of $T$. If a restriction or a flattening of $T$ has a nonzero minor of order $h$, then $\underline R_R(T)\ge h$. Indeed, the corresponding matrix of a sum of fewer than $h$ simple tensors over $R((u))$ is a sum of fewer than $h$ matrices of rank one, so all its minors of order $h$ vanish by the Cauchy--Binet formula, and the minor of the matrix of $T$ is the constant term of one of them.
+\end{enumerate}
+
+\emph{Zariski and real border rank.} Over an algebraically closed field $F$, the Zariski border rank of $T$ is the least $r$ for which $T$ lies in the Zariski closure of the set of tensors of rank at most $r$, that is, for which every polynomial in the coefficients of a tensor that vanishes on all tensors of rank at most $r$ vanishes at $T$. Over $\R$, the real border rank is defined in the same way with the Euclidean closure. The lower bound by minors holds in both cases, since a minor is such a polynomial for $r<h$ and its vanishing is a closed condition. For upper bounds, suppose that the factors of $r$ simple tensors have coefficients in the field $F(u)$ of rational functions and that their sum is
+\begin{equation}\label{eq:rational-family}
+T(u)=T+u\,T'(u) ,
+\end{equation}
+where the coefficients of $T'(u)$ are rational functions without a pole at $u=0$. Then for all but finitely many $u_0\in F$ the tensor $T(u_0)$ is defined and has rank at most $r$. If $\Phi$ is a polynomial vanishing on all tensors of rank at most $r$, the rational function $\Phi(T(u))$ has no pole at $0$ and vanishes at all but finitely many points of the infinite field $F$, so it is zero and $\Phi(T)=\Phi(T(0))=0$. Thus the Zariski border rank of $T$ is at most $r$. Over $\R$, the tensors $T(u_0)$ converge to $T$ as $u_0\to0$, so the real border rank is at most $r$.
+
+\subsection{Finite Fourier transforms}
+\begin{theorem}[{\cite[Main theorem]{Ope26}}]\label{thm:fourier}
+There is an absolute constant $c_0>0$ and, for each $\epsilon>0$, a constant $C_\epsilon$ such that for every field $F$ of characteristic different from $2$ and all integers $k\ge 1$ and $J\ge 1$, the direct sum $H_m^{\oplus J}$ of $J$ copies of $H_m$, where $m = 2^k$, satisfies
+\[
+c_0\,Jm\sqrt{\log m}\ \le\ \Lin_F\bigl(H_m^{\oplus J}\bigr)\ \le\ C_\epsilon\,Jm(1+\log m)^{1/2+\epsilon} .
+\]
+\end{theorem}
+
+The theorem of \cite{Ope26} concerns direct sums of Fourier transforms of finite abelian groups of a common order $m\ge 2$ over any field in which $m$ is invertible and which contains a primitive root of unity of order equal to the exponent of the groups. For the groups $(\Z/2\Z)^k$ the Fourier matrix is $H_m$, and $-1$ is a primitive square root of unity in every field of characteristic different from $2$. The lower bound is used in Section~\ref{sec:lower}. The upper bound is used over rings, in the following form.
+
+\begin{corollary}[Walsh--Hadamard transforms over rings]\label{cor:wht-ring}
+For every $\epsilon>0$ there is a constant $C_\epsilon$ such that for every unital commutative ring $R$ with $2\in R^\times$ and every $k\ge0$, with $m=2^k$, each of the maps $x\mapsto H_mx$ and $x\mapsto m^{-1}H_mx$ on $R^m$ is computed by an arithmetic circuit over $R$ of size at most $C_\epsilon m(1+\log m)^{1/2+\epsilon}$.
+\end{corollary}
+
+\begin{proof}
+The theorem of \cite{Ope26} on Fourier transforms in a fixed prime radix $\ell$ gives, for every $\alpha>1/2$, circuits of size $O_{\ell,\alpha}(\ell^k(1+k)^\alpha)$ for the $k$th tensor power of the Fourier matrix of $\Z/\ell\Z$ whose constants lie in the ring $\Z[1/\ell,\zeta_\ell]$, where $\zeta_\ell$ is a primitive $\ell$th root of unity. The bound counts all ring operations, including multiplications by fixed scalars, and the circuits remain valid under every homomorphism from this ring. For $\ell=2$ the matrix is $H_2$ and the ring is $\Z[1/2]$, which maps to every $R$ with $2\in R^\times$. This gives the bound for $H_m$, and $m$ further multiplications by $m^{-1}$ give it for $m^{-1}H_m$.
+\end{proof}
+
+Corollary~\ref{cor:wht-ring} is used for the change of coordinates in Section~\ref{sec:identity} and for summing over the neighbors of all vertices of a cube in Section~\ref{sec:arith}.
+
+\subsection{Derivatives of trilinear forms}\label{sec:derivatives}
+If a polynomial of the form $f(x,y,z)=\sum_i z_i f_i(x,y)$ is computed by an arithmetic circuit of size $s$ over $R$, then all the $f_i$ are computed by a circuit of size $O(s)$, since $f_i=\partial f/\partial z_i$ and the theorem of Baur and Strassen \cite{BS83} gives all the partial derivatives together. Indeed, assigning the derivative $1$ to the output and proceeding through the gates in reverse order, the contribution of a gate $uv$ with derivative $d$ to the derivatives at $u$ and $v$ is $dv$ and $du$, respectively, and a sum or difference contributes $d$ and $\pm d$. Adding the contributions uses a bounded number of operations per gate. This calculation uses formal derivatives and requires no division. Since $f$ is linear in $z$, its derivatives $\partial f/\partial z_i$ do not involve $z$, and the variables $z_i$ may be set equal to $0$ in the resulting circuit.
+
+\subsection{Conventions}\label{sec:conventions}
+All logarithms are to base $2$, except that $\ln$ denotes the natural logarithm. A constant is absolute if it depends on nothing, and $O_\epsilon$, $O_a$, and $O_p$ denote bounds whose implied constants depend only on the indicated parameters; in particular none of them depends on the ring.
+
+For an integer $r\ge1$ put $[r]:=\{1,\dots,r\}$, and for a statement $P$ write $[P]$ for $1$ if $P$ holds and $0$ otherwise. Write $\step_i$ for the word with a single digit $1$, in position $i$, or for the corresponding unit vector when the entries are integers; its length is determined by the context. If $A_g$ is a $v_g\times u_g$ matrix for $1\le g\le p$, the matrix $\bigotimes_g A_g$ acts on an array indexed by $\prod_g[u_g]$ by applying $A_g$ in the $g$th index with the other indices fixed, successively for $1\le g\le p$. Thus $A\otimes I_K$ applies $A$ to each of $K$ columns, and when the entries of $A$ are linear forms in a vector of weights the same weights occur in all $K$ applications; the $K$ columns are then called \emph{copies}.
+
+Several letters are reused in different sections with meanings fixed at the beginning of each. In particular, $t$ denotes a suffix of a binary word in Section~\ref{sec:identity}, the integer $\lceil\log(2L)\rceil$ in Sections~\ref{sec:cube} and~\ref{sec:rank}, the index of a round in Section~\ref{sec:arith}, and a parameter of a degeneration in Section~\ref{sec:border}; and $x$ and $y$ denote elements of $A_n$ in Sections~\ref{sec:lower}, \ref{sec:identity}, and~\ref{sec:border}, vertices of a cube in Sections~\ref{sec:cube} and~\ref{sec:arith}, and points of a set $A\subset\Z^k$ in Section~\ref{sec:rank}.
+
+\section{A Walsh--Hadamard lower bound}\label{sec:lower}
+
+Throughout this section, $R$ is a nonzero unital commutative ring with $2\in R^\times$, $n\ge 2$, $A_n = A_n(R)$, and $m := 2^{n-2} = N/4$. The argument restricts the first factor of a product to the standard indices $4p+1$ with $0\le p<m$, fixes the second factor, and reads the product at the indices $4r+3$. The sign $\sigma_n(p,q)$ in \eqref{eq:xor} has explicit closed forms \cite{Bal09,RZ23}. The following lemma records the case used here, with a direct proof.
+
+\begin{lemma}[Restricted signs]\label{lem:signs}
+For $0\le p,q<m$,
+\begin{equation}\label{eq:signs}
+e_{4p+1}\,e_{4q+2} = (-1)^{\lvert p\oplus q\rvert + p\cdot q}\,e_{4(p\oplus q)+3} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use induction on $n$. For $n = 2$, $p = q = 0$, and $e_1e_2 = (e_1,0)(0,1) = (0,e_1) = e_3$ by \eqref{eq:doubling}. Let $n\ge 3$. The most significant binary digit of the index $4p+1<2^n$ is the most significant of the $n-2$ digits of $p$. Accordingly write $p = 2^{n-3}p_\ast + p'$ and $q = 2^{n-3}q_\ast + q'$ with $p_\ast,q_\ast\in\{0,1\}$ and $p',q'<2^{n-3}$, and put $u := e_{4p'+1}$ and $v := e_{4q'+2}$ in $A_{n-1}$. Then $e_{4p+1}$ is $(u,0)$ or $(0,u)$ according as $p_\ast$ is $0$ or $1$, and likewise for $e_{4q+2}$ and $v$. The indices $4p'+1$ and $4q'+2$ are distinct and nonzero, so $vu = -uv$ by Lemma~\ref{lem:anticomm}, and $\bar u = -u$ and $\bar v = -v$. The four placements in \eqref{eq:doubling} give the following products.
+\begin{center}
+\begin{tabular}{cc}
+$(p_\ast,q_\ast)$ & $e_{4p+1}e_{4q+2}$\\
+\hline
+$(0,0)$ & $(uv,0)$\\
+$(0,1)$ & $(0,vu) = (0,-uv)$\\
+$(1,0)$ & $(0,u\bar v) = (0,-uv)$\\
+$(1,1)$ & $(-\bar v u,0) = (-uv,0)$
+\end{tabular}
+\end{center}
+Thus the product is $uv$ placed in the half given by $p_\ast\oplus q_\ast$ and multiplied by $-1$ unless $p_\ast = q_\ast = 0$, that is, exactly when $(p_\ast\oplus q_\ast) + p_\ast q_\ast$ is odd. By the induction hypothesis in $A_{n-1}$, $uv=(-1)^{\lvert p'\oplus q'\rvert+p'\cdot q'}e_{4(p'\oplus q')+3}$. Since $\lvert p\oplus q\rvert + p\cdot q$ is the sum of the quantities $(p_j\oplus q_j)+p_jq_j$ over the binary digits of $p$ and $q$, this gives \eqref{eq:signs}.
+\end{proof}
+
+\begin{proposition}[A Walsh--Hadamard restriction]\label{prop:walsh}
+For $x = (x_0,\dots,x_{m-1})\in R^m$, put
+\[
+X(x) := \sum_{p<m}(-1)^{\lvert p\rvert}x_p\,e_{4p+1}\in A_n .
+\]
+Then, for $0\le r<m$,
+\begin{equation}\label{eq:walsh}
+\bigl(X(x)\,\jN\bigr)_{4r+3} = (-1)^{\lvert r\rvert}\,(H_mx)_r .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:xor}, the product $e_{4p+1}e_q$ contributes to the coordinate $4r+3$ exactly when $q = (4p+1)\oplus(4r+3) = 4(p\oplus r)+2$. Hence, by Lemma~\ref{lem:signs} with $p\oplus r$ in place of $q$,
+\[
+\bigl(X(x)\,\jN\bigr)_{4r+3} = \sum_{p<m}(-1)^{\lvert p\rvert}x_p\,(-1)^{\lvert r\rvert + p\cdot(p\oplus r)} .
+\]
+Since $p\cdot(p\oplus r)\equiv\lvert p\rvert + p\cdot r\pmod 2$, the right-hand side equals $(-1)^{\lvert r\rvert}\sum_p(-1)^{p\cdot r}x_p$.
+\end{proof}
+
+Thus, after zero padding, coordinate selection, and sign changes, multiplication by the single fixed element $\jN$ contains the Walsh--Hadamard transform $H_m$ of dimension $N/4$. A circuit computing the product computes a linear map after this restriction, and the following standard reduction removes its nonlinear gates.
+
+\begin{lemma}[Linear parts]\label{lem:linear}
+Let $F$ be a field and let $\Gamma$ be an arithmetic circuit over $F$ of size $s$ with input variables $x_1,\dots,x_m$. For each gate $g$ of $\Gamma$, let $g\lin$ be the homogeneous linear part of the polynomial computed at $g$. Then there is a linear circuit over $F$ with inputs $x_1,\dots,x_m$ and at most $s$ gates such that, for every gate $g$ of $\Gamma$, the form $g\lin$ is zero or a scalar multiple of an input or of a gate of the linear circuit. Consequently, if some gates of $\Gamma$ compute linear forms $\ell_1,\dots,\ell_h$ without constant terms, then $\Lin_F(\Lambda)\le s$ for the matrix $\Lambda$ with rows $\ell_1,\dots,\ell_h$.
+\end{lemma}
+
+\begin{proof}
+For a gate $g$, let $g\const\in F$ be the constant term of its polynomial. Process the gates of $\Gamma$ in order. For an input $x_j$, the form $g\lin = x_j$ is an input, and for a constant, $g\lin = 0$. If $g = h\pm h'$, then $g\lin = h\lin\pm h'{}\lin$, and if $g = hh'$, then
+\[
+g\lin = h\const h'{}\lin + h'{}\const h\lin ,
+\]
+since all other homogeneous terms of the product have degree $0$ or at least $2$. In both cases $g\lin$ is a linear combination, with coefficients determined by $\Gamma$, of two forms that are already zero or scalar multiples of available values. It is therefore zero, a scalar multiple of one available value, or the value of one new gate $au+bv$. For the last statement, every $\ell_i$ is the linear part of the gate computing it, and the outputs select and scale the corresponding values.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Let $\mathfrak m$ be a maximal ideal of $R$ and put $F := R/\mathfrak m$. Since $2\in R^\times$, the field $F$ has characteristic different from $2$. The structure constants of $A_n(R)$ and $A_n(F)$ are the images of those of $A_n(\Z)$, so by Section~\ref{sec:models} the quotient map sends a circuit of size $s$ over $R$ computing any of the three maps in Theorem~\ref{thm:A} to one of size $s$ over $F$ computing the corresponding map for $A_n(F)$. It therefore suffices to prove the theorem over $F$.
+
+Let $n\ge 3$ and let $\Gamma$ be an arithmetic circuit over $F$ of size $s$ computing the product of $x,y\in A_n(F)$. Replace every input variable of $y$ by the constant $1$, so that $y=\jN$, replace the input variable at the index $4p+1$ of $x$ by a new variable $x_p$ for each $p<m$, and replace every other input variable of $x$ by the constant $0$. The gate that computed the coordinate $4r+3$ of $xy$ now computes $(X'\jN)_{4r+3}$ with $X' := \sum_px_pe_{4p+1}$. By Proposition~\ref{prop:walsh}, applied to the vector with coordinates $(-1)^{\lvert p\rvert}x_p$, this is the linear form
+\[
+(-1)^{\lvert r\rvert}\sum_{p<m}(-1)^{\lvert p\rvert+p\cdot r}x_p .
+\]
+By Lemma~\ref{lem:linear}, these $m$ forms are computed by a linear circuit with at most $s$ gates. In this linear circuit, multiply by $(-1)^{\lvert p\rvert}$ every coefficient by which a gate or an output reads the input $x_p$, and multiply by $(-1)^{\lvert r\rvert}$ the scalar of the output for $r$. The result is a linear circuit of the same size computing $H_m$. Since $m = N/4\ge 2$, Theorem~\ref{thm:fourier} gives
+\[
+s\ \ge\ \Lin_F(H_m)\ \ge\ c_0\,m\sqrt{\log m} .
+\]
+For $n\ge 3$, $\log m = n-2\ge n/3$, so $s\ge c\,N\sqrt{\log N}$ with $c:=c_0/(4\sqrt 3)$.
+
+A circuit computing $x\mapsto x\jN$ is treated in the same way, omitting the substitution for $y$. For $J$ independent products, replace every second factor by $\jN$ and restrict every first factor as above. The resulting forms are the coordinates of $H_m^{\oplus J}$ after the same sign changes, and Theorem~\ref{thm:fourier} gives $s\ge c_0Jm\sqrt{\log m}\ge cJN\sqrt{\log N}$.
+\end{proof}
+
+\begin{remark}[Scope]\label{rem:scope}
+Theorem~\ref{thm:A} bounds total arithmetic, including additions and multiplications by fixed scalars, and gives no lower bound on tensor rank. The reduction modulo $\mathfrak m$ requires only one residue field of characteristic different from $2$, so the same proof applies whenever such a residue field exists, with the product defined by \eqref{eq:doubling}. Over a field of characteristic $2$ all the entries of $H_m$ are equal to $1$, and the restriction gives no lower bound of the stated order.
+\end{remark}
+
+\begin{remark}[Arbitrary doubling parameters]\label{rem:parameters}
+The lower bound for the product in Theorem~\ref{thm:A} also holds for the Cayley--Dickson algebras of \cite[Section~2]{LemTower} with arbitrary unit doubling parameters $\mu_k$, defined at level $k$ by $(a,b)(c,d) := (ac+\mu_k\bar db,\ da+b\bar c)$. In the proof of Lemma~\ref{lem:signs}, the anticommutation of $u$ and $v$ follows from \cite[Lemma~2.3]{LemTower}, and only the last row of the table changes, to $(\mu_n\bar vu,0) = (\mu_nuv,0)$. In this remark only, let $p_j$ and $q_j$ denote the binary digits of weight $2^j$ of $p$ and $q$, for $0\le j\le n-3$. The digit of weight $2^j$ of $p$ is the digit of weight $2^{j+2}$ of the index $4p+1$, which is the most significant digit at level $j+3$, so the induction gives
+\[
+e_{4p+1}e_{4q+2} = (-1)^{\lvert p\oplus q\rvert}\prod_{j=0}^{n-3}\mu_{j+3}^{\,p_jq_j}\ e_{4(p\oplus q)+3} .
+\]
+Over an algebraic closure of the residue field, choose $\theta_j$ with $\mu_{j+3}\theta_j^2 = -1$ and replace $\jN$ by $\sum_q\prod_j\theta_j^{q_j}\,e_{4q+2}$. With $X':=\sum_px_pe_{4p+1}$, the coordinate $4r+3$ of the product is then $(-1)^{\lvert r\rvert}$ times the entry at $r$ of the image of $x$ under the tensor product over $j$ of the matrices
+\[
+T_j := \begin{pmatrix}1&\mu_{j+3}\theta_j\\ \theta_j&1\end{pmatrix} ,
+\]
+whose rows are indexed by $r_j$ and whose columns are indexed by $p_j$. Moreover
+\[
+\operatorname{diag}(1,\theta_j^{-1})\,T_j\operatorname{diag}\bigl(1,(\mu_{j+3}\theta_j)^{-1}\bigr) = H_2 ,
+\]
+since $\mu_{j+3}\theta_j^2=-1$. The diagonal scalings are absorbed into the coefficients of the linear circuit as in the proof of Theorem~\ref{thm:A}.
+\end{remark}
+
+\section{Mirror pairings and the product}\label{sec:identity}
+
+This section introduces the bilinear maps to which the product reduces. Index the coordinates of a vector $a$ of length $2^k$ over a commutative ring by the binary words of length $k$, write $\bar t$ for the complement of a word $t$, obtained by exchanging the digits $0$ and $1$, and for each word $p$ of length $j<k$ put
+\begin{equation}\label{eq:mirror-intro}
+\omega_p(a,b) := \sum_{t\in\words{k-j-1}} \bigl(a_{p0t}\,b_{p1\bar t} - a_{p1t}\,b_{p0\bar t}\bigr) .
+\end{equation}
+These are the \emph{signed dyadic mirror pairings} of $a$ and $b$. The words of length $k$ are the leaves of the binary tree of depth $k$, and the words $p$ of length less than $k$ are its $2^k-1$ internal nodes. At the node $p$, every leaf $p0t$ below one child is paired with its mirror image $p1\bar t$ below the other child, and the two orders of the children occur with opposite signs. The main result of this section, Proposition~\ref{prop:identity}, expresses the product in $A_n$ by these pairings.
+
+Throughout this section, $S$ is a unital commutative ring with $2\in S^\times$ containing an element $\iota$ with $\iota^2 = -1$, and $A_n = A_n(S)$. Arrays of length $2^n$ over $S$ are indexed by the binary words of length $n$, and for $x\in A_n$ the array
+\[
+\hat x := \Psi_nx\in S^{2^n}
+\]
+is formed from its standard coordinates.
+
+\subsection{Arrays on the dyadic tree}
+For an array $A$ of length $2^n$ and a word $p$ of length $j\le n$, write $A_p$ for the block of length $2^{n-j}$ with $(A_p)_t := A_{pt}$, where $pt$ denotes concatenation. Thus a subscript of full length denotes an entry and a shorter subscript denotes a block.
+
+For $n\ge1$ and $x=(a,b)\in A_n$, define the two \emph{children} of $x$ by
+\begin{equation}\label{eq:children}
+x^{(0)} := a-\iota b ,\qquad x^{(1)} := a+\iota b ,
+\end{equation}
+which are elements of $A_{n-1}$, and for a word $p$ of length $j\le n$ define $x^{(p)}\in A_{n-j}$ recursively by $x^{(\varnothing)} := x$ for the empty word $\varnothing$ and $x^{(ph)} := (x^{(p)})^{(h)}$ for $h\in\{0,1\}$.
+
+\begin{definition}[Haar contrasts and mirror pairings]\label{def:mirror}
+For arrays $A$ and $B$ of the same length, put
+\[
+\Sm(A) := \sum_tA_t , \qquad P(A,B) := \sum_tA_t\,B_{\bar t} .
+\]
+For arrays $A$, $B$, and $D$ of length $2^n$ and a word $p$ of length $j<n$, put
+\begin{align*}
+\Delta_p(A) &:= \Sm(A_{p0}) - \Sm(A_{p1}) ,\\
+\omega_p(A,B) &:= P(A_{p0},B_{p1}) - P(A_{p1},B_{p0}) ,\\
+\Theta_p(A,B,D) &:= \Delta_p(D)\,\omega_p(A,B) - \Delta_p(B)\,\omega_p(A,D) + \Delta_p(A)\,\omega_p(B,D) .
+\end{align*}
+For a family of weights $z = (z_p)_p$ indexed by the $2^k-1$ words of length less than $k$ and arrays $a,b$ of length $2^k$, put
+\[
+\Omega_k(z,a,b) := \sum_{j<k}\ \sum_{p\in\words j}z_p\,\omega_p(a,b) .
+\]
+\end{definition}
+
+The pairing $\omega_p$ of the definition agrees with \eqref{eq:mirror-intro}. The trilinear form $\Omega_k$ is the trilinear form of the bilinear map $(a,b)\mapsto(\omega_p(a,b))_p$, which is denoted by the same symbol, so that the two have the same rank $R_R(\Omega_k)$. Over a ring $R$, write $\Ar_R(\Omega_k)$ for the arithmetic complexity of this bilinear map, that is, of computing all $2^k-1$ pairings. The arithmetic complexity of the single polynomial $\Omega_k(z,a,b)$ in the three families of variables is at most $\Ar_R(\Omega_k)+2^{k+1}$, and conversely $\Ar_R(\Omega_k)$ is at most a constant multiple of it by Section~\ref{sec:derivatives}.
+
+\begin{lemma}[The transform]\label{lem:transform}
+Let $u,v\in A_n$ with $n\ge 0$.
+\begin{enumerate}
+\item $\Sm(\hat u) = 2^n\Re(u)$ and $P(\hat u,\hat v) = 2^n\langle u,v\rangle_n$.
+\item For every word $p$ of length $j\le n$, the block of $\hat u$ at $p$ is the transform of the corresponding child: $\hat u_p = \Psi_{n-j}\,u^{(p)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (2) with $j=1$ and $u=(a,b)$, the identity $\Psi_n = \Psi\otimes\Psi_{n-1}$ and the two rows $(1,-\iota)$ and $(1,\iota)$ of $\Psi$ give $\hat u_0 = \Psi_{n-1}(a-\iota b)$ and $\hat u_1 = \Psi_{n-1}(a+\iota b)$. The general case follows by induction on $j$. For (1), write $\mathbf 1$ for the vector of ones and $J := \bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)$, so that $\Sm(A) = \mathbf 1\tr A$ and $P(A,B) = A\tr J^{\otimes n}B$. Since $\mathbf 1\tr\Psi = (2,0)$ and $\Psi\tr J\Psi = 2I_2$, tensor powers give $\mathbf 1\tr\Psi_n = (2^n,0,\dots,0)$ and $\Psi_n\tr J^{\otimes n}\Psi_n = 2^nI_N$, and \eqref{eq:pairing-coords} gives (1).
+\end{proof}
+
+\begin{lemma}[Alternation]\label{lem:alternating}
+For a word $p$ of length $j<n$, the form $\Theta_p(A,B,D)$ depends only on the blocks $A_p$, $B_p$, and $D_p$, and is trilinear and alternating in them. In particular, $\Theta_p = 0$ when $j = n-1$.
+\end{lemma}
+
+\begin{proof}
+By definition, $\Theta_p$ depends only on the blocks at $p$, and it is trilinear. Since $P(A,B)=P(B,A)$, the pairing $\omega_p$ is alternating. Hence $\Theta_p(A,A,D) = 0$ because the last two terms cancel and $\omega_p(A,A) = 0$, and similarly $\Theta_p(A,B,B) = 0$ and $\Theta_p(A,B,A) = \Delta_p(A)(\omega_p(A,B)+\omega_p(B,A)) = 0$. When $j = n-1$, the blocks have length $2$, and an alternating trilinear form on a module free of rank $2$ vanishes, since it is determined by its values on triples of basis vectors, two of which coincide.
+\end{proof}
+
+\subsection{The identity}
+The identity is proved by induction on $n$ from the following recurrence, which removes one doubling.
+
+\begin{lemma}[Halving]\label{lem:halving}
+Let $n\ge 1$ and $x = (a,b)$, $y = (c,d)$, and $z = (f,g)$ in $A_n$. Then
+\begin{equation}\label{eq:halving}
+\langle xy,z\rangle_n = \frac12\sum_{h=0}^{1}\bigl\langle x^{(h)}y^{(h)},\ z^{(h)}\bigr\rangle_{n-1} + 2E ,
+\end{equation}
+where, with all pairings at level $n-1$,
+\begin{multline*}
+E := \Re(b)\langle d,f\rangle - \Re(f)\langle b,d\rangle + \Re(a)\langle d,g\rangle\\
++ \Re(d)\langle a,g\rangle - \Re(g)\langle a,d\rangle + \Re(c)\langle b,g\rangle .
+\end{multline*}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:doubling} and \eqref{eq:pairing-coords},
+\[
+\langle xy,z\rangle_n = \langle ac-\bar db,\,f\rangle + \langle da+b\bar c,\,g\rangle .
+\]
+Put $\varepsilon:=(-1)^{h+1}$, so that $x^{(h)}=a+\varepsilon\iota b$, and likewise for $y$ and $z$. Since $\iota$ is a central scalar with $\iota^2=-1$ and $\varepsilon^2=1$,
+\[
+(a+\varepsilon\iota b)(c+\varepsilon\iota d) = ac - bd + \varepsilon\iota(ad+bc) ,
+\]
+and since the pairing is $S$-bilinear,
+\[
+\bigl\langle x^{(h)}y^{(h)},z^{(h)}\bigr\rangle
+=\langle ac-bd,f\rangle-\langle ad+bc,g\rangle
++\varepsilon\iota\bigl(\langle ac-bd,g\rangle+\langle ad+bc,f\rangle\bigr) .
+\]
+The terms with the factor $\varepsilon$ cancel in the sum over $h$, so the first term on the right of \eqref{eq:halving} is $\langle ac-bd,\,f\rangle - \langle ad+bc,\,g\rangle$. Its difference from $\langle xy,z\rangle_n$ is therefore
+\[
+\langle bd-\bar db,\,f\rangle + \langle da+ad+b\bar c+bc,\,g\rangle .
+\]
+Since $\bar u = 2\Re(u)-u$, Lemma~\ref{lem:anticomm} gives $bd-\bar db = bd+db-2\Re(d)b = 2\Re(b)d - 2\langle b,d\rangle$, $da+ad = 2\Re(a)d+2\Re(d)a-2\langle a,d\rangle$, and $b\bar c+bc = 2\Re(c)b$. Pairing with $f$ and $g$, and using $\langle 1,f\rangle = \Re(f)$ and $\langle 1,g\rangle = \Re(g)$, gives $2E$.
+\end{proof}
+
+\begin{proposition}[Walsh--Haar identity]\label{prop:identity}
+For $n\ge 0$ and $x,y,z\in A_n$,
+\begin{multline}\label{eq:identity}
+4^n\langle xy,z\rangle_n = \Sm(\hat x)P(\hat y,\hat z) + \Sm(\hat y)P(\hat x,\hat z) - \Sm(\hat z)P(\hat x,\hat y)\\
+- \sum_{j=0}^{n-2}2^j\sum_{p\in\words j}\Theta_p(\hat x,\hat y,\hat z) .
+\end{multline}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:alternating}, the terms with $j = n-1$ vanish, so it suffices to prove \eqref{eq:identity} with the outer sum extended to $0\le j\le n-1$. Use induction on $n$. For $n = 0$, the sum is empty, $\hat x = x$, and the identity reads $xyz = xyz + yxz - zxy$ in the commutative ring $S$.
+
+Let $n\ge 1$ and write $x = (a,b)$, $y = (c,d)$, and $z = (f,g)$. By Lemma~\ref{lem:transform}(2), the blocks $\hat x_0$ and $\hat x_1$ are the transforms of $x^{(0)}$ and $x^{(1)}$, and similarly for $y$ and $z$. For $h\in\{0,1\}$ and a word $p$ of length $j\le n-2$, the block of $\hat x_h$ at $p$ is the block of $\hat x$ at the word $hp$, so $\Theta_p(\hat x_h,\hat y_h,\hat z_h) = \Theta_{hp}(\hat x,\hat y,\hat z)$. Multiply \eqref{eq:halving} by $4^n$ and apply the induction hypothesis to $x^{(h)}$, $y^{(h)}$, and $z^{(h)}$. Since $4^n/2=2\cdot4^{n-1}$, and since $2\cdot2^{j-1} = 2^j$ for a word $hp$ of length $j$, this gives
+\begin{multline*}
+4^n\langle xy,z\rangle_n = 2\sum_{h=0}^1\Bigl(\Sm(\hat x_h)P(\hat y_h,\hat z_h) + \Sm(\hat y_h)P(\hat x_h,\hat z_h) - \Sm(\hat z_h)P(\hat x_h,\hat y_h)\Bigr)\\
+- \sum_{j=1}^{n-1}2^j\sum_{p\in\words j}\Theta_p(\hat x,\hat y,\hat z) + 2\cdot4^nE .
+\end{multline*}
+It remains to show that
+\begin{multline}\label{eq:root}
+2\sum_{h=0}^1\Bigl(\Sm(\hat x_h)P(\hat y_h,\hat z_h) + \Sm(\hat y_h)P(\hat x_h,\hat z_h) - \Sm(\hat z_h)P(\hat x_h,\hat y_h)\Bigr) + 2\cdot4^nE\\
+= \Sm(\hat x)P(\hat y,\hat z) + \Sm(\hat y)P(\hat x,\hat z) - \Sm(\hat z)P(\hat x,\hat y) - \Theta_\varnothing(\hat x,\hat y,\hat z) .
+\end{multline}
+
+Put $M := 2^{n-1}$, so that $4^n = 4M^2$, and $\varepsilon:=(-1)^{h+1}$ as before. By Lemma~\ref{lem:transform}(1) at level $n-1$, $\Sm(\hat x_h) = M(\Re(a)+\varepsilon\iota\Re(b))$ and
+\[
+P(\hat y_h,\hat z_h) = M\bigl\langle y^{(h)},z^{(h)}\bigr\rangle = M\bigl(\langle c,f\rangle - \langle d,g\rangle + \varepsilon\iota(\langle c,g\rangle+\langle d,f\rangle)\bigr) .
+\]
+For scalars $\rho_1,\rho_2,\rho_3,\rho_4$, the sum of $(\rho_1+\varepsilon\iota\rho_2)(\rho_3+\varepsilon\iota\rho_4)$ over $\varepsilon=\pm1$ is $2(\rho_1\rho_3-\rho_2\rho_4)$. Hence
+\begin{align*}
+2\sum_h\Sm(\hat x_h)P(\hat y_h,\hat z_h)
+ &= 4M^2\Bigl(\Re(a)\bigl(\langle c,f\rangle-\langle d,g\rangle\bigr)
+  - \Re(b)\bigl(\langle c,g\rangle+\langle d,f\rangle\bigr)\Bigr) ,\\
+2\sum_h\Sm(\hat y_h)P(\hat x_h,\hat z_h) &= 4M^2\Bigl(\Re(c)\bigl(\langle a,f\rangle-\langle b,g\rangle\bigr)
+ - \Re(d)\bigl(\langle a,g\rangle+\langle b,f\rangle\bigr)\Bigr) ,\\
+2\sum_h\Sm(\hat z_h)P(\hat x_h,\hat y_h) &= 4M^2\Bigl(\Re(f)\bigl(\langle a,c\rangle-\langle b,d\rangle\bigr)
+ - \Re(g)\bigl(\langle a,d\rangle+\langle b,c\rangle\bigr)\Bigr) .
+\end{align*}
+Adding these with the signs of \eqref{eq:root} and adding $2\cdot4^nE = 8M^2E$, the left-hand side of \eqref{eq:root} is $4M^2$ times
+\begin{multline}\label{eq:common}
+\Re(a)\bigl(\langle c,f\rangle+\langle d,g\rangle\bigr) + \Re(c)\bigl(\langle a,f\rangle+\langle b,g\rangle\bigr) - \Re(f)\bigl(\langle a,c\rangle+\langle b,d\rangle\bigr)\\
++ \Re(b)\bigl(\langle d,f\rangle-\langle c,g\rangle\bigr) + \Re(d)\bigl(\langle a,g\rangle-\langle b,f\rangle\bigr) + \Re(g)\bigl(\langle b,c\rangle-\langle a,d\rangle\bigr) .
+\end{multline}
+
+On the right-hand side of \eqref{eq:root}, Lemma~\ref{lem:transform}(1) gives $\Sm(\hat x) = 2M\Re(a)$ and $P(\hat y,\hat z) = 2M(\langle c,f\rangle+\langle d,g\rangle)$, and the values of $\Sm(\hat x_h)$ above give
+\[
+\Delta_\varnothing(\hat x) = \Sm(\hat x_0)-\Sm(\hat x_1) = -2\iota M\Re(b) .
+\]
+Moreover,
+\begin{align*}
+\omega_\varnothing(\hat x,\hat y) &= P(\hat x_0,\hat y_1) - P(\hat x_1,\hat y_0)
+ = M\bigl(\langle x^{(0)},y^{(1)}\rangle - \langle x^{(1)},y^{(0)}\rangle\bigr)\\
+ &= M\bigl(\langle a-\iota b,c+\iota d\rangle-\langle a+\iota b,c-\iota d\rangle\bigr)
+ = 2\iota M\bigl(\langle a,d\rangle-\langle b,c\rangle\bigr) ,
+\end{align*}
+and similarly for the other two pairs of arguments. The six products on the right-hand side of \eqref{eq:root} are therefore as follows.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ll}
+Product & Value divided by $4M^2$\\
+\hline
+$\Sm(\hat x)P(\hat y,\hat z)$ & $\Re(a)\bigl(\langle c,f\rangle+\langle d,g\rangle\bigr)$\\
+$\Sm(\hat y)P(\hat x,\hat z)$ & $\Re(c)\bigl(\langle a,f\rangle+\langle b,g\rangle\bigr)$\\
+$\Sm(\hat z)P(\hat x,\hat y)$ & $\Re(f)\bigl(\langle a,c\rangle+\langle b,d\rangle\bigr)$\\
+$\Delta_\varnothing(\hat z)\,\omega_\varnothing(\hat x,\hat y)$ & $\Re(g)\bigl(\langle a,d\rangle-\langle b,c\rangle\bigr)$\\
+$\Delta_\varnothing(\hat y)\,\omega_\varnothing(\hat x,\hat z)$ & $\Re(d)\bigl(\langle a,g\rangle-\langle b,f\rangle\bigr)$\\
+$\Delta_\varnothing(\hat x)\,\omega_\varnothing(\hat y,\hat z)$ & $\Re(b)\bigl(\langle c,g\rangle-\langle d,f\rangle\bigr)$
+\end{tabular}
+\end{center}
+Combining them with the signs $+,+,-$ of the first three terms and the signs $-,+,-$ with which the last three occur in $-\Theta_\varnothing$ gives $4M^2$ times \eqref{eq:common}.
+\end{proof}
+
+By Lemma~\ref{lem:transform}(1), the first three terms of \eqref{eq:identity} are $4^n$ times $\Re(x)\langle y,z\rangle + \Re(y)\langle x,z\rangle - \Re(z)\langle x,y\rangle$, and Proposition~\ref{prop:decomp} shows that subtracting this last expression from $\langle xy,z\rangle$ gives $\langle\Im(x)\times_n\Im(y),\Im(z)\rangle$. Proposition~\ref{prop:identity} is therefore equivalent to
+\begin{equation}\label{eq:cross-identity}
+\bigl\langle\Im(x)\times_n\Im(y),\,\Im(z)\bigr\rangle_n = -4^{-n}\sum_{j=0}^{n-2}2^j\sum_{p\in\words j}\Theta_p(\hat x,\hat y,\hat z) .
+\end{equation}
+Thus the scalar parts contribute only terms costing $O(N)$ operations, and the alternating product of \cite{LemTower} is, after one phase-weighted Walsh--Hadamard transform of each argument, a sum of mirror pairings weighted by Haar contrasts. In particular, the right-hand side of \eqref{eq:cross-identity} depends only on the imaginary parts of $x$, $y$, and $z$.
+
+\begin{remark}[Balanced Barnes--Wall coordinates]\label{rem:zhilina}
+The identity of Proposition~\ref{prop:identity} was found in the coordinates of the balanced Barnes--Wall lattice $M_n$ of Nebe, Rains, and Sloane \cite{NRS02}, as embedded in $A_n(\R)$ by Zhilina \cite{Zhi26}, in which Lemma~\ref{lem:halving} takes the following form. The lattice $M_n$ has generator matrix $\tfrac12G^{\otimes n}$ over $\Z[\sqrt2]$ with $G := \bigl(\begin{smallmatrix}\sqrt2&0\\1&1\end{smallmatrix}\bigr)$ \cite[Definition~3.1]{Zhi26}, the rows of the generator matrix being the generators. Hence, for $n\ge1$, the element of $M_n$ with coordinates $(\ell_0,\ell_1)$ is
+\[
+\Phi(a,b) := \bigl(\sqrt2\,a+b,\ b\bigr) ,
+\]
+where $a,b\in M_{n-1}$ have coordinates $\ell_0$ and $\ell_1$. For $a,b,c,d\in A_{n-1}(\R)$, write $\Phi(a,b)\Phi(c,d) = \Phi(A,B)$. Since $M_n$ is closed under multiplication for $n\ge 2$ \cite[Theorem~4.5]{Zhi26}, $A$ and $B$ lie in $M_{n-1}$ whenever $a$, $b$, $c$, and $d$ do. A direct computation from \eqref{eq:doubling} and Lemma~\ref{lem:anticomm} gives
+\[
+A = \sqrt2\,(ac+bd) + 2(ad+bc) + E_A ,\qquad B = -\sqrt2\,(ad+bc) - 2bd + E_B ,
+\]
+where $E_A$ and $E_B$ are linear combinations, with coefficients in $\Z[\sqrt2]$, of the elements $\Re(u)v$ and $\langle u,v\rangle$ for $u,v\in\{a,b,c,d\}$. After extending scalars to $\C$, if $\kappa$ is one of the roots $(1\pm\iota)/\sqrt2$ of $\kappa^2-\sqrt2\kappa+1 = 0$ and $\bar\kappa$ is the other, then
+\[
+A+\kappa B - (E_A+\kappa E_B) = \sqrt2\,(a+\bar\kappa b)(c+\bar\kappa d) .
+\]
+If $x = \Phi(a,b)$ has halves $x = (x',x'')$ in standard coordinates, then $a+\bar\kappa b = (x'\mp\iota x'')/\sqrt2$. Up to the factor $1/\sqrt2$, these are the children \eqref{eq:children} of $x$ to which Lemma~\ref{lem:halving} passes, and its proof is the computation above expressed in standard coordinates. Pairing with a third element turns the terms $E_A$ and $E_B$ into the correction $2E$ of \eqref{eq:halving}.
+\end{remark}
+
+\begin{remark}[The two-call recursion]\label{rem:tree}
+Let $x\in A_n$ and let $p$ be a word of length $j<n$, and write $x^{(p)}=(a,b)$ with $a,b\in A_{n-j-1}$. By Lemma~\ref{lem:transform},
+\begin{equation}\label{eq:contrast}
+\Delta_p(\hat x)=\Sm(\hat x_{p0})-\Sm(\hat x_{p1})=2^{n-j-1}\bigl(\Re(a-\iota b)-\Re(a+\iota b)\bigr)
+=-\iota\,2^{n-j}\Re(b) .
+\end{equation}
+Writing $\Im(x^{(p)})=(u,\gamma+s)$ with $\gamma=\Re(b)$ and $u,s\in V_{n-j-1}$ gives $\Im(x^{(p0)})=u-\iota s$ and $\Im(x^{(p1)})=u+\iota s$. These are the two substitutions of \cite[Theorem~3.3]{LemTower} with $\rho_n=\iota$, so the Haar contrasts of \eqref{eq:cross-identity} are, up to fixed scalars, the coordinates $\gamma$ read by the successive calls of \cite[Algorithm~3.5]{LemTower}.
+\end{remark}
+
+\subsection{Reductions in both directions}
+
+The identity reduces the product to the mirror pairings, which is the direction used for Theorems~\ref{thm:B} and~\ref{thm:C}. The mirror pairings are in turn recovered from a product in a Cayley--Dickson algebra of four times the rank, so that the two families of bilinear maps are equivalent for the questions of Section~\ref{sec:open}.
+
+\begin{proposition}\label{prop:reduce}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$. For every $\epsilon>0$ there is a constant $C_\epsilon$, independent of $R$, such that for all $n\ge1$ and $k\ge0$,
+\begin{align}
+\Ar_R(T_{A_n}) &\le C_\epsilon\bigl(\Ar_R(\Omega_n) + N(1+n)^{1/2+\epsilon}\bigr) ,\label{eq:forward}\\
+\Ar_R(\Omega_k) &\le C_\epsilon\bigl(\Ar_R(T_{A_{k+2}}) + 2^k(1+k)^{1/2+\epsilon}\bigr) .\label{eq:backward}
+\end{align}
+Moreover, if $d=1$ when $-1$ is a square in $R$ and $d=2$ otherwise, then
+\begin{align}
+R_R(T_{A_n})&\le 3N+3d^2R_R(\Omega_n) ,\label{eq:rank-forward}\\
+R_R(\Omega_k)&\le 2^k+d^2R_R(T_{A_{k+2}}) .\label{eq:rank-backward}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+If $-1$ is a square in $R$, put $S := R$ and let $\iota\in R$ satisfy $\iota^2 = -1$. Otherwise, put $S := R[T]/(T^2+1)$, which is free of rank $2$ over $R$, and let $\iota$ be the class of $T$. When $S\ne R$, represent each element of $S$ by its coordinates in the basis $\{1,\iota\}$ over $R$; the coordinate at $1$ is an $R$-linear map $S\to R$ which is the identity on $R$. Addition and multiplication in $S$ each use at most $6$ operations in $R$ on coordinates. Hence an arithmetic circuit over $R$, evaluated on inputs in $S$ by replacing each gate with the corresponding operations on coordinates, has at most $6$ times its size, and it computes the same polynomial map over $S$ because polynomial identities over $R$ hold over $S$. By \eqref{eq:psi}, the transform $\Psi_n$ of a vector in $S^N$ is a Walsh--Hadamard transform of each of its $d$ coordinate vectors over $R$ together with $O(N)$ operations, since multiplication by a power of $\iota$ permutes the two coordinates up to sign. By Corollary~\ref{cor:wht-ring} this uses $O_\epsilon(N(1+n)^{1/2+\epsilon})$ operations in $R$, and likewise for $\Psi_n^{-1}$ and the transposes. For an array $A$ of length $N$, the sums $\Sm(A_q)$ over all words $q$ of length less than $n$ are formed with at most $N$ additions by adding the sums of the two children of each node, and they give $\Sm(A)$ and every $\Delta_p(A)$ with $N$ further subtractions. Each value $P(A,B)$ uses at most $2N$ operations in $S$.
+
+\emph{From the pairings to the product.} Let $\Gamma$ be an arithmetic circuit over $R$ of size $\Ar_R(\Omega_n)$ computing all mirror pairings of two arrays of length $N$. Given $x,y,z\in R^N$, compute $\hat x$, $\hat y$, and $\hat z$, their sums and Haar contrasts, and the three values of $P$ in \eqref{eq:identity}. Evaluate $\Gamma$ over $S$ on the pairs $(\hat x,\hat y)$, $(\hat x,\hat z)$, and $(\hat y,\hat z)$, and combine the results by \eqref{eq:identity} with $O(N)$ further operations. The result is the polynomial $f(x,y,z):=4^n\langle xy,z\rangle_n$, whose coefficients lie in $R$, so the gate computing its coordinate at $1$ computes $f$ as a polynomial over $R$. Since $\partial f/\partial z_r=4^n(xy)_r$, differentiation as in Section~\ref{sec:derivatives} followed by $N$ multiplications by $4^{-n}$ gives \eqref{eq:forward}.
+
+For \eqref{eq:rank-forward}, the first three terms on the right of \eqref{eq:identity} have rank at most $3N$ over $R$ by Lemma~\ref{lem:transform}(1), since each is $4^n$ times the product of a coordinate with a pairing of two elements of $R^N$. The sum of the terms $2^j\Delta_p(\hat z)\,\omega_p(\hat x,\hat y)$ is $\Omega_n(z',\hat x,\hat y)$ with the weights $z'_p:=2^j\Delta_p(\hat z)$ at depths $j\le n-2$ and $z'_p:=0$ at depth $n-1$, and the two other terms of $\Theta_p$ give the same form with the three arguments permuted. Since the rank does not increase under the base change from $R$ to $S$ or under linear maps on the arguments, the remaining sum has rank at most $3R_R(\Omega_n)$ over $S$. To take the coordinate at $1$ of a product $\alpha\beta\gamma$ of three $S$-valued $R$-linear forms on the three $R$-modules when $d=2$, write $\alpha=\alpha'+\iota\alpha''$ and likewise for $\beta$ and $\gamma$. This coordinate is
+\[
+\alpha'\beta'\gamma'-\alpha'\beta''\gamma''-\alpha''\beta'\gamma''-\alpha''\beta''\gamma' .
+\]
+Hence at most $d^2$ simple tensors over $R$ suffice for each simple tensor over $S$, giving \eqref{eq:rank-forward}.
+
+\emph{From the product to the pairings.} Let $n := k+2$, $m := 2^k$, and $N := 4m$, and index the words of length $n$ as $q\tau$ with $q\in\words k$ and a tag $\tau\in\words 2$. Let $a,b\in R^m$. Define arrays $X,Y\in R^N$ by $X_{q00} := a_q$ and $Y_{q11} := b_q$, with all other entries $0$, and for $\tilde z\in R^m$ define $Z(\tilde z)\in R^N$ by $Z_{q01} := \tilde z_q$, with all other entries $0$. Put
+\[
+x := \Psi_n^{-1}X ,\qquad y := \Psi_n^{-1}Y ,\qquad z := \Psi_n^{-1}Z(\tilde z)
+\]
+in $A_n(S)$, so that $\hat x = X$, $\hat y = Y$, and $\hat z = Z(\tilde z)$, and evaluate the right-hand side of \eqref{eq:identity}. Complementation of a word of length $n$ complements its tag. The array $Z$ is supported on the tag $01$, whose complement $10$ carries no entry of $X$ or $Y$, so $P(X,Z)=P(Y,Z)=0$, whereas the tags $00$ of $X$ and $11$ of $Y$ are complementary and $P(X,Y)=\sum_qa_qb_{\bar q}=P(a,b)$. Also $\Sm(Z) = \Sm(\tilde z)$. Let $p$ be a word of length $j$. If $j<k$, the same consideration of tags gives $\omega_p(X,Y) = \omega_p(a,b)$ and $\omega_p(X,Z) = \omega_p(Y,Z) = 0$, and $\Delta_p(Z) = \Delta_p(\tilde z)$, so $\Theta_p(X,Y,Z)=\Delta_p(\tilde z)\,\omega_p(a,b)$. If $j = k$, the blocks at $p$ have length $4$ and are $X_p = (a_p,0,0,0)$, $Y_p = (0,0,0,b_p)$, and $Z_p = (0,\tilde z_p,0,0)$. Then $\Delta_p(Z)=\tilde z_p$ and $\omega_p(X,Y)=P((a_p,0),(0,b_p))=a_pb_p$, while $\omega_p(X,Z)=\omega_p(Y,Z)=0$, because the second halves of $X_p$ and of $Z_p$ vanish and $P((0,b_p),(0,\tilde z_p))=0$. Thus $\Theta_p(X,Y,Z) = \tilde z_pa_pb_p$. Since $n-2=k$, the identity \eqref{eq:identity} becomes
+\begin{multline}\label{eq:tagged}
+4^n\langle xy,z\rangle_n = -\Sm(\tilde z)P(a,b) - \sum_{j<k}2^j\sum_{p\in\words j}\Delta_p(\tilde z)\,\omega_p(a,b)\\
+- 2^k\sum_{q\in\words k}\tilde z_q\,a_qb_q .
+\end{multline}
+
+Let $v\in S^m$ be given by $v_q := 4^n\bigl(\Psi_n^{-\mathsf T}(xy)\bigr)_{q01}$, so that $4^n\langle xy,z\rangle_n = 4^n(xy)\tr\Psi_n^{-1}Z(\tilde z) = \sum_qv_q\tilde z_q$, and put $h := v + 2^k(a_qb_q)_q$. For a word $p$ of length $j<k$, take $\tilde z$ in \eqref{eq:tagged} to be the vector $\chi_p$ equal to $1$ on the words beginning with $p0$, to $-1$ on those beginning with $p1$, and to $0$ elsewhere. Then $\Sm(\chi_p) = 0$, $\Delta_p(\chi_p) = 2^{k-j}$, and $\Delta_{p'}(\chi_p) = 0$ for every other word $p'$ of length less than $k$: the vector $\chi_p$ is constant below every proper descendant of $p$, is supported below a single child of every proper ancestor of $p$ with sum zero there, and vanishes below every other word. Since $\sum_qh_q(\chi_p)_q = \Delta_p(h)$, the identity \eqref{eq:tagged} gives $\Delta_p(h)=-2^j\,2^{k-j}\,\omega_p(a,b)$, that is,
+\begin{equation}\label{eq:recover}
+\omega_p(a,b) = -2^{-k}\Delta_p(h) = -2^{-k}\Delta_p(v) - \Delta_p\bigl((a_qb_q)_q\bigr) .
+\end{equation}
+
+The right-hand side is computed from $a$ and $b$ by forming $x$ and $y$, one product in $A_n(S)$, the transform $\Psi_n^{-\mathsf T}$ of the product, the $m$ products $a_qb_q$, and all Haar contrasts of $h$. The product in $A_n(S)$ is computed by a circuit of least size for $T_{A_n}$ over $R$ evaluated over $S$, at a cost of at most $6\Ar_R(T_{A_n})$ operations in $R$. Since $N=4m$, taking the coordinate at $1$ gives \eqref{eq:backward}. For \eqref{eq:rank-backward}, regard \eqref{eq:recover} as an expression for the trilinear form $\Omega_k(z,a,b)=\sum_pz_p\,\omega_p(a,b)$. The contribution of $-2^{-k}\Delta_p(v)$ is an $S$-linear form in the product $xy$ depending linearly on $z$, where $x$ and $y$ are linear in $a$ and $b$. It is therefore obtained from the trilinear form of $T_{A_n}$ over $S$ by linear maps on the three arguments, and taking its coordinate at $1$ costs at most $d^2R_R(T_{A_n})$ simple tensors over $R$ as above. The contribution of the second term is a linear combination of the $m$ products $a_qb_q$ with coefficients linear in $z$, and has rank at most $m=2^k$.
+\end{proof}
+
+\section{Weighted cubes and shared copies}\label{sec:cube}
+
+The mirror pairings at the first $L$ depths of the dyadic tree have a product structure that is not visible in \eqref{eq:mirror-intro}: after a permutation of the binary words, each of them pairs coordinates whose indices differ in exactly one of the first $L$ digits and agree in all the later ones. This section isolates that structure as a weighted sum over the edges of a cube, states two bounds on such sums, and deduces Theorems~\ref{thm:B} and~\ref{thm:C} from them. Throughout, $R$ is a nonzero unital commutative ring with $2\in R^\times$.
+
+\subsection{The weighted cube}
+Let $L,K\ge1$. For each $x\in\words L$ let $f_x,h_x\in R^K$, and for each $x\in\words L$ and $i\in[L]$ let $w_{x,i}\in R$. Put
+\begin{equation}\label{eq:cube}
+\cube_{L,K}(w,f,h):=\sum_{x\in\words L}\sum_{i=1}^L
+w_{x,i}\langle f_x,h_{x\oplus\step_i}\rangle ,
+\end{equation}
+where $\langle\cdot,\cdot\rangle$ is the dot product on $R^K$. The words $x$ are the vertices of the $L$-dimensional cube, and $x$ and $x\oplus\step_i$ are joined by an edge of direction $i$. The weight $w_{x,i}$ of the edge from $x$ to $x\oplus\step_i$ is common to the $K$ products in the pairing, and the weights $w_{x,i}$ and $w_{x\oplus\step_i,i}$ of the two orientations of an edge are independent. The form \eqref{eq:cube} is the trilinear form of the bilinear map which, given $w$ and $f$, computes
+\begin{equation}\label{eq:cube-map}
+g_y:=\sum_{i=1}^L w_{y\oplus\step_i,i}\,f_{y\oplus\step_i}
+\qquad(y\in\words L) .
+\end{equation}
+The $K$ coordinates of the data are copies in the sense of Section~\ref{sec:conventions}, since the same matrix, with entries depending on $w$, is applied to each of them.
+
+\subsection{A cut in the dyadic tree}
+For $k\ge0$ and a word $u\in\words k$ define the word $G(u)\in\words k$ by
+\begin{equation}\label{eq:gray}
+G(u)_1:=u_1,\qquad G(u)_j:=u_{j-1}\oplus u_j\quad(2\le j\le k) .
+\end{equation}
+
+\begin{lemma}[The permutation $G$]\label{lem:gray}
+The map $G$ has the following properties.
+\begin{enumerate}
+\item For each $k$, the map $G$ is a permutation of $\words k$, with $u_i=G(u)_1\oplus\cdots\oplus G(u)_i$ for $1\le i\le k$. If $u'$ is the prefix of $u$ of length $j$, then $G(u')$ is the prefix of $G(u)$ of length $j$.
+\item If $1\le i\le k$ and $v$ is obtained from $u\in\words k$ by complementing the digits in positions $i,\dots,k$, then $G(v)=G(u)\oplus\step_i$. In particular $G(\bar u)=G(u)\oplus\step_1$ for $k\ge1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The first digit of $G(u)$ is $u_1$, and the sum of the first $i$ digits of $G(u)$ modulo $2$ telescopes to $u_i$. This gives the inverse of $G$, and the statement on prefixes is immediate from \eqref{eq:gray}. For (2), the digits of $G(v)$ and $G(u)$ in positions $j<i$ agree. For $j>i$ both digits entering $G(v)_j$ have been complemented, so $G(v)_j=G(u)_j$, whereas exactly one of the two digits entering $G(v)_i$ has been complemented, or the single digit $v_1$ if $i=1$, so $G(v)_i=1\oplus G(u)_i$.
+\end{proof}
+
+For a family of weights $z=(z_p)$ indexed by the words of length less than $k$ and a word $q$ of length $L\le k$, write $z|_q$ for the family indexed by the words $p$ of length less than $k-L$ with $(z|_q)_p:=z_{qp}$.
+
+\begin{lemma}[Decomposition at depth $L$]\label{lem:cut}
+Let $1\le L\le k$ and put $K:=2^{k-L}$. For $u\in\words k$ write $G(u)=xs$ with $x\in\words L$ and $s\in\words{k-L}$, and set
+\[
+(f_x)_s:=a_u,\qquad (h_x)_s:=b_u,\qquad
+w_{x,i}:=(-1)^{u_i}z_{u_1\cdots u_{i-1}}\quad(1\le i\le L) .
+\]
+These are well defined: by Lemma~\ref{lem:gray}, $u\mapsto(x,s)$ is a bijection and the digits $u_1,\dots,u_L$ are determined by $x$. Then
+\begin{equation}\label{eq:cut}
+\Omega_k(z,a,b)=\cube_{L,K}(w,f,h)
++\sum_{q\in\words L}\Omega_{k-L}(z|_q,a_q,b_q) ,
+\end{equation}
+where $\Omega_0:=0$.
+\end{lemma}
+
+\begin{example}
+Let $k=3$ and $L=2$. The two positive terms of $\omega_1(a,b)$ in \eqref{eq:mirror-intro} pair the words $100$ and $111$, and $101$ and $110$, respectively. Their images under $G$ are $110$ and $100$, and $111$ and $101$, so the two terms together give $\langle f_{11},h_{10}\rangle$. Interchanging the words in each pair gives the two negative terms, and the contribution of this node to $\Omega_3(z,a,b)$ is $z_1(\langle f_{11},h_{10}\rangle-\langle f_{10},h_{11}\rangle)$, in agreement with $w_{11,2}=z_1$ and $w_{10,2}=-z_1$.
+\end{example}
+
+\begin{proof}[Proof of Lemma~\ref{lem:cut}]
+Let $1\le i\le L$ and $u\in\words k$, and put $p:=u_1\cdots u_{i-1}$. In the pairing $\omega_p(a,b)$ of \eqref{eq:mirror-intro}, the term containing $a_u$ has sign $(-1)^{u_i}$ and pairs it with $b_v$, where $v$ is obtained from $u$ by complementing the digits in positions $i,\dots,k$. By Lemma~\ref{lem:gray}(2), $G(v)=G(u)\oplus\step_i=(x\oplus\step_i)s$. Thus the terms of $z_p\,\omega_p(a,b)$, over all words $p$ of length less than $L$, are the products $w_{x,i}(f_x)_s(h_{x\oplus\step_i})_s$ over all $x$, $i$, and $s$, and summing over $s$ gives the dot products in \eqref{eq:cube}.
+
+The remaining nodes have the form $qp$ with $q$ of length $L$, and their pairings are $\omega_{qp}(a,b)=\omega_p(a_q,b_q)$ in the original order of the coordinates. This gives the second term of \eqref{eq:cut}.
+\end{proof}
+
+In particular, all $K$ copies in the first term of \eqref{eq:cut} are obtained by a permutation of the coordinates of $a$ and of $b$, and every weight $w_{x,i}$ is one of the $z_p$ or its negative.
+
+\subsection{Two bounds on the weighted cube}
+The two theorems follow from two bounds on $\cube_{L,K}$ by a recurrence on the depth of the tree. The bounds are proved by different decompositions of \eqref{eq:cube}, in Sections~\ref{sec:arith} and~\ref{sec:rank}.
+
+\begin{proposition}[Arithmetic complexity]\label{prop:arith}
+For every $\epsilon>0$ there is a constant $C_\epsilon$ such that for every nonzero unital commutative ring $R$ with $2\in R^\times$ and all $L\ge1$ and $K\ge2^L$, the trilinear form \eqref{eq:cube} is computed by an arithmetic circuit over $R$ of size at most
+\[
+C_\epsilon\,2^L K(1+L)^{1/2+\epsilon} .
+\]
+\end{proposition}
+
+\begin{proposition}[Tensor rank]\label{prop:rank}
+There are absolute constants $C$ and $C'$ such that for every nonzero unital commutative ring $R$ with $2\in R^\times$ and all $L,K\ge1$, with $t:=\lceil\log(2L)\rceil$,
+\begin{equation}\label{eq:cubesize}
+R_R(\cube_{L,K})\le C'\,2^L K\qquad\text{whenever}\qquad
+\log K\ge C\,t^4(\log(2t))^3 .
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B} assuming Proposition~\ref{prop:arith}]
+Let $\beta_k$ be the arithmetic complexity of the single polynomial $\Omega_k(z,a,b)$ divided by $2^k$, with $\beta_0:=0$. Let $1\le L\le k/2$, so that $K=2^{k-L}\ge2^L$, and evaluate the right-hand side of \eqref{eq:cut}. The data of the cube are a permutation of the coordinates of $a$ and $b$, which costs nothing, and its weights are formed from the $z_p$ with at most $2^L$ subtractions from $0$. By Proposition~\ref{prop:arith}, the first term then costs $O_\epsilon(2^k(1+L)^{1/2+\epsilon})$ operations. The $2^L$ forms $\Omega_{k-L}$ cost $2^L\cdot2^{k-L}\beta_{k-L}$ operations, and $2^L$ additions combine the results. Hence
+\[
+\beta_k\le \beta_{k-L}+O_\epsilon\bigl((1+L)^{1/2+\epsilon}\bigr) .
+\]
+
+For $k\ge2$, take $L=\lfloor k/2\rfloor$. Since $k-L=\lceil k/2\rceil\le 2k/3$ for $k\ge2$, iterating down to $k=1$ bounds $\beta_k$ by $\beta_1\le 2$ and a sum of terms $O_\epsilon((1+(2/3)^ik)^{1/2+\epsilon})$ over $i\ge0$ with $(2/3)^ik\ge1$, which is $O_\epsilon((1+k)^{1/2+\epsilon})$. By Section~\ref{sec:derivatives}, differentiating $\Omega_k(z,a,b)$ in all the $z_p$ gives all the pairings $\omega_p(a,b)$ with $O_\epsilon(2^k(1+k)^{1/2+\epsilon})$ operations. Taking $k=n$ gives the statement of Theorem~\ref{thm:B} on the mirror pairings, and \eqref{eq:forward} then gives the statement on the product.
+\end{proof}
+
+For the proof of Theorem~\ref{thm:C}, put $\tow(0):=1$ and $\tow(j+1):=2^{\tow(j)}$. For a real number $u\ge1$, the $j$-fold binary logarithm of $u$ is at most $1$ exactly when $u\le\tow(j)$, so $\lgstar u$ is the least $j\ge0$ with $u\le\tow(j)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:C} assuming Proposition~\ref{prop:rank}]
+Put $\rho_k:=2^{-k}R_R(\Omega_k)$ and
+\[
+s(k):=\bigl\lceil(\log(2k))^5\bigr\rceil .
+\]
+For all sufficiently large $k$, say $k\ge k_0$, the following hold with $L:=k-s(k)$ and $K:=2^{s(k)}$. First, $1\le L<k$. Second, since $t=\lceil\log(2L)\rceil\le\log(2k)+1$, the quantity $t^4(\log(2t))^3$ is $o((\log k)^5)$, so the condition of \eqref{eq:cubesize} holds. In \eqref{eq:cut}, the weights and data of the cube are linear in $z$ and in $a$ and $b$, respectively, so subadditivity of the rank and Proposition~\ref{prop:rank} give
+\[
+R_R(\Omega_k)\le R_R(\cube_{L,K})+2^LR_R(\Omega_{s(k)})\le C'2^k+2^L\,2^{s(k)}\rho_{s(k)} .
+\]
+Dividing by $2^k$,
+\begin{equation}\label{eq:rank-rec}
+\rho_k\le \rho_{s(k)}+C'\qquad(k\ge k_0) .
+\end{equation}
+
+To count the iterations of \eqref{eq:rank-rec}, observe that for $j\ge5$,
+\[
+s\bigl(\tow(j)^6\bigr)=\bigl\lceil(1+6\tow(j-1))^5\bigr\rceil\le 7^5\tow(j-1)^5\le\tow(j-1)^6 ,
+\]
+since $\tow(j-1)\ge\tow(4)=65536\ge7^5$. As $s$ is nondecreasing, $k\le\tow(j)^6$ with $j\ge5$ implies $s(k)\le\tow(j-1)^6$. Put $k_1:=\max(k_0,\tow(4)^6)$. Starting from $k\le\tow(\lgstar k)^6$ and applying \eqref{eq:rank-rec} as long as the depth is at least $k_1$, the depth falls below $k_1$ after at most $\lgstar k+1$ applications. For $k<k_1$ the defining sum \eqref{eq:mirror-intro} has $2^k$ products at each of the $k$ depths, so $\rho_k\le k<k_1$. Hence $\rho_k=O(1+\lgstar k)$. Taking $k=n$ gives the statement of Theorem~\ref{thm:C} on the mirror pairings, and \eqref{eq:rank-forward} then gives the statement on the product.
+\end{proof}
+
+\section{Arithmetic complexity of the weighted cube}\label{sec:arith}
+
+Regard \eqref{eq:cube} as a sum over a bipartite graph with a left and a right copy of $\words L$, joining $x$ on the left to $x\oplus\step_i$ on the right for $i\in[L]$. The edge has direction $i$ at both endpoints, the left vertices carry the data $f$, and the right vertices carry the data $h$. If the weight were the same in every direction at $x$, it could be applied to $f_x$ once and the result paired with $\sum_i h_{x\oplus\step_i}$. To allow the $L$ weights at $x$ to be independent, the construction below replaces the sum in \eqref{eq:cube} by sums of the form
+\begin{equation}\label{eq:mainterm}
+\sum_x\left\langle A_x f_x,\,\sum_{i=1}^L T_i h_{x\oplus\step_i}\right\rangle
+\end{equation}
+and a remainder, allowing the roles of the two sides to be interchanged. Here $A_x$ is a matrix depending linearly on the weights which is the same for all the edges at $x$, while $T_i$ is a fixed matrix which is the same at every vertex. The first step is to bound the cost of applying matrices such as $A_x$ and linear combinations of the $T_i$.
+
+Throughout this section, $R$ is a nonzero unital commutative ring with $2\in R^\times$. The letters $a$, $b$, and $m$ denote the integer parameters fixed in Section~\ref{sec:selection}, and $t$ denotes the index of a round.
+
+\subsection{Sums of tensor products of partial permutations}
+A partial permutation matrix is a matrix with entries $0$ and $1$ and at most one $1$ in each row and in each column. The following lemma applies a weighted sum of $r^p$ tensor products of such matrices at the cost of applying about $r$ of them, provided that $2^{rp}$ copies of the data share the weights.
+
+\begin{lemma}\label{lem:local}
+Let $p,r\ge1$, and for $g\in[p]$ and $j\in[r]$ let $A_{g,j}$ be a $v_g\times u_g$ partial permutation matrix. Put $H:=2^r$ and, for a family of coefficients $c=(c_{\mathbf j})_{\mathbf j\in[r]^p}$ in $R$, put
+\begin{equation}\label{eq:local}
+\mathcal A(c):=\sum_{\mathbf j\in[r]^p}c_{\mathbf j}\bigotimes_{g=1}^p A_{g,j_g} .
+\end{equation}
+For $D\ge1$, the map $\mathcal A(c)\otimes I_{DH^p}$, that is, the application of $\mathcal A(c)$ to each of $DH^p$ copies with the same coefficients, can be computed with $O_p(H^p r^p)$ operations on the coefficients alone, forming a table that does not depend on the data or on $D$, followed by
+\[
+O_p\left(D\,r\,H^p\prod_{g=1}^p\max(u_g,v_g)\right)
+\]
+operations on the data and the table.
+\end{lemma}
+
+\begin{proof}
+First take one factor, omit the subscript $g$, and index the basis of $R^H$ by the words $s\in\words r$. Define $X_j e_s:=e_{s\oplus\step_j}$ and $Z_j e_s:=(-1)^{s_j}e_s$, and put
+\[
+J_j:=X_j\prod_{l<j}Z_l,\qquad Q:=\frac12\sum_{j=1}^r J_j Z_j,\qquad
+U:=\sum_{j=1}^r A_j\otimes J_j .
+\]
+The maps $X_j$ and $Z_l$ commute unless $j=l$, in which case $X_j Z_j=-Z_j X_j$. Hence $J_j^2=I_H$, and for $i<j$ interchanging $J_i$ and $J_j$ interchanges $X_i$ with the factor $Z_i$ of $J_j$ and no other noncommuting pair. Thus $J_iJ_j+J_jJ_i=2[i=j]I_H$. Also, only the $j$th summand of $Q$ fails to commute with $Z_j$, so $QZ_j-Z_jQ=J_j$. In the next display, a map on $R^H$ written to the right of $U$ stands for its tensor product with $I_u$, and one written to the left of $U$ for its tensor product with $I_v$. Then
+\begin{equation}\label{eq:cliff}
+A_j\otimes I_H=\tfrac12(UJ_j+J_jU)
+=\tfrac12(UQZ_j-UZ_jQ+QZ_jU-Z_jQU) .
+\end{equation}
+Each of the four summands on the right depends on $j$ only through the diagonal matrix $Z_j$, and applying $Q$ or $U$ to an array costs $O(r)$ operations per coordinate of the larger of the input and the output, since each is a sum of $r$ scalar multiples of signed partial permutation matrices.
+
+For $p$ factors, index the $H^p$ copies in each of $D$ groups by $(s_1,\ldots,s_p)$ with $s_g\in\words r$, and use \eqref{eq:cliff} on the $g$th factor with the copy index $s_g$. Write the four summands of \eqref{eq:cliff} for the $g$th factor as $\tfrac12\epsilon_eL_{g,e}Z_{g,j}R_{g,e}$ for $e\in[4]$, where $\epsilon_e=\pm1$, the maps $L_{g,e}$ and $R_{g,e}$ are compositions of at most two of the maps $Q$ and $U$ of the $g$th factor, and $Z_{g,j}$ is the diagonal $Z_j$ on the index $s_g$. Maps belonging to different factors act on different indices and commute, so
+\[
+\bigotimes_{g=1}^p\bigl(A_{g,j_g}\otimes I_H\bigr)
+=2^{-p}\sum_{\mathbf e\in[4]^p}\Bigl(\prod_g\epsilon_{e_g}\Bigr)
+\Bigl(\bigotimes_gL_{g,e_g}\Bigr)\Bigl(\bigotimes_gZ_{g,j_g}\Bigr)\Bigl(\bigotimes_gR_{g,e_g}\Bigr) .
+\]
+Only the middle factor depends on $\mathbf j$. Multiplying by $c_{\mathbf j}$ and summing over $\mathbf j$ therefore replaces it, in each of the $4^p$ terms, by the single diagonal matrix on the copy indices with entries
+\begin{equation}\label{eq:diag}
+d(s_1,\ldots,s_p):=\sum_{\mathbf j\in[r]^p}c_{\mathbf j}
+\prod_{g=1}^p(-1)^{(s_g)_{j_g}} .
+\end{equation}
+The table of the $H^p$ entries of $d$ costs $O_p(H^p r^p)$ operations and is the same for all the data indices and all $D$ groups. To compute a term, apply the maps $R_{g,e_g}$ along each index in turn, multiply by the diagonal, and apply the maps $L_{g,e_g}$. At every stage the $g$th data index has length either $u_g$ or $v_g$, so the number of coordinates of any intermediate array is at most $DH^p\prod_g\max(u_g,v_g)$, and each of the $O(p)$ stages costs $O(r)$ operations per coordinate. The $4^p$ terms are then added with their signs and the factor $2^{-p}$.
+\end{proof}
+
+In applying Lemma~\ref{lem:local}, the choice of the factors of \eqref{eq:local} affects both $r$ and the product of the larger dimensions. For example, if one factor goes from dimension $u$ to $v$ and a second goes from $v$ to $u$, with $u<v$, their contribution to this product is $v^2$ when they are treated separately and $uv$ when they are treated together as one factor. Since a tensor product of two partial permutation matrices is a partial permutation matrix, the latter choice is allowed at the cost of multiplying the lengths of the two lists. The directions of the cube will be represented so that even after two lists are combined their length is of order at most $\sqrt L$.
+
+For bilinear complexity, the one-factor identity \eqref{eq:cliff} applies to arbitrary fixed matrices, since the partial permutation hypothesis is used only to bound the cost of the fixed maps. The following consequence is used in Section~\ref{sec:products} to descend from a finite free extension to its base ring.
+
+\begin{corollary}[Shared multiplier]\label{cor:shared}
+Let $E$ be an $R$-algebra that is free of rank $d$ as an $R$-module. The $R$-bilinear map
+\begin{equation}\label{eq:shared-mult}
+E\times E^{2^d}\to E^{2^d},\qquad \bigl(c,(x_l)_{l=1}^{2^d}\bigr)\longmapsto (cx_l)_{l=1}^{2^d} ,
+\end{equation}
+has rank at most $4d\,2^d$ over $R$. Thus the number of products is at most four times the number $d\,2^d$ of $R$-coordinates of the $x_l$.
+\end{corollary}
+
+\begin{proof}
+Let $c=\sum_{j=1}^dc_j\epsilon_j$ in a basis $\epsilon_1,\dots,\epsilon_d$ of $E$ over $R$, and let $A_j$ be the $d\times d$ matrix of multiplication by $\epsilon_j$. Take $r:=d$ and $H:=2^d$ in the one-factor part of the proof of Lemma~\ref{lem:local}. Multiplying \eqref{eq:cliff} by $c_j$ and summing over $j$ gives
+\[
+\Bigl(\sum_jc_jA_j\Bigr)\otimes I_H=\tfrac12\bigl(UQZ(c)-UZ(c)Q+QZ(c)U-Z(c)QU\bigr),\qquad Z(c):=\sum_jc_jZ_j .
+\]
+The left-hand side is the map \eqref{eq:shared-mult} for fixed $c$. On the right, $U$ and $Q$ are fixed, and each of the four applications of the diagonal matrix $Z(c)$, whose entries are linear forms in $c$, to a vector with $dH$ coordinates uses $dH$ bilinear products.
+\end{proof}
+
+\subsection{Selection of a direction}\label{sec:selection}
+Fix an integer $a\ge8$, to be chosen in terms of $\epsilon$, and put $m:=\lceil L^{1/4}\rceil$ and $b:=m(1+a+a^2+a^3)$. Assign to each $i\in[L]$ a distinct quadruple $(u_0,u_1,u_2,u_3)$ in $\{0,\ldots,m-1\}^4$, which is possible since $m^4\ge L$, and to this quadruple the \emph{code word} $\kappa(i)$ of length $a$ with \emph{letters}
+\[
+\kappa_s(i):=1+u_0+u_1s+u_2s^2+u_3s^3\in[b],\qquad 1\le s\le a ,
+\]
+indexed by the \emph{positions} $s\in[a]$. Two distinct code words agree in at most three positions, since the difference of their letters, as a function of $s$, is a nonzero polynomial of degree at most three. This calculation is over the integers, independently of the ring $R$. For $i,j\in[L]$ put
+\[
+\cS(i,j):=\{s\in[a]:\kappa_s(i)\ne\kappa_s(j)\} ,
+\]
+so that $\lvert\cS(i,j)\rvert\ge a-3$ for $i\ne j$.
+
+For a real number $\gamma$ with $1\le \gamma\le b$, let $d:=\lfloor b/\gamma\rfloor$ and let $V_\gamma$ be the free $R$-module with basis the monomials of total degree at most $d$ in $b$ commuting indeterminates. Write $V_\gamma^+$ and $V_\gamma^-$ for the corresponding modules with the degree bounds $d+1$ and $d-1$, respectively. Then
+\begin{equation}\label{eq:ratios}
+\operatorname{rank} V_\gamma=\binom{b+d}{d},\quad
+\frac{\operatorname{rank} V_\gamma^+}{\operatorname{rank} V_\gamma}=1+\frac b{d+1}\le1+\gamma,\quad
+\frac{\operatorname{rank} V_\gamma^-}{\operatorname{rank} V_\gamma}=\frac d{b+d}\le \gamma^{-1} ,
+\end{equation}
+where the two inequalities follow from $d+1>b/\gamma$ and $\gamma d\le b$. The subscript $\gamma$ is omitted when a single module is considered.
+
+For a letter $v\in[b]$, let $M_v^+:V\to V^+$ and $M_v:V^-\to V$ be multiplication by the $v$th indeterminate, the \emph{insertion} of the letter $v$, and let
+\[
+\dl_v^+:=(M_v^+)\tr:V^+\to V ,\qquad \dl_v:=M_v\tr:V\to V^-
+\]
+be their transposes in the monomial bases, the \emph{deletion} of $v$. Thus $\dl_v$ divides a basis monomial by the $v$th indeterminate when it is divisible by it and gives $0$ otherwise, and likewise for $\dl_v^+$. These four matrices are partial permutation matrices. Inserting a letter and then deleting the same letter recovers the monomial, while a different letter can be deleted first, so as maps from $V$ to $V$,
+\begin{equation}\label{eq:insdel}
+\dl_u^+M_v^+=
+\begin{cases}
+I_V & u=v ,\\
+M_v \dl_u & u\ne v .
+\end{cases}
+\end{equation}
+Applying \eqref{eq:insdel} at each of $a$ positions gives, on $V^{\otimes a}$ and for $i,j\in[L]$,
+\begin{equation}\label{eq:word}
+[i=j]\,I=\bigotimes_{s=1}^a \dl_{\kappa_s(i)}^+ M_{\kappa_s(j)}^+
+-[i\ne j]\bigotimes_{s\in\cS(i,j)}M_{\kappa_s(j)} \dl_{\kappa_s(i)} ,
+\end{equation}
+where the second tensor product acts as the identity at the positions outside $\cS(i,j)$. Indeed, for $i=j$ the first product is the identity, and for $i\ne j$ the two products agree. The first term of \eqref{eq:word} is called its \emph{main term} and the second its \emph{remainder}. For $i\ne j$, at least $a-3$ factors of the remainder pass through $V^-$, which accounts for the reduction in dimension used below.
+
+\subsection{Alternating between the two endpoints}
+Put
+\[
+\gamma_t:=L^{t/a^2}\qquad(0\le t\le a) ,
+\]
+so that $\gamma_0=1$ and $\gamma_a=L^{1/a}\le b$, and all the modules $V_{\gamma_t}$ are defined. The construction has $a$ \emph{rounds}. Round $t$ consists of a \emph{step} centered at the left endpoints followed by a step centered at the right endpoints, and each of its two steps introduces $a$ new \emph{monomial indices}, each indexing the monomial basis of $V_{\gamma_t}$ and each assigned one of the positions $s\in[a]$. Let $P:=2a^2$ be the total number of monomial indices, let $k_\nu$ be the rank of the module of the $\nu$th of them, and put
+\begin{equation}\label{eq:batch}
+r:=b^2,\qquad H:=2^r,\qquad B:=H^P\prod_{\nu=1}^P k_\nu .
+\end{equation}
+Take $B$ copies in \eqref{eq:cube}, and index the coordinates of each vector $f_x$ and $h_x$ by the $P$ monomial indices and by $P$ additional \emph{copy indices} of length $H$. All the maps below act on monomial indices and as the identity on the copy indices, which are used only inside Lemma~\ref{lem:local}. Since that lemma computes $\mathcal A(c)\otimes I$, the same copy indices serve in every application, whatever the grouping of the monomial indices into factors.
+
+\emph{The first step.} Let $x$ be a left vertex, $i\in[L]$, and $y:=x\oplus\step_i$. Applying \eqref{eq:word} to $f_x$ on the $a$ indices of the first step, and moving the deletions of the main term to the other side of the pairing by $(\dl_u^+)\tr=M_u^+$, gives for every $j\in[L]$
+\[
+[i=j]\langle f_x,h_y\rangle
+=\Bigl\langle\bigotimes_{s}M^+_{\kappa_s(j)}f_x,\ \bigotimes_{s}M^+_{\kappa_s(i)}h_y\Bigr\rangle
+-[i\ne j]\Bigl\langle\bigotimes_{s\in\cS(i,j)}M_{\kappa_s(j)}\dl_{\kappa_s(i)}f_x,\ h_y\Bigr\rangle .
+\]
+Multiply by $w_{x,j}$ and sum over $j$, $i$, and $x$. Since $\sum_j[i=j]w_{x,j}=w_{x,i}$, the left-hand side becomes \eqref{eq:cube}. The main terms give a sum of the form \eqref{eq:mainterm} with
+\[
+A_x:=\sum_{j=1}^Lw_{x,j}\bigotimes_{s=1}^aM^+_{\kappa_s(j)} ,\qquad T_i:=\bigotimes_{s=1}^aM^+_{\kappa_s(i)} .
+\]
+Grouping the remainders according to the set $\cS=\cS(i,j)$ gives, for each $\cS\subseteq[a]$ with $\lvert\cS\rvert\ge a-3$, the sum
+\begin{equation}\label{eq:first-rem}
+\sum_{x}\sum_{i}\sum_{\mathbf v}C_{x,i}(\mathbf v)\Bigl\langle\bigotimes_{s\in\cS}M_{v_s}\dl_{\kappa_s(i)}f_x,\ h_{x\oplus\step_i}\Bigr\rangle ,
+\quad C_{x,i}(\mathbf v):=-\!\!\sum_{\substack{j\ne i\\ \cS(i,j)=\cS}}\!\!w_{x,j}\prod_{s\in\cS}[v_s=\kappa_s(j)] ,
+\end{equation}
+where $\mathbf v=(v_s)_{s\in\cS}$ ranges over $[b]^{\cS}$. In \eqref{eq:first-rem} the insertions are summed with coefficients that depend on the vertex $x$, whereas each deletion uses a letter of the direction $i$ of the edge. The next step, centered at the right vertices, exploits this: the deletions can be applied to $f$ before summing over the neighbors of a right vertex, and the insertions are moved to the right vertex by transposition. The general step is formulated as follows.
+
+\begin{definition}[Expressions]\label{def:expr}
+Number the two sides of the graph by $\pi\in\{0,1\}$, with the left side $\pi=0$ carrying the data $d^0:=f$ and the right side $\pi=1$ carrying $d^1:=h$, and put $\bar\pi:=1-\pi$. An \emph{expression} $\mathfrak E$ consists of the following.
+\begin{enumerate}
+\item A partition of the $P$ monomial indices into five sets: the \emph{unused} indices $\mathfrak U$; the \emph{summed} indices $\mathfrak S^0$ and $\mathfrak S^1$; and the \emph{marked} indices $\mathfrak M^0$ and $\mathfrak M^1$. Each marked index $\nu$ retains its position $s(\nu)\in[a]$.
+\item For every left vertex $x$ and direction $i$, a coefficient array $C_{x,i}=(C_{x,i}(\mathbf u,\mathbf v))$ whose entries are linear forms in the weights $w$, indexed by letters $u_\nu\in[b]$ for $\nu\in\mathfrak S^0\cup\mathfrak S^1$ and $v_\nu\in[b]$ for $\nu\in\mathfrak S^0\cup\mathfrak S^1\cup\mathfrak M^0\cup\mathfrak M^1$.
+\end{enumerate}
+For $\pi\in\{0,1\}$ put
+\[
+\Phi^\pi_i(\mathbf u,\mathbf v):=\bigotimes_{\nu\in\mathfrak S^\pi}M_{v_\nu}\dl_{u_\nu}\ \otimes\bigotimes_{\nu\in\mathfrak M^\pi}M_{v_\nu}\dl_{\kappa_{s(\nu)}(i)} ,
+\]
+acting as the identity on all other indices. The \emph{value} of $\mathfrak E$ is
+\[
+\val(\mathfrak E):=\sum_{x\in\words L}\sum_{i=1}^L\sum_{\mathbf u,\mathbf v}C_{x,i}(\mathbf u,\mathbf v)\,
+\bigl\langle\Phi^0_i(\mathbf u,\mathbf v)f_x,\ \Phi^1_i(\mathbf u,\mathbf v)h_{x\oplus\step_i}\bigr\rangle .
+\]
+\end{definition}
+
+Thus on a summed index both the deleted and the inserted letter are indices of summation, while on a marked index the deleted letter is the letter of the direction of the edge at the position of the index. The form \eqref{eq:cube} is the value of the expression $\mathfrak E_0$ in which every index is unused and $C_{x,i}=w_{x,i}$, and \eqref{eq:first-rem} is the value of an expression with $\mathfrak M^0$ the set of the indices of the first step at the positions in $\cS$. For a vertex $y$ on the side $\pi$, write $C^\pi_{y,i}$ for the coefficient array of the edge of direction $i$ at $y$, that is, $C^0_{y,i}:=C_{y,i}$ and $C^1_{y,i}:=C_{y\oplus\step_i,i}$.
+
+\begin{lemma}[One step]\label{lem:step}
+Let $\mathfrak E$ be an expression, let $\pi\in\{0,1\}$, and let $\mathfrak N\subseteq\mathfrak U$ be a set of $a$ unused indices with a common module $V$ and with distinct positions. Then
+\begin{equation}\label{eq:step}
+\val(\mathfrak E)=\sum_{y\in\words L}\Bigl\langle A_y\,d^\pi_y,\ \sum_{i=1}^LT_i\,d^{\bar\pi}_{y\oplus\step_i}\Bigr\rangle+\sum_{\cS}\val(\mathfrak E_{\cS}) ,
+\end{equation}
+where $\cS$ ranges over the subsets of $[a]$ with $\lvert\cS\rvert\ge a-3$, and where the terms are as follows.
+\begin{enumerate}
+\item The matrices of the main term are
+\begin{align*}
+A_y&:=\sum_{j=1}^L\sum_{\mathbf u,\mathbf v}C^\pi_{y,j}(\mathbf u,\mathbf v)
+\bigotimes_{\nu\in\mathfrak N}M^+_{\kappa_{s(\nu)}(j)}\otimes\bigotimes_{\nu\in\mathfrak M^{\bar\pi}}\dl_{v_\nu}
+\otimes\bigotimes_{\nu\in\mathfrak M^{\pi}}M_{v_\nu}\dl_{\kappa_{s(\nu)}(j)}\\
+&\hspace{9.5em}\otimes\bigotimes_{\nu\in\mathfrak S^{\pi}}M_{v_\nu}\dl_{u_\nu}
+\otimes\bigotimes_{\nu\in\mathfrak S^{\bar\pi}}M_{u_\nu}\dl_{v_\nu} ,\\
+T_i&:=\bigotimes_{\nu\in\mathfrak N}M^+_{\kappa_{s(\nu)}(i)}\otimes\bigotimes_{\nu\in\mathfrak M^{\bar\pi}}\dl_{\kappa_{s(\nu)}(i)} .
+\end{align*}
+Thus $A_y$ depends linearly on the weights and not on the direction of an edge, and $T_i$ is fixed and does not depend on the vertex.
+\item In the expression $\mathfrak E_{\cS}$, the indices $\nu\in\mathfrak N$ with $s(\nu)\in\cS$ are marked on the side $\pi$ and form the new set $\mathfrak M^\pi$; the former elements of $\mathfrak M^\pi$ are added to $\mathfrak S^\pi$; the sets $\mathfrak M^{\bar\pi}$ and $\mathfrak S^{\bar\pi}$ are unchanged; and the remaining indices of $\mathfrak N$ stay unused. Its coefficient arrays are
+\[
+C'^{\,\pi}_{y,i}(\mathbf u',\mathbf v'):=-\sum_{\substack{j\ne i\\ \cS(i,j)=\cS}}
+C^\pi_{y,j}(\mathbf u,\mathbf v)\prod_{\nu\in\mathfrak M^\pi}[u'_\nu=\kappa_{s(\nu)}(j)]\prod_{\substack{\nu\in\mathfrak N\\ s(\nu)\in\cS}}[v'_\nu=\kappa_{s(\nu)}(j)] ,
+\]
+where $\mathbf u$ and $\mathbf v$ are the restrictions of $\mathbf u'$ and $\mathbf v'$ to the index sets of $\mathfrak E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Consider the edge of direction $i$ at a vertex $y$ of the side $\pi$, with other endpoint $y':=y\oplus\step_i$, and write its contribution to $\val(\mathfrak E)$ as
+\[
+\sum_{\mathbf u,\mathbf v}C^\pi_{y,i}(\mathbf u,\mathbf v)\bigl\langle\Phi^\pi_i d^\pi_y,\ \Phi^{\bar\pi}_i d^{\bar\pi}_{y'}\bigr\rangle
+=\sum_{j=1}^L[i=j]\sum_{\mathbf u,\mathbf v}C^\pi_{y,j}(\mathbf u,\mathbf v)\bigl\langle\Phi^\pi_j d^\pi_y,\ \Phi^{\bar\pi}_i d^{\bar\pi}_{y'}\bigr\rangle .
+\]
+On the right, the direction $i$ has been replaced by $j$ in the coefficient array and in the deletions at the indices marked on the side $\pi$, which is exact because of the factor $[i=j]$, while the deletions at the indices marked on the side $\bar\pi$ still use the letters of $i$. Now apply \eqref{eq:word} to $d^\pi_y$ on the indices of $\mathfrak N$, on which $\Phi^\pi_j$ and $\Phi^{\bar\pi}_i$ act as the identity.
+
+For the main term of \eqref{eq:word}, move every factor that depends on $i$ to $d^{\bar\pi}_{y'}$ and every other factor to $d^\pi_y$ by transposition across the pairing. On an index of $\mathfrak N$, the deletion $\dl^+_{\kappa_s(i)}$ becomes the insertion $M^+_{\kappa_s(i)}$ on $d^{\bar\pi}_{y'}$, and $M^+_{\kappa_s(j)}$ remains on $d^\pi_y$. On an index of $\mathfrak M^{\bar\pi}$, the factor $M_{v}\dl_{\kappa_s(i)}$ on $d^{\bar\pi}_{y'}$ leaves the deletion in place and moves the insertion to $d^\pi_y$ as $M_v\tr=\dl_v$. On an index of $\mathfrak S^{\bar\pi}$, the factor $M_v\dl_u$ moves to $d^\pi_y$ as $(M_v\dl_u)\tr=M_u\dl_v$. The factors on $\mathfrak M^\pi$ and $\mathfrak S^\pi$ already act on $d^\pi_y$. Summing over $j$, $\mathbf u$, and $\mathbf v$ gives $\langle A_yd^\pi_y,T_id^{\bar\pi}_{y'}\rangle$, and summing over $i$ and $y$ gives the first term of \eqref{eq:step}.
+
+For the remainder of \eqref{eq:word}, only the terms with $j\ne i$ occur. Group them according to $\cS=\cS(i,j)$. For $\nu\in\mathfrak N$ with $s(\nu)\in\cS$ the new factor $M_{\kappa_{s(\nu)}(j)}\dl_{\kappa_{s(\nu)}(i)}$ on $d^\pi_y$ is a marked factor whose inserted letter is a letter of $j$. On the indices formerly marked on the side $\pi$, the factor $M_{v_\nu}\dl_{\kappa_{s(\nu)}(j)}$ no longer involves $i$, and is a summed factor whose deleted letter is a letter of $j$. All other factors are unchanged. Recording the letters of $j$ by the products of brackets in the definition of $C'^{\,\pi}_{y,i}$ and including the sign of the remainder gives $\val(\mathfrak E_{\cS})$.
+\end{proof}
+
+The construction applies Lemma~\ref{lem:step} $2a$ times, starting from $\mathfrak E_0$. The step with $\pi=0$ of round $t$ is applied to every expression left by the preceding step, with the $a$ new indices of this step as $\mathfrak N$ and with the module $V=V_{\gamma_t}$, and then the step with $\pi=1$ of round $t$ is applied in the same way. By part (2) of the lemma, every expression left by a step has at least $a-3$ indices marked on the side of that step, all introduced in it, and retains the indices marked on the other side at the preceding step. Each step produces at most $2^a$ expressions from one, so the number of sums of the form \eqref{eq:step} set aside and the number of expressions left after the last step are bounded in terms of $a$ alone. The form \eqref{eq:cube} is the sum of all of them.
+
+\begin{example}[The second step]
+Let $\mathfrak E$ be the expression \eqref{eq:first-rem}, and apply Lemma~\ref{lem:step} with $\pi=1$. For a right vertex $y$,
+\[
+A_y=\sum_{j=1}^L\sum_{\mathbf v}C_{y\oplus\step_j,j}(\mathbf v)\bigotimes_{\nu\in\mathfrak N}M^+_{\kappa_{s(\nu)}(j)}\otimes\bigotimes_{s\in\cS}\dl_{v_s} ,
+\qquad
+T_i=\bigotimes_{\nu\in\mathfrak N}M^+_{\kappa_{s(\nu)}(i)}\otimes\bigotimes_{s\in\cS}\dl_{\kappa_s(i)} ,
+\]
+where $A_y$ is applied to $h_y$ and $T_i$ to $f_{y\oplus\step_i}$. On each index of the first step at a position in $\cS$, both matrices map $V_{\gamma_1}$ to $V_{\gamma_1}^-$, which compensates the passage from $V_{\gamma_1}$ to $V_{\gamma_1}^+$ on the new indices.
+\end{example}
+
+\subsection{Arithmetic cost of the construction}
+\begin{proof}[Proof of Proposition~\ref{prop:arith}]
+It suffices to consider $L$ sufficiently large in terms of $a$, since for bounded $L$ direct evaluation of \eqref{eq:cube} uses $O(2^L KL)$ operations. Let $\eta>0$.
+
+\emph{The matrices of a main term.} Consider a step in round $t$ on the side $\pi$, applied to an expression $\mathfrak E$, and the matrices $A_y$ and $T_i$ of Lemma~\ref{lem:step}(1). In both, a factor on an index of $\mathfrak N$ maps $V_{\gamma_t}$ to $V_{\gamma_t}^+$, a factor on an index of $\mathfrak M^{\bar\pi}$ maps $V$ to $V^-$ for the module $V$ of that index, and every other factor is an endomorphism of a module $V$ or the identity. Except in the first step of the first round, $\mathfrak M^{\bar\pi}$ contains at least $a-3$ indices with the module $V_{\gamma_{t'}}$, where $t'=t-1$ if $\pi=0$ and $t'=t$ if $\pi=1$. Pair $a-3$ of the indices of $\mathfrak N$ with $a-3$ of these, and treat each pair as one factor in Lemma~\ref{lem:local}. In either matrix the factor of a pair is a tensor product $M^+_u\otimes\dl_v$ with $u,v\in[b]$, so the list of the pair has length at most $b^2=r$, as has every other list, including those of the endomorphisms $M_v\dl_u$; shorter lists are extended by zero coefficients. By \eqref{eq:ratios} and $\gamma_{t'}\ge\gamma_{t-1}$, the ratio of the output dimension of a pair to its input dimension is at most $(1+\gamma_t)/\gamma_{t-1}$, which is at least $1$. The three unpaired indices of $\mathfrak N$ have ratio at most $1+\gamma_t$, and for all other factors the larger dimension is the input dimension. Using $1+\gamma_t\le2\gamma_t$, $\gamma_t/\gamma_{t-1}=L^{1/a^2}$, and $\gamma_{t-1}\le L^{1/a}$, the product of the larger dimensions in Lemma~\ref{lem:local}, multiplied by the number $H^P$ of copies, is therefore at most
+\begin{equation}\label{eq:width}
+B\left(\frac{1+\gamma_t}{\gamma_{t-1}}\right)^{a-3}(1+\gamma_t)^3
+\le 2^a B\left(\frac{\gamma_t}{\gamma_{t-1}}\right)^{a} \gamma_{t-1}^3\le 2^a B L^{4/a} .
+\end{equation}
+In the first step of the first round no index is marked and all the indices of $\mathfrak N$ are left unpaired, and the same bound holds since $B(1+\gamma_1)^a\le2^a B L^{1/a}$. If the factors form $p\le P$ groups, the remaining $H^{P-p}$ copies constitute the factor $D$ of Lemma~\ref{lem:local}. Since $r=b^2=O_a(\sqrt L)$, the lemma applies $A_y$, or any linear combination of the $T_i$ with fixed coefficients, with
+\begin{equation}\label{eq:applycost}
+O_a\bigl(B L^{1/2+4/a}\bigr)
+\end{equation}
+operations on the data, apart from the formation of the table \eqref{eq:diag}.
+
+\emph{Summing over the neighbors.} To compute $g_y:=\sum_i T_i d^{\bar\pi}_{y\oplus\step_i}$ simultaneously at all vertices $y$, write $d$ for $d^{\bar\pi}$ and let $\tilde d_\xi:=\sum_y(-1)^{y\cdot\xi}d_y$ for $\xi\in\words L$ denote the Walsh--Hadamard transform in the vertex index alone, and likewise for $g$. Changing the summation variable from $y$ to $y\oplus\step_i$ gives
+\begin{equation}\label{eq:neighbors}
+\tilde g_\xi=\left(\sum_{i=1}^L(-1)^{\xi_i}T_i\right)\tilde d_\xi .
+\end{equation}
+The matrix in parentheses is a sum of the form \eqref{eq:local} with fixed coefficients. Hence the forward transform of $d$, an application of Lemma~\ref{lem:local} at each $\xi$, and the inverse transform give all the $g_y$. The independence of $T_i$ from the vertex is used here, whereas the matrices $A_y$ in \eqref{eq:step} are different at every vertex. By \eqref{eq:width}, each transform acts on at most $2^a B L^{4/a}$ coordinates at each vertex, and by Corollary~\ref{cor:wht-ring} it costs $O_\eta(2^L(1+L)^{1/2+\eta})$ operations for each of them, including the scaling in the inverse. Together with \eqref{eq:applycost} at each of the $2^L$ vertices for $A_y$ and for the matrix in \eqref{eq:neighbors}, and with the final pairings and their sum, each main term of \eqref{eq:step} costs
+\begin{equation}\label{eq:maincost}
+O_{a,\eta}\bigl(2^L B L^{1/2+\eta+4/a}\bigr)
+\end{equation}
+operations apart from the formation of the coefficient arrays and tables.
+
+\emph{The expressions left after the last step.} Let $\mathfrak E$ be such an expression. Both $\mathfrak M^0$ and $\mathfrak M^1$ contain at least $a-3$ indices with the module $V:=V_{\gamma_a}$. Pair $a-3$ indices of $\mathfrak M^0$ with $a-3$ indices of $\mathfrak M^1$, and evaluate the contribution of each edge to $\val(\mathfrak E)$ separately. At an edge of direction $i$ from $x$ to $y=x\oplus\step_i$, first apply all the deletions $\dl_{\kappa_{s(\nu)}(i)}$ of the marked factors to $f_x$ and to $h_y$. For fixed $i$ each deletion selects coordinates, so this uses no arithmetic. On a pair consisting of $\nu\in\mathfrak M^0$ and $\nu'\in\mathfrak M^1$, the vectors so obtained from $f_x$ and $h_y$ have their coordinates in $V^-\otimes V$ and in $V\otimes V^-$, respectively, and moving the insertion $M_{v_{\nu'}}$ from the second vector to the first by transposition leaves the map
+\[
+M_{v_\nu}\otimes\dl_{v_{\nu'}}:V^-\otimes V\longrightarrow V\otimes V^-
+\]
+on the first vector. By \eqref{eq:ratios}, both dimensions are at most $\gamma_a^{-1}$ times the dimension of $V\otimes V$. On every other index, move the remaining factors of $\Phi^1_i$ to the first vector by transposition; all of them, and the remaining factors of $\Phi^0_i$, are maps whose two dimensions are at most that of the module of the index. The sum over $\mathbf u$ and $\mathbf v$ with the coefficients $C_{x,i}(\mathbf u,\mathbf v)$ is then of the form \eqref{eq:local} with lists of length at most $b^2$, so Lemma~\ref{lem:local} followed by the dot product costs $O_a(rB \gamma_a^{-(a-3)})$ operations on the data for the edge. Summing over the $2^L L$ edges, and using $\gamma_a=L^{1/a}$ and $r=O_a(\sqrt L)$, gives
+\begin{equation}\label{eq:remcost}
+O_a\bigl(2^L L\,rB\, \gamma_a^{-(a-3)}\bigr)=O_a\bigl(2^L B L^{1/2+3/a}\bigr) .
+\end{equation}
+Thus the separate evaluation at every edge is made only after both dimensions of each of these pairs have been reduced.
+
+\emph{Coefficients and tables.} All the coefficient arrays and all the tables \eqref{eq:diag} depend only on the weights and are formed once for all the copies. In each expression there are at most $2a$ successive sums over directions and at most $P$ lists of at most $b^2$ letters or pairs of letters. Even if the coefficients are obtained by enumerating every choice separately at every edge, their formation uses $2^L L^{O_a(1)}$ operations, and the tables of Lemma~\ref{lem:local} cost a further factor of at most $H^Pr^P$; the tables for the fixed matrices in \eqref{eq:neighbors} consist of constants and cost nothing. Since $r=O_a(\sqrt L)$, the total is at most
+\[
+2^L L^{O_a(1)}H^P=2^L\,2^{O_a(\sqrt L+\log L)}=O_a(2^L K) ,
+\]
+because $K\ge2^L$.
+
+\emph{Conclusion.} In \eqref{eq:ratios}, $d\le b$, so $k_\nu\le 2^{2b}$ for every $\nu$, and \eqref{eq:batch} gives $\log B\le P(r+2b)=O_a(\sqrt L)$. Hence $B\le 2^L\le K$ for all sufficiently large $L$ in terms of $a$. Split the $K$ copies into groups of $B$, padding the last group with zeros, so that at most $2K$ copies are used in all. Summing \eqref{eq:maincost} and \eqref{eq:remcost} over the groups and over the bounded number of main terms and expressions gives $O_{a,\eta}(2^L K L^{1/2+\eta+4/a})$ operations. Taking $\eta:=\epsilon/2$ and $a\ge\max(8,8/\epsilon)$ completes the proof.
+\end{proof}
+
+\begin{remark}[Size of the construction]\label{rem:size}
+The bound in Theorem~\ref{thm:B} concerns the size of arithmetic circuits in the limit. For example, taking $\epsilon=1/4$ and $a=32$ in the proof of Proposition~\ref{prop:arith}, an equal split of $n=2L$ digits gives $K=2^L$ copies, and fitting even the factor $H^P=2^{Pb^2}$ of \eqref{eq:batch} into these copies would require
+\[
+L\ge P b^2\ge 2a^2(1+a+a^2+a^3)^2\sqrt L
+=2\,343\,179\,520\,000\sqrt L .
+\]
+This condition concerns one choice of parameters for the construction, and gives no estimate of the dimension at which the arithmetic count of \cite{LemTower} can first be improved.
+\end{remark}
+
+\section{Tensor rank of the weighted cube}\label{sec:rank}
+
+In \eqref{eq:mainterm} the map $A_x$ is applied once at $x$ and the maps $T_i$ are applied independently of the weights. For tensor rank all fixed maps are free, so it suffices to separate the dependence on the weight of an edge from the dependence on its direction, with a bound on the dimensions through which the variable maps pass. More precisely, for an edge of direction $i$ from a vertex $\xi$ to $\eta=\xi\oplus\step_i$, the construction below gives an identity of the form
+\begin{equation}\label{eq:edge-intro}
+\mathcal P_i\,\mathcal C_\xi+\mathcal E_\eta\,\mathcal T_i=w_{\xi,i}\,I ,
+\end{equation}
+where $\mathcal P_i$ and $\mathcal T_i$ are fixed matrices and $\mathcal C_\xi$ and $\mathcal E_\eta$ depend linearly on the weights. The first term permits $\mathcal C_\xi$ to be applied once at $\xi$ before the fixed maps of the neighbors, and the second permits $\mathcal E_\eta$ to be applied once at $\eta$ after summing over its neighbors.
+
+The proof has four ingredients. A configuration of sign vectors and integer points with few short displacements is constructed in Section~\ref{sec:geometry}. From it, Section~\ref{sec:two} derives a selection identity, in which two products of matrices sum to a multiple of the identity exactly when two labels agree. Section~\ref{sec:shared} bounds the rank of the application of a matrix of linear forms in shared weights to many copies. Section~\ref{sec:edge} combines the first two ingredients into \eqref{eq:edge-intro}, and Section~\ref{sec:products} counts the products and removes an auxiliary hypothesis on the ring.
+
+Throughout this section, $r$ denotes the number of sign vectors, $t:=\lceil\log(2r)\rceil$, and $k$, $n_0$, $q$, and $R_0$ are the integers of Lemma~\ref{lem:geometry}; $x$, $y$, and $\lambda$ denote points of a finite set $A\subset\Z^k$; and the vertices of the cube are denoted by $\xi$ and $\eta$.
+
+\subsection{Short integer displacements}\label{sec:geometry}
+In the following lemma, $k$ is the dimension of the configuration, $n_0$ is the width of the shell of squared norms from which the points are taken, $q$ bounds the number of sign vectors that can enter a short displacement, and $R_0$ bounds the squared length of the displacements that occur.
+
+\begin{lemma}\label{lem:geometry}
+There is an absolute constant $C_2$ with the following property. For all sufficiently large $r$, put $t:=\lceil\log(2r)\rceil$, $k:=10^8t^2$, $n_0:=kt$, $q:=4096t$, and $R_0:=130n_0$. There are vectors $v_1,\ldots,v_r\in\{-1,1\}^k$ and a nonempty set $A\subseteq[-n_0,n_0]^k\cap\Z^k$ such that, with $V:=[v_1\ \cdots\ v_r]$ and $\Ap:=\bigcup_i(A+v_i)$,
+\begin{align}
+\norm{Vc}^2&\ge \tfrac k4\norm c^2
+\quad\text{for all } c\in\R^r \text{ with } \lvert\supp c\rvert\le2q+4 ,\label{eq:rip}\\
+\lvert\Ap\rvert&\le C_2\lvert A\rvert,\qquad \log\lvert A\rvert\le C_2\,t^2\log(2t) .\label{eq:shellsize}
+\end{align}
+Moreover, for $x,y,\lambda\in A$ and $i,j\in[r]$,
+\begin{equation}\label{eq:displ}
+x+y+v_i=2\lambda+v_j\quad\Longrightarrow\quad
+\norm{x-\lambda}^2+\norm{y-\lambda}^2\le R_0 .
+\end{equation}
+Here $\norm{\cdot}$ is the Euclidean norm, and all sums in \eqref{eq:displ} are in $\Z^k$.
+\end{lemma}
+
+\begin{proof}
+\emph{The sign vectors.} Choose the entries of $V$ independently and uniformly in $\{-1,1\}$, and put $q_2:=2q+4$. For a fixed unit vector $c$ supported on a set of size $q_2$, the dot product $X$ of $c$ with one row of $V$ satisfies $\E X^2=1$ and $\E X^4=3-2\sum_j c_j^4\le3$ by expansion. Since $e^{-u}\le1-u+u^2/2$ for $u\ge0$,
+\[
+\E e^{-X^2/6}\le 1-\tfrac16+\tfrac3{72}=\tfrac78 .
+\]
+The $k$ rows are independent and $\norm{Vc}^2$ is the sum of the squares of their dot products with $c$, so by Markov's inequality applied to $e^{-\norm{Vc}^2/6}$,
+\[
+\Pr\bigl(\norm{Vc}^2<k/2\bigr)\le e^{k/12}\,(7/8)^k\le e^{-k/25} .
+\]
+For each of the at most $r^{q_2}$ supports take a $1/(8\sqrt{q_2})$-net of the unit sphere of the corresponding coordinate subspace of cardinality at most $(1+16\sqrt{q_2})^{q_2}$, obtained by taking a maximal separated set and comparing the volumes of disjoint balls of half this radius with the volume of a ball containing them. For sufficiently large $r$, $q_2<r$ and $q_2\ln(r(1+16\sqrt{q_2}))<k/25$, since the left-hand side is $O(t^2)$ with a constant much smaller than $10^8/25$. Hence some $V$ satisfies $\norm{Vc}\ge\sqrt{k/2}$ at every point of every net. The operator norm of $V$ on each support is at most its Frobenius norm $\sqrt{kq_2}$, so replacing a unit vector by the nearest point of the net changes $\norm{Vc}$ by at most $\sqrt k/8$. Thus $\norm{Vc}\ge\sqrt{k/2}-\sqrt k/8\ge\sqrt k/2$ for every unit vector $c$ with support of size at most $q_2$, which is \eqref{eq:rip} by homogeneity.
+
+\emph{A discrete Gaussian.} Give each $x\in\Z^k$ the probability proportional to $e^{-\norm x^2/n_0}$. The probability that $x$ lies outside the box $[-n_0,n_0]^k$ is $O(k e^{-n_0})$, by bounding the tail in each coordinate by a geometric series. Put $\beta:=64/k$. Completing the square in the exponent,
+\[
+-\frac{\norm x^2}{n_0}+\beta\langle x,v_i\rangle=-\frac{\norm{x-\tfrac12n_0\beta v_i}^2}{n_0}+\frac{n_0k\beta^2}{4} ,
+\]
+and $\tfrac12n_0\beta v_i=32t\,v_i$ lies in $\Z^k$, so the sum of the first term on the right over $x\in\Z^k$ is the normalizing constant. Hence $\E e^{\beta\langle x,v_i\rangle}=e^{n_0k\beta^2/4}=e^{1024t}$, and by Markov's inequality and symmetry
+\[
+\Pr\bigl(\lvert\langle x,v_i\rangle\rvert>32n_0\bigr)\le 2e^{1024t-32n_0\beta}=2e^{-1024t} .
+\]
+Call a point \emph{good} if it lies in the box and satisfies $\lvert\langle x,v_i\rangle\rvert\le32n_0$ for every $i$. The probability that a point is not good is at most $\delta_0:=O(k e^{-n_0})+2r e^{-1024t}$.
+
+\emph{The shell.} Partition $\Z^k$ into the shells $I_j:=\{x:j n_0\le\norm x^2<(j+1)n_0\}$ for $j\ge0$. The points of the box have squared norm at most $kn_0^2$, so they lie in at most $kn_0+1$ shells. Choose a shell $I_{j_*}$ in which the good points have the greatest total probability, and let $A$ be the set of the good points of $I_{j_*}$. Then $\Pr(A)\ge(1-\delta_0)/(kn_0+1)$, and since $\delta_0$ decreases exponentially in $t$ while $kn_0$ is a polynomial in $t$, $\delta_0\le\Pr(A)$ for large $r$. Consequently every shell satisfies
+\begin{equation}\label{eq:shell-mass}
+\Pr(I_j)\le\Pr(A)+\delta_0\le2\Pr(A) .
+\end{equation}
+For $x\in A$, $\norm{x+v_i}^2=\norm x^2+2\langle x,v_i\rangle+k$ differs from $\norm x^2$ by at most $64n_0+k\le65n_0$. Thus $\Ap$ is contained in the $133$ shells $I_j$ with $\lvert j-j_*\rvert\le66$, and $\Pr(\Ap)\le266\Pr(A)$ by \eqref{eq:shell-mass}. The squared norms of a point of $\Ap$ and of a point of $A$ differ by less than $67n_0$, so their probabilities differ by a factor of at most $e^{67}$. Comparing $\Pr(\Ap)$ with $\lvert\Ap\rvert$ times the least probability of its points, and $\Pr(A)$ with $\lvert A\rvert$ times the greatest probability of its points, gives $\lvert\Ap\rvert\le266e^{67}\lvert A\rvert$. The bound $\lvert A\rvert\le(2n_0+1)^k$ gives the second part of \eqref{eq:shellsize}.
+
+\emph{Displacements.} If $x+y+v_i=2\lambda+v_j$ as in \eqref{eq:displ}, then $x+y=2\lambda+v_j-v_i$ and
+\begin{align*}
+\norm{x-\lambda}^2+\norm{y-\lambda}^2
+&=\norm x^2+\norm y^2+2\norm\lambda^2-2\langle\lambda,x+y\rangle\\
+&=\norm x^2+\norm y^2-2\norm\lambda^2-2\langle\lambda,v_j-v_i\rangle\\
+&\le 2n_0+128n_0=R_0 .
+\end{align*}
+Here the first three terms contribute less than $2n_0$ because $x$, $y$, and $\lambda$ lie in the same shell, and the last contributes at most $4\cdot32n_0$ because $\lambda$ is good.
+\end{proof}
+
+The next lemma records the consequences of \eqref{eq:rip} that are used. It concerns integer vectors $c\in\Z^r$ with few nonzero entries, regarded as combinations $Vc=\sum_ic_iv_i$ of the sign vectors.
+
+\begin{lemma}[Sparse preimages]\label{lem:sparse}
+With the notation of Lemma~\ref{lem:geometry}, the following hold.
+\begin{enumerate}
+\item Every $z\in\Z^k$ has at most one preimage $c\in\Z^r$ under $V$ with $\lvert\supp c\rvert\le q+2$. If $\norm z^2\le4R_0$ and such a preimage $c$ exists, then
+\begin{equation}\label{eq:short}
+\lvert\supp c\rvert\le\norm c^2\le \frac{4\norm z^2}{k}\le\frac{16R_0}{k}=2080t<q .
+\end{equation}
+In this case write $c(z):=c$.
+\item Let $x,y,\lambda\in A$ and $i,j\in[r]$ satisfy
+\begin{equation}\label{eq:incidence}
+x+y+v_i=2\lambda+v_j .
+\end{equation}
+Then $c(x-\lambda)$ is defined if and only if $c(y-\lambda)$ is defined, and in that case
+\[
+c(x-\lambda)+c(y-\lambda)=\step_j-\step_i .
+\]
+\end{enumerate}
+For $\norm z^2\le R_0$ with $c(z)$ defined, let $\sigma(z)\in\words r$ be the reduction of $c(z)$ modulo $2$, and leave $\sigma(z)$ undefined otherwise. Then $\sigma(0)=0$, and in the situation of (2) the words $\sigma(x-\lambda)$ and $\sigma(y-\lambda)$ are both defined or both undefined, and when defined satisfy
+\begin{equation}\label{eq:sigma}
+\sigma(x-\lambda)\oplus\sigma(y-\lambda)=\step_i\oplus\step_j .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The difference of two preimages of $z$ with supports of size at most $q+2$ has support of size at most $2q+4$ and is mapped to $0$ by $V$, so it vanishes by \eqref{eq:rip}. In \eqref{eq:short}, the first inequality holds because the nonzero entries of $c$ are integers, the second is \eqref{eq:rip}, and the rest is the hypothesis on $z$ and the definitions of $R_0$, $n_0$, and $q$. For (2), \eqref{eq:displ} gives $\norm{x-\lambda}^2\le R_0$ and $\norm{y-\lambda}^2\le R_0$, and \eqref{eq:incidence} gives $(x-\lambda)+(y-\lambda)=v_j-v_i=V(\step_j-\step_i)$. If $c=c(x-\lambda)$ is defined, then $\step_j-\step_i-c$ is a preimage of $y-\lambda$ with support of size at most $q+2$, so it is $c(y-\lambda)$ by (1). The argument is symmetric in $x$ and $y$. Reducing modulo $2$ gives \eqref{eq:sigma}.
+\end{proof}
+
+The preimage $c(z)$ is needed for differences of two vectors of the form $x-\lambda$, whose squared norm can reach $4R_0$, whereas its parity $\sigma(z)$ is needed only for the vectors $x-\lambda$ themselves; this is the reason for the two bounds on $\norm z^2$.
+
+\subsection{Selection by two matrix products}\label{sec:two}
+
+In this subsection and the next two, let $E$ be a nonzero commutative ring with unit and only finitely many maximal ideals. In particular $E$ may be a field. Choices in its residue fields can be lifted simultaneously to $E$ by the Chinese remainder theorem, and a square matrix over $E$ is invertible if and only if it is invertible in every residue field.
+
+\begin{lemma}\label{lem:two}
+With the notation of Lemma~\ref{lem:geometry}, let $M_i$ be the matrix with rows indexed by $A$ and columns indexed by $\Ap$ and with entries $M_i(x,s):=[s=x+v_i]$. Over $E$ there are an invertible matrix $B$ with rows and columns indexed by $A$, matrices $Q_j$ with rows indexed by $\Ap$ and columns indexed by $A$, and matrices $D_j$ with rows indexed by $A$ and columns indexed by $\Ap$, such that
+\begin{equation}\label{eq:two}
+M_i Q_j + D_j M_i\tr=[i=j]\,B\qquad(i,j\in[r]) .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{The matrix $B$.} For indeterminates $b_\lambda$ indexed by $\lambda\in A$, put
+\[
+B(x,y):=\begin{cases}b_\lambda&\text{if } x+y=2\lambda \text{ with }\lambda\in A ,\\
+0&\text{otherwise}.\end{cases}
+\]
+The coefficient of the monomial $\prod_{\lambda\in A}b_\lambda$ in $\det B$ is $1$. Indeed, a permutation $\tau$ of $A$ contributing to this coefficient has the midpoints $(x+\tau(x))/2$, $x\in A$, equal to the points of $A$, each once. Then
+\[
+\sum_{x\in A}\norm x^2=\sum_{x\in A}\left\|\frac{x+\tau(x)}2\right\|^2
+=\sum_{x\in A}\norm x^2-\tfrac14\sum_{x\in A}\norm{x-\tau(x)}^2 ,
+\]
+so $\tau$ is the identity, which contributes with the sign $+1$. This calculation is in $\Z^k$ and does not involve the ring $E$. Since $\det B$ is homogeneous of degree $\lvert A\rvert$, every other monomial omits at least one indeterminate, and the monomial $\prod_\lambda b_\lambda$ is the only one that survives in the alternating sum over the points $\varepsilon\in\{0,1\}^A$:
+\[
+\sum_{\varepsilon\in\{0,1\}^A}(-1)^{\lvert A\rvert-\lvert\varepsilon\rvert}\det B(\varepsilon)=1 .
+\]
+Thus in each residue field of $E$ some choice of the $b_\lambda$ in $\{0,1\}$ gives an invertible matrix. Lift these choices simultaneously to $E$ and fix the resulting $b_\lambda$.
+
+\emph{The equations.} By the definition of $M_i$, the entry at $(x,y)\in A\times A$ of \eqref{eq:two} is the equation
+\begin{equation}\label{eq:two-entries}
+Q_j(x+v_i,y)+D_j(x,y+v_i)=[i=j]\,B(x,y) .
+\end{equation}
+Both entries on the left have the same sum $m=x+y+v_i$ of their two indices. Fix $j$. The right-hand side vanishes unless $i=j$ and $x+y\in2A$, that is, unless $m=2\lambda+v_j$ with $\lambda\in A$. Set all entries of $Q_j$ and $D_j$ whose index sum is not of this form equal to $0$; then the equations \eqref{eq:two-entries} with such a sum hold. Now fix $m=2\lambda+v_j$, which determines $\lambda$, and form the bipartite graph on two copies of $A$ that joins $x$ on the left to $y$ on the right whenever $x+y+v_i=m$ for some $i\in[r]$, which is the relation \eqref{eq:incidence}; call $i$ the color of the edge. The two unknowns in the equation of this edge are $D_j(x,m-x)$ and $Q_j(m-y,y)$, whose indices $m-x=y+v_i$ and $m-y=x+v_i$ belong to $\Ap$. The first depends only on the left endpoint and the second only on the right endpoint, so \eqref{eq:two-entries} requires values at the vertices of the graph whose sum along every edge is $b_\lambda$ if the edge has the color $j$ and $0$ otherwise.
+
+\emph{The solution.} In each connected component containing an edge choose a left vertex $x_0$, put $z_0:=x_0-\lambda$, and set
+\[
+z_x:=x-\lambda-z_0\quad\text{for left vertices } x,\qquad
+z_y:=y-\lambda+z_0\quad\text{for right vertices } y
+\]
+of the component. Every vertex $x$ or $y$ on an edge satisfies $\norm{x-\lambda}^2\le R_0$ or $\norm{y-\lambda}^2\le R_0$ by \eqref{eq:displ}, so by the triangle inequality these vectors have squared norm at most $4R_0$. On an edge of color $i$ their sum is $z_x+z_y=x+y-2\lambda=v_j-v_i$. Starting at $x_0$, where $z_{x_0}=0$ has the preimage $0$, a known preimage $c$ of support at most $q$ at one end of an edge gives the preimage $\step_j-\step_i-c$ at the other end, which again has support at most $q$ by \eqref{eq:short}. By the uniqueness in Lemma~\ref{lem:sparse}(1) the preimage obtained at a vertex does not depend on the path, so $c(z_x)$ and $c(z_y)$ are defined at all vertices of the component and
+\[
+c(z_x)+c(z_y)=\step_j-\step_i
+\]
+on every edge of color $i$. The translation by $z_0$ allows this construction even when $x_0-\lambda$ itself has no preimage of support at most $q$. Now set
+\[
+D_j(x,m-x):=-b_\lambda\,c(z_x)_j,\qquad
+Q_j(m-y,y):=b_\lambda\bigl(1-c(z_y)_j\bigr) ,
+\]
+where $c(\cdot)_j$ is the $j$th coordinate and integers act by their images in $E$, and set the entries at vertices on no edge equal to $0$. On an edge of color $i$ the two entries sum to $b_\lambda(1-(\step_j-\step_i)_j)=[i=j]\,b_\lambda$, and when $i=j$ the equality $x+y=2\lambda$ gives $b_\lambda=B(x,y)$. This proves \eqref{eq:two}.
+\end{proof}
+
+Summing \eqref{eq:two} over $j$ gives fixed matrices $Q_*:=\sum_jQ_j$ and $D_*:=\sum_jD_j$ with
+\begin{equation}\label{eq:all}
+M_i Q_*+D_* M_i\tr=B\qquad(i\in[r]) .
+\end{equation}
+Multiplying \eqref{eq:two} on the right by $B^{-1}$ gives the following selection identity, in which the sign vectors are replaced by an arbitrary set of labels.
+
+\begin{corollary}[Selection]\label{cor:sel}
+There is an absolute constant $C_3$ such that for every finite set $\mathcal L$ of labels there are integers $J\ge1$ and $J',J''\le C_3J$ with $\log J\le C_3(\log(2\lvert\mathcal L\rvert))^2\log\log(4\lvert\mathcal L\rvert)$, and matrices over $E$,
+\[
+P_\alpha\ (J\times J'),\qquad Q'_\theta\ (J'\times J),\qquad U_\theta\ (J\times J''),\qquad T_\alpha\ (J''\times J)\qquad(\alpha,\theta\in\mathcal L),
+\]
+such that
+\begin{equation}\label{eq:sel}
+P_\alpha Q'_\theta+U_\theta T_\alpha=[\alpha=\theta]\,I_J
+\qquad(\alpha,\theta\in\mathcal L) .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+If $r':=\lvert\mathcal L\rvert$ is large enough for Lemma~\ref{lem:geometry}, apply Lemmas~\ref{lem:geometry} and~\ref{lem:two} with $r'$ in place of $r$ and with the sign vectors indexed by $\mathcal L$, and take $P_\alpha:=M_\alpha$, $Q'_\theta:=Q_\theta B^{-1}$, $U_\theta:=D_\theta$, and $T_\alpha:=M_\alpha\tr B^{-1}$. Then $J=\lvert A\rvert$ and $J'=J''=\lvert\Ap\rvert$, and the bounds follow from \eqref{eq:shellsize}. For the remaining, bounded values of $r'$, take $J:=1$, $J':=r'$, and $J'':=1$, let $P_\alpha$ be the coordinate row and $Q'_\theta$ the coordinate column indexed by the respective labels, and put $U_\theta:=0$ and $T_\alpha:=0$.
+\end{proof}
+
+\subsection{Matrices with shared weights}\label{sec:shared}
+The following proposition bounds the rank of applying a matrix whose entries are linear forms in $r$ weights to $K$ columns: once $K$ is large, the number of products is linear in the number of coordinates of the input and of the output, and does not depend on $r$.
+
+\begin{proposition}\label{prop:lift}
+There are absolute constants $C_0$, $C_1$, and $C_4$ with the following property. Let $\Lambda_1,\ldots,\Lambda_r$ be fixed $h_1\times h_2$ matrices over $E$, and suppose that every residue field $F$ of $E$ satisfies $\lvert F\rvert>C_0(\log(2r))^3$ and that
+\begin{equation}\label{eq:bits}
+\log K\ge C_1(\log(2r))^2\log\log(4r) .
+\end{equation}
+Then the bilinear map $(w,X)\mapsto(\sum_i w_i \Lambda_i)X$ on $E^r\times E^{h_2\times K}$ has rank at most $C_4(h_1+h_2)K$ over $E$.
+\end{proposition}
+
+\begin{proof}
+For bounded $r$, forming each $\Lambda_iX$ and multiplying its $h_1K$ entries by $w_i$ gives the assertion directly. For sufficiently large $r$ take the matrices of Lemma~\ref{lem:two}, put $K_0:=\lvert A\rvert$ and $K_0^+:=\lvert\Ap\rvert$, and put $M(w):=\sum_iw_i M_i$.
+
+\emph{The rank of $M(w)$.} For $f=(f_x)_{x\in A}$, the entries of $M(w)\tr f$ are the coefficients, indexed by $s\in\Ap$, of the Laurent polynomial
+\begin{equation}\label{eq:polymul}
+\left(\sum_i w_i Z^{v_i}\right)\left(\sum_{x\in A}f_x Z^x\right),
+\qquad Z^u:=\prod_{l=1}^k Z_l^{u_l} ,
+\end{equation}
+in $k$ indeterminates $Z_1,\dots,Z_k$. Multiplication by the monomial $Z^{(n_0+1,\dots,n_0+1)}$ puts all exponents of the product in $[0,2n_0+2]^k$. In each residue field of $E$, take $2n_0+3$ distinct nonzero elements; there are enough for $C_0$ sufficiently large, since $n_0=O((\log(2r))^3)$. Evaluation at the points of the grid formed by these elements in each coordinate is injective on the polynomials with exponents in $[0,2n_0+2]^k$, by the bound on the number of roots of a polynomial in one variable applied successively in the $k$ coordinates. Hence the evaluation matrix with rows indexed by the grid and columns indexed by the monomials $Z^s$, $s\in\Ap$, has rank $K_0^+$, and $K_0^+$ of its rows are independent. Lift the corresponding $K_0^+$ points simultaneously from all the residue fields to $E^k$. Their coordinates are units, so Laurent monomials can be evaluated at them, and the square evaluation matrix on $\Ap$ is invertible because it is invertible in every residue field. Evaluating the two factors of \eqref{eq:polymul} at these points, which are linear forms in $w$ and in $f$, multiplying the values, and interpolating therefore computes $M(w)\tr f$ with $K_0^+$ bilinear products. The bilinear map $(w,g)\mapsto M(w)g$ has the same trilinear form $f\tr M(w)g$ with two arguments interchanged, and hence the same rank.
+
+\emph{The matrix of shared weights.} On $K_0$ columns, indexed by $A$, \eqref{eq:two} gives
+\begin{multline}\label{eq:matrix}
+\Bigl(\sum_i w_i \Lambda_i\Bigr)\otimes B
+=(I_{h_1}\otimes M(w))\Bigl(\sum_j \Lambda_j\otimes Q_j\Bigr)\\
++\Bigl(\sum_j \Lambda_j\otimes D_j\Bigr)(I_{h_2}\otimes M(w)\tr) .
+\end{multline}
+The first term applies $M(w)$ to each of $h_1$ vectors and the second applies $M(w)\tr$ to each of $h_2$ vectors. All the remaining matrices are fixed, as is the inverse of $B$ on the copy index, which is applied last. Thus $K_0^+(h_1+h_2)$ products suffice for $K_0$ columns. By \eqref{eq:shellsize}, $K_0^+\le C_2K_0$, and $K_0\le K$ when $C_1$ is sufficiently large. Splitting the $K$ columns into groups of $K_0$ and padding the last group with zeros uses at most $2K$ columns.
+\end{proof}
+
+\subsection{The two endpoints of an edge}\label{sec:edge}
+Let $L$ be large enough for Lemma~\ref{lem:geometry} with $r=L$, so that $t=\lceil\log(2L)\rceil$ as in Proposition~\ref{prop:rank}, and take the vectors $v_i$, the sets $A$ and $\Ap$, and the matrices of Lemma~\ref{lem:two} for $r=L$.
+
+\begin{lemma}[Edge identity]\label{lem:edge}
+There is an absolute constant $C_5$ with the following property. There are integers $K_1$, $N'$, and $N''$ with $\log K_1\le C_5\,t^4(\log(2t))^3$ and $N',N''\le C_5K_1$, fixed matrices $\mathcal P_i$ of size $K_1\times N'$ and $\mathcal T_i$ of size $N''\times K_1$ over $E$ for $i\in[L]$, and, for every vertex $\xi\in\words L$, matrices $\mathcal C_\xi$ of size $N'\times K_1$ and $\mathcal E_\xi$ of size $K_1\times N''$ whose entries are $E$-linear forms in the weights $w$, such that for every $\xi$ and $i$, with $\eta:=\xi\oplus\step_i$,
+\begin{equation}\label{eq:edge}
+\mathcal P_i\,\mathcal C_\xi+\mathcal E_\eta\,\mathcal T_i=w_{\xi,i}\,I_{K_1} .
+\end{equation}
+Moreover, there are fixed matrices $\Lambda^{\mathcal C}_{\varsigma,j}$ and $\Lambda^{\mathcal E}_{\varsigma,j}$, indexed by $j\in[L]$ and the words $\varsigma\in\words L$ with at most $q$ digits equal to $1$, such that
+\begin{equation}\label{eq:edge-weights}
+\mathcal C_\xi=\sum_{\varsigma,j}w_{\xi\oplus\varsigma,j}\,\Lambda^{\mathcal C}_{\varsigma,j} ,\qquad
+\mathcal E_\xi=\sum_{\varsigma,j}w_{\xi\oplus\varsigma,j}\,\Lambda^{\mathcal E}_{\varsigma,j}
+\end{equation}
+for every vertex $\xi$.
+\end{lemma}
+
+\begin{proof}
+\emph{Labels.} Apply Corollary~\ref{cor:sel} to the set of labels
+\[
+\mathcal L:=\{(i,v_i-2p):i\in[L],\ p\in(-A)\cup \Ap\} ,
+\]
+and put $Q'_\theta:=0$ and $U_\theta:=0$ for pairs $\theta\notin\mathcal L$. By \eqref{eq:shellsize}, $\log(2\lvert\mathcal L\rvert)=O(t^2\log(2t))$, so the dimension $J$ of \eqref{eq:sel} satisfies $\log J=O(t^4(\log(2t))^3)$. Put $K_1:=\lvert A\rvert^2J$.
+
+\emph{Raw matrices.} Let $(\Pi^{\mathrm{out}},\Pi^{\mathrm{in}})$ be one of the two pairs of subsets of $\Z^k$
+\begin{equation}\label{eq:variants}
+(-A,\Ap)\qquad\text{and}\qquad(\Ap,-A) .
+\end{equation}
+The following four matrices are block matrices whose blocks are matrices of Corollary~\ref{cor:sel} or zero. Their rows and columns are indexed as follows, where $x,y\in A$, $s\in\Ap$, $p,p''\in\Pi^{\mathrm{out}}$, and $q',q''\in\Pi^{\mathrm{in}}$.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+Matrix & Rows & Columns\\
+\hline
+$P_i^0$ & $(x,p)$ & $(s,q')$\\
+$\mathcal C_\xi^0$ & $(s,q'')$ & $(y,q')$\\
+$\mathcal E_\eta^0$ & $(x,p)$ & $(s,p'')$\\
+$T_i^0$ & $(s,p)$ & $(y,q')$
+\end{tabular}
+\end{center}
+The fixed matrices are defined by the blocks
+\begin{equation}\label{eq:fixed}
+\begin{aligned}
+(P_i^0)_{(x,p),(s,q')}&:=[s=x+v_i]\,[p+q'=v_i]\,P_{(i,v_i-2p)} ,\\
+(T_i^0)_{(s,p),(y,q')}&:=[s=y+v_i]\,[p+q'=v_i]\,T_{(i,v_i-2p)} ,
+\end{aligned}
+\end{equation}
+whose labels lie in $\mathcal L$. The variable matrices are defined by the blocks
+\begin{equation}\label{eq:variable}
+\begin{aligned}
+(\mathcal C_\xi^0)_{(s,q''),(y,q')}&:=[q''=q']\sum_{(j,\lambda)}
+w_{\xi\oplus\sigma(y-\lambda),\,j}\ Q'_{(j,\,y-s+2q')} ,\\
+(\mathcal E_\eta^0)_{(x,p),(s,p'')}&:=[p''=p]\sum_{(j,\lambda)}
+w_{\eta\oplus\sigma(x-\lambda)\oplus\step_j,\,j}\ U_{(j,\,s-x-2p)} ,
+\end{aligned}
+\end{equation}
+where the first sum is over the pairs $(j,\lambda)\in[L]\times A$ with $2\lambda+v_j=s+y$ for which $\sigma(y-\lambda)$ is defined, and the second is over the pairs with $2\lambda+v_j=x+s$ for which $\sigma(x-\lambda)$ is defined.
+
+\emph{The raw identity.} Let $\eta=\xi\oplus\step_i$, and consider the block with row $(x,p)$ and column $(y,q')$ of $P_i^0\,\mathcal C_\xi^0+\mathcal E_\eta^0\,T_i^0$. In the first product only the intermediate index $(x+v_i,q')$ contributes, and in the second only $(y+v_i,p)$, and both contributions vanish unless $p+q'=v_i$. Assume $p+q'=v_i$. Then both sums in \eqref{eq:variable} are over the pairs $(j,\lambda)$ with
+\[
+x+y+v_i=2\lambda+v_j ,
+\]
+and both labels of the variable blocks are equal to $\theta:=(j,\,y-x+v_i-2p)$, since $y-(x+v_i)+2q'=y-x+v_i-2p$. By Lemma~\ref{lem:sparse}, $\sigma(x-\lambda)$ and $\sigma(y-\lambda)$ are both defined or both undefined for such a pair, and when they are defined \eqref{eq:sigma} gives
+\[
+\eta\oplus\sigma(x-\lambda)\oplus\step_j=\xi\oplus\step_i\oplus\sigma(x-\lambda)\oplus\step_j=\xi\oplus\sigma(y-\lambda) ,
+\]
+so both products carry the same weight. Writing $\alpha:=(i,v_i-2p)$, the block is therefore
+\[
+\sum_{(j,\lambda)}w_{\xi\oplus\sigma(y-\lambda),j}\bigl(P_\alpha Q'_\theta+U_\theta T_\alpha\bigr)
+=\sum_{(j,\lambda)}w_{\xi\oplus\sigma(y-\lambda),j}\,[\alpha=\theta]\,I_J
+\]
+by \eqref{eq:sel}, which also covers the labels $\theta\notin\mathcal L$. The labels agree exactly when $j=i$ and $x=y$, and then $\lambda=x$, the word $\sigma(0)=0$ is defined, and the weight is $w_{\xi,i}$. Hence
+\begin{equation}\label{eq:raw}
+P_i^0\,\mathcal C_\xi^0+\mathcal E_\eta^0\,T_i^0
+=w_{\xi,i}\ I_{A}\otimes \bigl([p+q'=v_i]\bigr)_{p\in\Pi^{\mathrm{out}},\,q'\in\Pi^{\mathrm{in}}}\otimes I_J .
+\end{equation}
+
+\emph{Removing the middle factor.} Identify $-A$ with $A$ by $p=-x'$. For the first pair in \eqref{eq:variants}, the middle matrix of \eqref{eq:raw} has the entries $[q'=x'+v_i]$ and is $M_i$; for the second pair it has the entries $[p=y'+v_i]$ and is $M_i\tr$. Distinguish the raw matrices for the two pairs by the superscripts $1$ and $2$ in place of $0$, and put
+\[
+\mathsf Q:=I_A\otimes Q_*\otimes I_J ,\qquad \mathsf D:=I_A\otimes D_*\otimes I_J ,\qquad \mathsf B:=I_A\otimes B\otimes I_J .
+\]
+Multiplying the identity \eqref{eq:raw} for the first pair on the right by $\mathsf Q$, multiplying the identity for the second pair on the left by $\mathsf D$, and adding gives $w_{\xi,i}\mathsf B$ on the right-hand side by \eqref{eq:all}. Therefore \eqref{eq:edge} holds with the block matrices
+\[
+\mathcal P_i:=\mathsf B^{-1}\begin{pmatrix}P_i^1&\mathsf D P_i^2\end{pmatrix},\quad
+\mathcal C_\xi:=\begin{pmatrix}\mathcal C_\xi^1\mathsf Q\\ \mathcal C_\xi^2\end{pmatrix},\quad
+\mathcal E_\eta:=\mathsf B^{-1}\begin{pmatrix}\mathcal E_\eta^1&\mathsf D\mathcal E_\eta^2\end{pmatrix},\quad
+\mathcal T_i:=\begin{pmatrix}T_i^1\mathsf Q\\ T_i^2\end{pmatrix} .
+\]
+All four are matrices with $K_1=\lvert A\rvert^2J$ rows or columns on the outside, and the intermediate dimensions $N'$ and $N''$ are at most $(\lvert\Ap\rvert^2+\lvert\Ap\rvert\lvert A\rvert)C_3J=O(K_1)$ by \eqref{eq:shellsize}. The matrices $\mathcal P_i$ and $\mathcal T_i$ are fixed, and $\mathcal C_\xi$ and $\mathcal E_\eta$ are linear in the weights.
+
+\emph{The weights.} By \eqref{eq:variable}, the weights in $\mathcal C_\xi$ are $w_{\xi\oplus\sigma(y-\lambda),j}$ and those in $\mathcal E_\eta$ are $w_{\eta\oplus\sigma(x-\lambda)\oplus\step_j,j}$, with fixed coefficient matrices that do not depend on the vertex. By \eqref{eq:short}, a defined word $\sigma(z)$ has fewer than $q$ digits equal to $1$. This gives \eqref{eq:edge-weights}.
+\end{proof}
+
+\subsection{The number of bilinear products}\label{sec:products}
+Let $r_0$ be the number of pairs $(\varsigma,j)$ in \eqref{eq:edge-weights}, so that
+\[
+r_0=L\sum_{l=0}^{q}\binom Ll=2^{O(t^2)} .
+\]
+
+\begin{lemma}[Large residue fields]\label{lem:large}
+There is an absolute constant $C_6$ with the following property. Let $L$ be as in Section~\ref{sec:edge} and let $E$ be a nonzero commutative ring with finitely many maximal ideals, all of whose residue fields $F$ satisfy $\lvert F\rvert>C_0(\log(2r_0))^3$. Then there is an integer $K_2$, depending only on $L$, with $\log K_2\le C_6\,t^4(\log(2t))^3$ and
+\[
+R_E(\cube_{L,K_2})\le C_6\,2^LK_2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $K_1$ be as in Lemma~\ref{lem:edge} and choose $K'$ with $\log K'=O(t^4\log(2t))$ satisfying \eqref{eq:bits} with $r_0$ in place of $r$, which is possible since $\log(2r_0)=O(t^2)$. Put $K_2:=K_1K'$ and regard each $f_\xi\in E^{K_2}$ as a matrix with $K_1$ rows and $K'$ columns. For a vertex $\eta$, the edges ending at $\eta$ start at the vertices $\eta\oplus\step_i$, so applying \eqref{eq:edge} to each of them gives, for the map \eqref{eq:cube-map},
+\[
+g_\eta=\sum_{i=1}^Lw_{\eta\oplus\step_i,i}\,f_{\eta\oplus\step_i}
+=\sum_{i=1}^L\mathcal P_i\bigl(\mathcal C_{\eta\oplus\step_i}f_{\eta\oplus\step_i}\bigr)+\mathcal E_\eta\Bigl(\sum_{i=1}^L\mathcal T_if_{\eta\oplus\step_i}\Bigr) .
+\]
+Thus it suffices to compute $\mathcal C_\xi f_\xi$ once at every vertex $\xi$, to which the fixed maps $\mathcal P_i$ are then applied, and to apply $\mathcal E_\eta$ once at every vertex $\eta$ to a fixed linear combination of the data. By \eqref{eq:edge-weights} and Proposition~\ref{prop:lift} with $r_0$ weights, each of these $2\cdot2^L$ applications to $K'$ columns has rank $O(K_1K')$, since both dimensions of the variable matrices are $O(K_1)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rank}]
+For bounded $L$, \eqref{eq:cube-map} gives $R_R(\cube_{L,K})\le2^LLK$ directly. Let $L$ be as in Section~\ref{sec:edge}. By base change it suffices to work over $\Z[1/2]$. If a bound $R(\cube_{L,K_*})\le C2^LK_*$ holds over a ring for some $K_*$, then for every $K\ge K_*$, splitting the $K$ copies into groups of $K_*$ and padding the last group with zeros gives $R(\cube_{L,K})\le2C2^LK$ over the same ring. It therefore suffices to find $K_*$, depending only on $L$, with $\log K_*=O(t^4(\log(2t))^3)$ and $R_{\Z[1/2]}(\cube_{L,K_*})=O(2^LK_*)$.
+
+\emph{A decomposition over $\Q$.} Let $K_2$ be as in Lemma~\ref{lem:large}, take $d\ge1$ least with $3^d>C_0(\log(2r_0))^3$, so that $d=O(\log(2t))$, and put $K_*:=d\,2^dK_2$. Then $\log K_*=O(t^4(\log(2t))^3)$, and $K_*$ depends only on $L$. Lemma~\ref{lem:large} applies to the field $E=\Q$ and, by the grouping just described, gives a decomposition of $\cube_{L,K_*}$ over $\Q$ of length $O(2^LK_*)$. The coefficients of its linear forms are finitely many rational numbers, so there is an odd positive integer $\delta_0$ whose product with each of them lies in $\Z[1/2]$. Multiplying each of the three factors of every term by $\delta_0$ gives a decomposition of $D\cube_{L,K_*}$ over $\Z[1/2]$ of the same length, with $D:=\delta_0^3$. If $D=1$ the proof is complete.
+
+\emph{A semilocal ring.} Otherwise put
+\[
+\OD:=\{c_1/c_2\in\Q:c_1,c_2\in\Z,\ \gcd(c_2,D)=1\} ,
+\]
+a ring containing $\Z[1/2]$ whose maximal ideals are generated by the primes $p$ dividing $D$, with residue fields $\Z/p\Z$. Choose a monic polynomial $\phi\in\Z[X]$ of degree $d$ that is irreducible modulo every prime $p\mid D$, by lifting monic irreducible polynomials coefficientwise by the Chinese remainder theorem. Then $E:=\OD[X]/(\phi)$ is free of rank $d$ over $\OD$ with the basis of the powers of $X$. Since $E$ is integral over $\OD$, its maximal ideals lie over those of $\OD$, and $E/pE$ is the field with $p^d\ge3^d$ elements for each $p\mid D$. Thus Lemma~\ref{lem:large} applies to $E$ and gives a decomposition
+\begin{equation}\label{eq:overE}
+g_\eta=\sum_{l=1}^{\rho}\alpha_l(w)\,\beta_l(f)\,\gamma_{l,\eta}\qquad(\eta\in\words L)
+\end{equation}
+of the map \eqref{eq:cube-map} on $K_2$ copies over $E$, with $\rho\le C_62^LK_2$, $E$-linear forms $\alpha_l$ and $\beta_l$, and fixed $\gamma_{l,\eta}\in E^{K_2}$.
+
+\emph{Descent to $\OD$.} Restrict the weights in \eqref{eq:overE} to $\OD$, and let the data have entries in $E$. Since the weights lie in $\OD$, the map \eqref{eq:cube-map} acts separately on the $d$ coordinates of the data in the basis of $E$, so \eqref{eq:overE} computes the map \eqref{eq:cube-map} over $\OD$ on $dK_2$ copies. In it, $\alpha_l(w)\in E$ and $\beta_l(f)\in E$ are $\OD$-linear in the weights and in the coordinates of the data, the multiplication by $\gamma_{l,\eta}$ is $\OD$-linear, and only the product $\alpha_l(w)\beta_l(f)$ in $E$ remains. To bound the rank of these products, apply \eqref{eq:overE} to $2^d$ independent families of data $f^{\langle1\rangle},\ldots,f^{\langle2^d\rangle}$ with the same weights. For each $l$ this requires the list
+\[
+\bigl(\alpha_l(w)\,\beta_l(f^{\langle e\rangle})\bigr)_{e=1}^{2^d}
+\]
+of products with the common multiplier $\alpha_l(w)$, which has rank at most $4d\,2^d$ over $\OD$ by Corollary~\ref{cor:shared}, since $2$ is invertible in $\OD$. Since $K_*=d\,2^dK_2$, this gives
+\[
+R_{\OD}(\cube_{L,K_*})\le4d\,2^d\rho\le4C_6\,2^LK_* .
+\]
+
+\emph{Two coprime multiples.} The coefficients of this decomposition over $\OD$ have denominators prime to $D$, and $2$ is invertible in $\Z[1/2]$. Clearing denominators as before therefore gives a decomposition of $D'\cube_{L,K_*}$ over $\Z[1/2]$ of length $O(2^LK_*)$ with an odd integer $D'$ prime to $D$. Choose $c_1,c_2\in\Z$ with $c_1D+c_2D'=1$. Then
+\[
+\cube_{L,K_*}=c_1\bigl(D\cube_{L,K_*}\bigr)+c_2\bigl(D'\cube_{L,K_*}\bigr) ,
+\]
+and subadditivity of the rank gives $R_{\Z[1/2]}(\cube_{L,K_*})=O(2^LK_*)$.
+\end{proof}
+
+\section{Border rank of Cayley--Dickson multiplication}\label{sec:border}
+
+This section proves Theorem~\ref{thm:D}. The proof has five parts. Section~\ref{sec:tree-coords} rewrites the trilinear form of the product in the coordinates read at the nodes of the dyadic tree by the recursion of Remark~\ref{rem:tree}, after the permutation $G$ of Lemma~\ref{lem:gray}; its alternating part is then a sum over triples of words consisting of two words that differ in a single digit and of their common prefix preceding that digit. Section~\ref{sec:moments} introduces a family of rational functions that is orthogonal for a functional given by finitely many evaluations and whose triple moments are differences of reciprocals. Section~\ref{sec:border-degen} forms from these functions a sum of $3N-1$ simple tensors depending on a parameter $\delta$ and computes its value at $\delta=0$. Section~\ref{sec:poles} places the poles of the functions at successive scales $t^{2j}$ of the tree, so that the triple moments select exactly the required triples as $t\to0$. Section~\ref{sec:proofD} converts the two successive limits into a degeneration in one parameter with coefficients in $\Z[1/2]$.
+
+The following notation is used in this section only. Put $S:=\Z[1/2][\iota]\subset\C$ with $\iota^2=-1$, and let $\KK:=\Q(\iota)(w)$ be the field of rational functions in an indeterminate $w$. The calculations are in $A_n(\KK(t,\delta))$ for two further indeterminates $t$ and $\delta$. Write $\tau$ for complex conjugation of the coefficients, fixing $w$, $t$, and $\delta$. Write $\ell(p)$ for the length of a word $p$, let $\mathcal P:=\bigcup_{j=0}^{n-1}\words j$ be the set of the $N-1$ words of length less than $n$, and for $p\in\mathcal P$ put
+\[
+\eta(p):=(-1)^{p_1+\cdots+p_{\ell(p)}} ,\qquad p^\dagger:=p\oplus\step_1\ \ (\ell(p)\ge1),\qquad \varnothing^\dagger:=\varnothing ,
+\]
+and write $p_{<l}$ for the prefix of $p$ of length $l-1$.
+
+\subsection{Coordinates on the dyadic tree}\label{sec:tree-coords}
+
+Let $s$ denote the linear form $x\mapsto\Re(x)$ on $A_n$. For a word $r\in\mathcal P$ and $x\in A_n$, write the child $x^{(r)}$ of \eqref{eq:children} as $x^{(r)}=(a,b)$, and define the linear form $g_p$ for $p=G(r)$ by
+\[
+g_{G(r)}(x):=\Re(b) .
+\]
+Since $G$ is a permutation of the words of each length, this defines $g_p$ for every $p\in\mathcal P$. The words $r$, to which the recursion applies directly, are called \emph{raw} words. The coefficients of $g_p$ in the standard coordinates lie in $\Z[\iota]$.
+
+\begin{lemma}[The forms $g_p$]\label{lem:gp}
+The forms $g_p$ have the following properties.
+\begin{enumerate}
+\item For every $p\in\mathcal P$, $g_p(1)=0$, so that $g_p(x)=g_p(\Im(x))$.
+\item For a raw word $r\in\mathcal P$, $\Delta_r(\hat x)=-\iota\,2^{n-\ell(r)}g_{G(r)}(x)$.
+\item Conjugating the coefficients of $g_p$ gives $\tau(g_p)=g_{p^\dagger}$.
+\item For $X,Y\in V_n$,
+\begin{equation}\label{eq:pairing-tree}
+\langle X,Y\rangle_n=\sum_{p\in\mathcal P}2^{-\ell(p)}g_p(X)\,g_{p^\dagger}(Y) .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The children of the unit $(1,0)$ are both the unit, so $1^{(r)}=1$ for every $r$, which gives (1). Part (2) is \eqref{eq:contrast}. For (3), if the coordinates of $x$ are fixed by $\tau$, then $\tau$ exchanges the two children \eqref{eq:children} of $x$, and by induction $\tau(x^{(r)})=x^{(\bar r)}$. Hence $\tau(g_{G(r)}(x))=g_{G(\bar r)}(x)$, and $G(\bar r)=G(r)^\dagger$ by Lemma~\ref{lem:gray}(2).
+
+For (4), write $X=(a,\gamma_X+b)$ with $a,b\in V_{n-1}$ and a scalar $\gamma_X=g_\varnothing(X)$. The children of $X$ are $X^{(0)}=-\iota\gamma_X+(a-\iota b)$ and $X^{(1)}=\iota\gamma_X+(a+\iota b)$, with the imaginary parts
+\[
+X_0:=a-\iota b ,\qquad X_1:=a+\iota b .
+\]
+With the same notation for $Y$, \eqref{eq:pairing-coords} gives
+\begin{equation}\label{eq:pairing-halving}
+\langle X,Y\rangle_n=\gamma_X\gamma_Y+
+\tfrac12\bigl(\langle X_0,Y_1\rangle_{n-1}+\langle X_1,Y_0\rangle_{n-1}\bigr) ,
+\end{equation}
+since the terms with the factor $\iota$ cancel. Iterating \eqref{eq:pairing-halving}, and using (1) to replace each child by its imaginary part, gives the sum of $2^{-\ell(r)}g_{G(r)}(X)\,g_{G(\bar r)}(Y)$ over the raw words $r\in\mathcal P$, because the two raw words in each pairing are complements of each other. This is \eqref{eq:pairing-tree}.
+\end{proof}
+
+For linear forms $\alpha,\beta,\gamma$ on $A_n$ write $\alpha\beta\gamma$ for the trilinear form $(x,y,z)\mapsto \alpha(x)\beta(y)\gamma(z)$, in which the order of the factors records the arguments, and put
+\[
+\cyc(\alpha\beta\gamma):=\alpha\beta\gamma+\beta\gamma\alpha+\gamma\alpha\beta ,\qquad
+\Alt(\alpha\beta\gamma):=\cyc(\alpha\beta\gamma)-\cyc(\alpha\gamma\beta) .
+\]
+Thus $\cyc(\alpha\beta\gamma)$ is the sum over $m\in\{0,1,2\}$ of the simple tensors with $\alpha$ in the argument $m$, $\beta$ in the argument $m+1$, and $\gamma$ in the argument $m+2$, where the three arguments are numbered $0,1,2$ modulo $3$. Consider the trilinear form
+\[
+T(x,y,z):=\Re((xy)z)=\langle xy,\bar z\rangle_n ,
+\]
+where the equality is \eqref{eq:repair}. It has the same rank and the same border rank as $T_{A_n}$, since conjugation of the third argument is an invertible linear map.
+
+\begin{lemma}[Tree identity]\label{lem:border-tree}
+The trilinear form $T$ is given by
+\begin{align}\label{eq:border-tree}
+T={}&s^3-\sum_{p\in\mathcal P}2^{-\ell(p)}
+          \cyc(s\,g_pg_{p^\dagger})\notag\\
+ &-\iota\sum_{j=1}^{n-1}2^{-j}\sum_{l=1}^j
+   \sum_{\substack{p\in\words j\\p_l=0}}
+           \eta(p_{<l})\Alt(g_{p_{<l}}\,g_p\,g_{p\oplus\step_l}) ,
+\end{align}
+where $s^3$ denotes the trilinear form $s(x)s(y)s(z)$.
+\end{lemma}
+
+\begin{proof}
+Write $x=\alpha+X$, $y=\beta+Y$, and $z=\gamma+Z$ with scalars $\alpha,\beta,\gamma$ and $X,Y,Z\in V_n$, and put $\theta_n(X,Y,Z):=\langle X\times_nY,Z\rangle_n$. Since $\bar z=\gamma-Z$, Proposition~\ref{prop:decomp} gives
+\[
+T=\alpha\beta\gamma-\gamma\langle X,Y\rangle_n-\alpha\langle Y,Z\rangle_n-\beta\langle X,Z\rangle_n-\theta_n(X,Y,Z) .
+\]
+By \eqref{eq:pairing-tree} and the symmetry of the pairing, the first four terms are the first line of \eqref{eq:border-tree}. It remains to express $\theta_n$.
+
+Apply \eqref{eq:cross-identity} to the imaginary elements $X$, $Y$, and $Z$, and separate the term of the root from the terms in the two subtrees. By Lemma~\ref{lem:transform}(2), the blocks of $\hat X$ at the words beginning with $h$ form the transform of the child $X^{(h)}$, so by \eqref{eq:cross-identity} at level $n-1$, which depends only on the imaginary parts $X_h$, $Y_h$, $Z_h$ of the children, the terms with $j\ge1$ contribute
+\[
+-4^{-n}\sum_{h=0}^1\ \sum_{j=0}^{n-3}2^{j+1}\sum_{p\in\words j}\Theta_p\bigl(\widehat{X^{(h)}},\widehat{Y^{(h)}},\widehat{Z^{(h)}}\bigr)=\tfrac12\sum_{h=0}^1\theta_{n-1}(X_h,Y_h,Z_h) .
+\]
+For the term of the root, $\Delta_\varnothing(\hat X)=-\iota2^n\gamma_X$ by Lemma~\ref{lem:gp}(2), and by Lemma~\ref{lem:transform}(1) at level $n-1$,
+\[
+\omega_\varnothing(\hat Y,\hat Z)=2^{n-1}\bigl(\langle Y^{(0)},Z^{(1)}\rangle-\langle Y^{(1)},Z^{(0)}\rangle\bigr)
+=2^{n-1}\bigl(\langle Y_0,Z_1\rangle-\langle Y_1,Z_0\rangle\bigr) ,
+\]
+because the scalar parts $\mp\iota\gamma_Y$ and $\pm\iota\gamma_Z$ of the children of the imaginary elements $Y$ and $Z$ contribute $\gamma_Y\gamma_Z$ to both pairings. The three terms of $\Theta_\varnothing$ are the cyclic permutations of $\Delta_\varnothing(\hat X)\,\omega_\varnothing(\hat Y,\hat Z)$, since $\omega_\varnothing$ is alternating. Hence
+\begin{multline}\label{eq:theta-halving}
+\theta_n(X,Y,Z)=\tfrac12\sum_{h=0}^1\theta_{n-1}(X_h,Y_h,Z_h)\\
++\tfrac{\iota}{2}\sum_{\rm cyc}\gamma_X
+      \bigl(\langle Y_0,Z_1\rangle-\langle Y_1,Z_0\rangle\bigr) ,
+\end{multline}
+where the last sum is over the three cyclic permutations of $(X,Y,Z)$.
+
+Iterate \eqref{eq:theta-halving} down to $\theta_1=0$, and expand each pairing by \eqref{eq:pairing-tree} at its level. The term of \eqref{eq:theta-halving} at a raw word of length $l-1$ has the coefficient $\tfrac{\iota}{2}2^{-(l-1)}$ and reads the form $g$ of the first argument at that word. Its two pairings expand into the products of the forms $g$ of the other two arguments at the pairs of raw words $r,r'$ of a common length $j\ge l$ that begin with the given word and are complementary from the position $l$ onwards, with the coefficient $2^{-(j-l)}$ and with the sign $(-1)^{r_l}$, where $r$ is the word of the second argument. Thus
+\[
+\theta_n(X,Y,Z)=\iota\sum_{j=1}^{n-1}2^{-j}\sum_{l=1}^j\sum_{r\in\words j}(-1)^{r_l}\sum_{\rm cyc}g_{G(r_{<l})}(X)\,g_{G(r)}(Y)\,g_{G(r')}(Z) .
+\]
+Put $p:=G(r)$. By Lemma~\ref{lem:gray}, $G(r_{<l})=p_{<l}$, $G(r')=p\oplus\step_l$, and $r_l=p_1\oplus\cdots\oplus p_l$, so $(-1)^{r_l}=(-1)^{p_l}\eta(p_{<l})$. The sum over the cyclic permutations of the arguments of a product $\alpha(X)\beta(Y)\gamma(Z)$ is $\cyc(\alpha\beta\gamma)$. Combining the term of each $p$ with $p_l=0$ with the term of $p\oplus\step_l$, whose sign is opposite and in which the last two forms are exchanged, gives
+\[
+\theta_n=\iota\sum_{j=1}^{n-1}2^{-j}\sum_{l=1}^j
+   \sum_{\substack{p\in\words j\\p_l=0}}
+           \eta(p_{<l})\Alt(g_{p_{<l}}\,g_p\,g_{p\oplus\step_l}) ,
+\]
+and $T$ contains $-\theta_n$.
+\end{proof}
+
+\subsection{Orthogonal rational functions}\label{sec:moments}
+
+The alternating part of \eqref{eq:border-tree} is produced from triple products of functions of the form $v\mapsto\alpha/(v-a)$, because a product of two such functions with different poles is a combination of the two functions whose coefficients are reciprocals of the separation of the poles. In this subsection the poles and the scaling factors are arbitrary elements of a field containing $\Q$; they are chosen in Section~\ref{sec:poles}.
+
+Let $\mathcal I:=\{(m,p):m\in\{0,1,2\},\ p\in\mathcal P\}$, a set of $3N-3$ indices, with the first component read modulo $3$. Assign pairwise distinct elements $a_i$ and nonzero elements $\alpha_i$ of the field to the indices $i\in\mathcal I$, and choose a set $\mathcal V$ of $3N-2$ distinct elements of the field other than the $a_i$, called \emph{nodes}. On the functions on $\mathcal V$, a vector space of dimension $3N-2$, define the linear functional $\mu(f):=\sum_{v\in\mathcal V}\mu_v f(v)$ by the partial fraction identity
+\begin{equation}\label{eq:partial-fractions}
+\sum_{v\in\mathcal V}\frac{\mu_v}{z-v}
+=\frac{\prod_{i\in\mathcal I}(z-a_i)}{\prod_{v\in\mathcal V}(z-v)} ,\qquad\text{that is,}\qquad
+\mu_v=\frac{\prod_{i}(v-a_i)}{\prod_{v'\ne v}(v-v')} .
+\end{equation}
+Comparing the coefficients of $1/z$ at infinity gives $\mu(1)=1$. Put
+\[
+\varphi_i(v):=\frac{\alpha_i}{v-a_i}\qquad(v\in\mathcal V) .
+\]
+Evaluating \eqref{eq:partial-fractions} at $z=a_i$ gives $\mu(\varphi_i)=0$, and for $i\ne j$,
+\begin{equation}\label{eq:frac-pair}
+\varphi_i\varphi_j=\frac{\alpha_j \varphi_i-\alpha_i \varphi_j}{a_i-a_j} .
+\end{equation}
+Thus $\mu(\varphi_i\varphi_j)=0$ for distinct indices. Moreover
+\begin{equation}\label{eq:nu}
+\nu_i:=\mu(\varphi_i^2)=-\alpha_i^2\,\frac{\prod_{j\ne i}(a_i-a_j)}{\prod_{v}(a_i-v)}\ne0 ,
+\end{equation}
+since $\mu(\varphi_i^2)$ is $-\alpha_i^2$ times the derivative of the right-hand side of \eqref{eq:partial-fractions} at its simple zero $a_i$. In particular, the $\varphi_i$ form an orthogonal basis of the kernel of $\mu$, which has dimension $3N-3$, for the symmetric bilinear form $(f,g)\mapsto\mu(fg)$, and $\mu(\varphi_i\varphi_j\varphi_k)=0$ for pairwise distinct indices by \eqref{eq:frac-pair}.
+
+\begin{lemma}\label{lem:frac-motion}
+Let $W=(W_{ij})_{i,j\in\mathcal I}$ be a skew-symmetric matrix and define a linear map $\cW$ on the kernel of $\mu$ by $\cW \varphi_i:=\sum_j(W_{ij}/\nu_j)\varphi_j$. For an indeterminate $\delta$ put
+\[
+U_i(\delta):=(I+\delta \cW+\tfrac12 \delta^2\cW^2)\varphi_i .
+\]
+\begin{enumerate}
+\item For $i\ne j$, the coefficients of $\delta^0$, $\delta^1$, and $\delta^2$ in $\mu(U_i(\delta)U_j(\delta))$ vanish.
+\item For pairwise distinct $i,j,k$, the coefficient of $\delta^0$ in $\mu(U_i(\delta)U_j(\delta)U_k(\delta))$ vanishes, and the coefficient of $\delta^1$ is
+\begin{equation}\label{eq:frac-difference}
+\sum_{\rm cyc}W_{ij}\,\alpha_k
+       \left(\frac{1}{a_j-a_k}-\frac{1}{a_i-a_k}\right) ,
+\end{equation}
+where the sum is over the three cyclic permutations of $(i,j,k)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The definition gives $\mu((\cW \varphi_i)\varphi_j)=W_{ij}$, so $\cW$ is skew-adjoint for the form $\mu(fg)$. Hence
+\[
+\mu(U_iU_j)=\mu\bigl(\varphi_i\cdot(I-\delta\cW+\tfrac12\delta^2\cW^2)(I+\delta\cW+\tfrac12\delta^2\cW^2)\varphi_j\bigr)
+=\mu(\varphi_i\varphi_j)+\tfrac14\delta^4\mu(\varphi_i\cdot\cW^4\varphi_j) ,
+\]
+which proves (1). In (2), the coefficient of $\delta^0$ is $\mu(\varphi_i\varphi_j\varphi_k)=0$, and the coefficient of $\delta^1$ is
+\[
+\mu((\cW\varphi_i)\varphi_j\varphi_k)+\mu(\varphi_i(\cW\varphi_j)\varphi_k)+\mu(\varphi_i\varphi_j(\cW\varphi_k)) .
+\]
+In the first term, $\cW\varphi_i=\sum_l(W_{il}/\nu_l)\varphi_l$, and $\mu(\varphi_l\varphi_j\varphi_k)$ vanishes unless $l\in\{j,k\}$. By \eqref{eq:frac-pair}, $\mu(\varphi_j^2\varphi_k)=\nu_j\alpha_k/(a_j-a_k)$, so the first term is
+\[
+\frac{W_{ij}\,\alpha_k}{a_j-a_k}+\frac{W_{ik}\,\alpha_j}{a_k-a_j} ,
+\]
+and the other two terms are obtained from it by the cyclic permutations of $(i,j,k)$. Collecting the two occurrences of each of $W_{ij}$, $W_{jk}$, and $W_{ki}$, with $W_{ji}=-W_{ij}$, gives \eqref{eq:frac-difference}.
+\end{proof}
+
+\subsection{A degeneration into simple tensors}\label{sec:border-degen}
+
+For $(m,p)\in\mathcal I$ put
+\[
+\psi_{m,p}:=-2^{-\ell(p)}\frac{\varphi_{m-1,p^\dagger}}{\nu_{m-1,p^\dagger}} ,
+\]
+and for $m\in\{0,1,2\}$ and each node $v\in\mathcal V$ define the linear form
+\begin{equation}\label{eq:Fm}
+F_m(v):=s+\delta\sum_{p\in\mathcal P}U_{m,p}(\delta)(v)\,g_p
+            +\delta^3\sum_{p\in\mathcal P}\psi_{m,p}(v)\,g_p
+\end{equation}
+on $A_n$, whose coefficients are polynomials in $\delta$. The form $F_m(v)$ will be used in the argument $m$ of a trilinear form. Write
+\[
+\mu(F_0F_1F_2):=\sum_{v\in\mathcal V}\mu_v\,F_0(v)F_1(v)F_2(v) ,
+\]
+a sum of $3N-2$ simple tensors, and consider the trilinear form
+\begin{equation}\label{eq:border-list}
+(1-\delta^{-4})\,s^3+\delta^{-4}\mu(F_0F_1F_2) ,
+\end{equation}
+which is a sum of at most $3N-1$ simple tensors over the field of rational functions in $\delta$.
+
+\begin{proposition}[The value at $\delta=0$]\label{prop:first-limit}
+The coefficients of the trilinear form \eqref{eq:border-list} are polynomials in $\delta$, and its value at $\delta=0$ is
+\begin{equation}\label{eq:first-limit}
+s^3-\sum_{p\in\mathcal P}2^{-\ell(p)}\cyc(s\,g_pg_{p^\dagger})
++\sum_{p,q,q'\in\mathcal P}c_{p,q,q'}\ g_p\,g_q\,g_{q'} ,
+\end{equation}
+where $c_{p,q,q'}$ is the expression \eqref{eq:frac-difference} for $i=(0,p)$, $j=(1,q)$, and $k=(2,q')$.
+\end{proposition}
+
+\begin{proof}
+Expand $\mu(F_0F_1F_2)$ by \eqref{eq:Fm}, according to the number of the three arguments in which a form $g_p$ is taken instead of $s$. The following table gives, for each kind of term, its factor in $\delta$ and scalar coefficient, and the lowest power of $\delta$ that can occur in it.
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lll}
+Forms $g$ & Coefficient & Lowest power\\
+\hline
+none & $\mu(1)=1$ & $\delta^0$\\
+one & $\delta\mu(U_i)=0$ and $\delta^3\mu(\psi_i)=0$ & none\\
+two & $\delta^2\mu(U_iU_j)$ & $\delta^6$\\
+two & $\delta^4\mu(U_i\psi_j)$ and $\delta^4\mu(\psi_iU_j)$ & $\delta^4$\\
+two & $\delta^6\mu(\psi_i\psi_j)$ & $\delta^6$\\
+three & $\delta^3\mu(U_iU_jU_k)$ & $\delta^4$\\
+three & at least one $\psi$ & $\delta^5$
+\end{tabular}
+\end{center}
+Here the second row holds because $U_i$ and $\psi_i$ lie in the kernel of $\mu$, which $\cW$ preserves. In the rows with two or three forms $g$ the indices belong to different arguments and are therefore distinct, so the third and sixth rows follow from Lemma~\ref{lem:frac-motion}. Consequently the term $s^3$ of $\mu(F_0F_1F_2)$ cancels the pole of the first term of \eqref{eq:border-list}, all other terms of $\delta^{-4}\mu(F_0F_1F_2)$ are polynomials in $\delta$, and the value at $\delta=0$ is $s^3$ plus the coefficients of $\delta^4$ in the fourth and sixth rows.
+
+In the fourth row the coefficient of $\delta^4$ is $\mu(\varphi_i\psi_j)+\mu(\psi_i\varphi_j)$. For $i=(m,p)$ and $j=(m',q)$, orthogonality gives
+\[
+\mu(\varphi_{m,p}\,\psi_{m',q})=-2^{-\ell(q)}\,[(m,p)=(m'-1,q^\dagger)] .
+\]
+For the arguments $m$ and $m+1$ this is $-2^{-\ell(p)}[q=p^\dagger]$ when $\varphi$ is in the argument $m$, and $0$ when $\varphi$ is in the argument $m+1$, since $m+1\ne m-1$ modulo $3$. Every pair of distinct arguments has the form $(m,m+1)$ for exactly one $m$. Hence the fourth row contributes the sum over $m$ and $p$ of $-2^{-\ell(p)}$ times the simple tensor with $g_p$ in the argument $m$, $g_{p^\dagger}$ in the argument $m+1$, and $s$ in the argument $m+2$, which is $-\sum_p2^{-\ell(p)}\cyc(g_pg_{p^\dagger}s)$. By Lemma~\ref{lem:frac-motion}(2), the sixth row contributes the last sum of \eqref{eq:first-limit}.
+\end{proof}
+
+\subsection{Placement of the poles}\label{sec:poles}
+
+The poles are now placed in the field $\KK(t)$ so that the words of two indices with a longest common prefix of length $h$ have poles separated to the order $t^{2h}$. The base point $b_p$ of a word $p$ is obtained by adding, for each digit of $p$ after the first, an offset $\pm t^{2j}$ at the scale of the depth $j$ of the digit, and the three poles of the word are displaced from $b_p$ at the next scale by three constants $\rho_m$. Put $\rho_m:=w^{m+1}$ for $m\in\{0,1,2\}$ and
+\begin{align*}
+b_\varnothing&:=0 ,\qquad b_0:=-\iota ,\qquad b_1:=\iota ,\\
+b_{pd}&:=b_p+(-1)^dt^{2\ell(p)} \qquad(\ell(p)\ge1,\ d\in\{0,1\}) ,\\
+a_{m,p}&:=b_p+\rho_m t^{2\ell(p)} ,\\
+\alpha_{m,p}&:=
+\begin{cases}
+-(1+\rho_m^2)\,t,&p=\varnothing ,\\
+-\iota\,\eta(p)(1-\rho_m^2)\,t^{3\ell(p)+1},&p\ne\varnothing .
+\end{cases}
+\end{align*}
+Take the nodes $\mathcal V:=\{w^4,w^5,\ldots,w^{3N+1}\}$.
+
+\begin{lemma}[Separation of the poles]\label{lem:separation}
+Let $(m,p)$ and $(m',q)$ be distinct indices whose words have the longest common prefix of length $h$. Then $a_{m,p}-a_{m',q}$ is $t^{2h}$ times a polynomial in $t$ and $w$ over $S$ whose value at $t=0$ is as follows, where $\pm$ denotes a sign.
+\begin{enumerate}
+\item If $p=q$, the value is $\rho_m-\rho_{m'}$.
+\item If $p$ is a proper prefix of $q$, the value is $\rho_m\pm1$ for $h\ge1$ and $\rho_m\pm\iota$ for $h=0$; symmetrically if $q$ is a proper prefix of $p$.
+\item Otherwise the value is $\pm2$ for $h\ge1$ and $\pm2\iota$ for $h=0$.
+\end{enumerate}
+In particular the poles are pairwise distinct, and they are distinct from the nodes.
+\end{lemma}
+
+\begin{proof}
+In (1), $h=\ell(p)$ and the difference is $(\rho_m-\rho_{m'})t^{2h}$. In (2), $h=\ell(p)$, and $b_q-b_p$ is the offset of the digit $q_{h+1}$, namely $\pm t^{2h}$ for $h\ge1$ and $\pm\iota$ for $h=0$, plus terms of order at least $t^{2h+2}$, while the term $\rho_{m'}t^{2\ell(q)}$ also has order at least $t^{2h+2}$. In (3), both words have length greater than $h$ and differ in the digit $h+1$, so $b_p-b_q$ is the difference of the two offsets of that digit plus terms of order at least $t^{2h+2}$, as are the terms with $\rho_m$ and $\rho_{m'}$. Since $\rho_m=w^{m+1}$, the values in (1) and (2) are nonzero. At $t=0$ the poles take the values $w^{m+1}$ and $\pm\iota$, which differ from the nodes.
+\end{proof}
+
+For every $m\in\{0,1,2\}$, every $p\in\mathcal P$, and every $1\le l\le\ell(p)$ put
+\begin{equation}\label{eq:border-rotation}
+W_{(m,p),(m+1,\,p\oplus\step_l)}:=-2^{-\ell(p)-1}\,t^{-l} ,
+\end{equation}
+complete $W$ skew-symmetrically, and set its other entries equal to zero. These assignments are consistent: the first components of the two indices of an assigned entry are consecutive modulo $3$, so no entry is assigned together with its transpose, and distinct triples $(m,p,l)$ give distinct entries.
+
+\begin{lemma}[Limits of the pole differences]\label{lem:pole-limit}
+Let $i=(m,p)$, $j=(m+1,p\oplus\step_l)$ with $1\le l\le\ell(p)$, and $k=(m+2,q)$, and put $u:=p_{<l}$. Then the rational function
+\[
+\frac{\alpha_k}{t^l}
+   \left(\frac{1}{a_i-a_k}-\frac{1}{a_j-a_k}\right)
+\]
+has no pole at $t=0$, and its value at $t=0$ is $-2\iota(-1)^{p_l}\eta(u)$ if $q=u$ and $0$ if $q\ne u$.
+\end{lemma}
+
+\begin{proof}
+Put $\varepsilon:=(-1)^{p_l}$ and $\rho:=\rho_{m+2}$. Let $q=u$. If $l>1$, Lemma~\ref{lem:separation}(2) and the definition of the offsets give $a_i-a_k=(\varepsilon-\rho)t^{2(l-1)}+\cdots$ and $a_j-a_k=(-\varepsilon-\rho)t^{2(l-1)}+\cdots$, where the dots denote terms of higher order in $t$. Thus the difference of the reciprocals is $t^{-2(l-1)}$ times a function with the value
+\[
+\frac1{\varepsilon-\rho}+\frac1{\varepsilon+\rho}=\frac{2\varepsilon}{1-\rho^2}
+\]
+at $t=0$, and multiplication by $\alpha_k/t^l=-\iota\eta(u)(1-\rho^2)t^{2(l-1)}$ gives the stated value. If $l=1$, then $u=\varnothing$, $a_k=\rho$, and the values of $a_i$ and $a_j$ at $t=0$ are $-\varepsilon\iota$ and $\varepsilon\iota$, so the difference of the reciprocals has the value
+\[
+\frac1{-\varepsilon\iota-\rho}-\frac1{\varepsilon\iota-\rho}=\frac{2\varepsilon\iota}{1+\rho^2}
+\]
+at $t=0$, and multiplication by $\alpha_k/t=-(1+\rho^2)$ gives $-2\iota\varepsilon=-2\iota\varepsilon\,\eta(\varnothing)$.
+
+Let $q\ne u$, put $d:=\ell(q)$, and let $h_i$ and $h_j$ be the lengths of the longest common prefixes of $q$ with $p$ and with $p\oplus\step_l$, respectively. Write the difference of the reciprocals as $(a_j-a_i)/((a_i-a_k)(a_j-a_k))$. By Lemma~\ref{lem:separation}, the orders in $t$ of $a_j-a_i$, $a_i-a_k$, and $a_j-a_k$ are exactly $2(l-1)$, $2h_i$, and $2h_j$, and the order of $\alpha_k$ is $3d+1$. Hence the order of the function of the lemma is
+\[
+3d+1-l+2(l-1)-2h_i-2h_j .
+\]
+If $q$ is a proper prefix of $u$, then $h_i=h_j=d<l-1$, and the order is $l-1-d>0$. If $q$ differs from $u$ at a digit in a position at most $l-1$, then $h_i=h_j=h$ with $h<l-1$ and $h<d$, and the order is $3d+l-1-4h>0$. In the remaining case $q$ is a proper extension of $u$, so $d\ge l$, one of $h_i$ and $h_j$ is $l-1$, and the other is at most $d$, and the order is at least $d+1-l>0$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:D}}\label{sec:proofD}
+
+The two successive specializations $\delta=0$ and $t=0$ are replaced by one substitution with the help of the following lemma.
+
+\begin{lemma}[Monomial substitution]\label{lem:substitution}
+Let $S$ be an integral domain. Order the monomials $\delta^{e_1}t^{e_2}w^{e_3}$ of $S[\delta,t,w]$ lexicographically by their exponents $(e_1,e_2,e_3)$, and call a nonzero polynomial \emph{unitary} if the coefficient of its least monomial is a unit of $S$. Let $\mathcal Q$ be a finite set of unitary polynomials and $\mathcal N$ a finite set of nonzero polynomials. Then there are positive integers $M_1<M_2$ such that the homomorphism $\varsigma:S[\delta,t,w]\to S[u]$ given by
+\[
+w\mapsto u ,\qquad t\mapsto u^{M_1} ,\qquad \delta\mapsto u^{M_2}
+\]
+has the following properties.
+\begin{enumerate}
+\item For every $P\in\mathcal N\cup\mathcal Q$ with least monomial $\delta^{e_1}t^{e_2}w^{e_3}$, the least power of $u$ in $\varsigma(P)$ is $u^{M_2e_1+M_1e_2+e_3}$, and its coefficient is the coefficient of the least monomial of $P$.
+\item For every $Q\in\mathcal Q$, $\varsigma(Q)$ is invertible in $S((u))$, so $\varsigma$ extends to a homomorphism from the ring $S[\delta,t,w][Q^{-1}:Q\in\mathcal Q]$ to $S((u))$.
+\item If $P\in\mathcal N$ and $Q\in\mathcal Q$, and the least monomial of $P$ is greater than that of $Q$, then $\varsigma(P/Q)\in uS[[u]]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $e$ be greater than the degrees in $t$ and in $w$ of all the polynomials in $\mathcal N\cup\mathcal Q$, and put $M_1:=e$ and $M_2:=e(e+1)$. On the exponents $(e_1,e_2,e_3)$ with $e_2,e_3<e$, the function $M_2e_1+M_1e_2+e_3$ is strictly increasing for the lexicographic order. Hence the least monomial of $P$ gives the unique term of least order in $\varsigma(P)$, which is (1). A Laurent series whose least coefficient is a unit is invertible, which gives (2), and (3) follows by comparing the orders of $\varsigma(P)$ and $\varsigma(Q)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+\emph{The lower bound.} The restriction of $T_{A_n}$ to the second factor $y=1$ is the identity matrix of order $N$, whose determinant is nonzero in $R$. By Section~\ref{sec:models} this gives $\underline R_R(T_{A_n})\ge N$, and the same bound for Zariski and real border rank.
+
+\emph{The two limits.} Consider the trilinear form \eqref{eq:border-list} with the poles, scaling factors, nodes, and matrix $W$ of Section~\ref{sec:poles}. By Proposition~\ref{prop:first-limit}, its coefficients are polynomials in $\delta$ over $\KK(t)$ and its value at $\delta=0$ is \eqref{eq:first-limit}. In the coefficient $c_{p,q,q'}$, each of the three terms of \eqref{eq:frac-difference} contains an entry of $W$ between two indices with consecutive first components, which is nonzero only if it is given by \eqref{eq:border-rotation}. For such an entry $W_{ij}$ with $i=(m,p)$ and $j=(m+1,p\oplus\step_l)$, and for $k=(m+2,q)$, Lemma~\ref{lem:pole-limit} shows that
+\[
+W_{ij}\,\alpha_k\left(\frac1{a_j-a_k}-\frac1{a_i-a_k}\right)
+=2^{-\ell(p)-1}\,\frac{\alpha_k}{t^l}\left(\frac1{a_i-a_k}-\frac1{a_j-a_k}\right)
+\]
+has no pole at $t=0$ and has the value $-\iota\,2^{-\ell(p)}(-1)^{p_l}\eta(p_{<l})\,[q=p_{<l}]$ there. Thus the last sum of \eqref{eq:first-limit} has no pole at $t=0$, and its value at $t=0$ is the sum over $m$, $p$, and $l$ of $-\iota\,2^{-\ell(p)}(-1)^{p_l}\eta(p_{<l})$ times the simple tensor with $g_p$ in the argument $m$, $g_{p\oplus\step_l}$ in the argument $m+1$, and $g_{p_{<l}}$ in the argument $m+2$. The sum over $m$ of these simple tensors is $\cyc(g_p\,g_{p\oplus\step_l}\,g_{p_{<l}})=\cyc(g_{p_{<l}}\,g_p\,g_{p\oplus\step_l})$. Combining the term of each $p$ with $p_l=0$ with the term of $p\oplus\step_l$, as at the end of the proof of Lemma~\ref{lem:border-tree}, gives the second line of \eqref{eq:border-tree}. Since $\cyc(s\,g_pg_{p^\dagger})=\cyc(g_pg_{p^\dagger}s)$, the difference
+\[
+\Xi:=(1-\delta^{-4})\,s^3+\delta^{-4}\mu(F_0F_1F_2)-T
+\]
+therefore has coefficients that are polynomials in $\delta$ over $\KK(t)$ and whose values at $\delta=0$ have no pole at $t=0$ and vanish at $t=0$.
+
+\emph{Unitary denominators.} In the terminology of Lemma~\ref{lem:substitution}, for the domain $S=\Z[1/2][\iota]$, the following polynomials are unitary: $\delta$, $t$, and $2$; the scaling factors $\alpha_i$, whose least coefficients are $-1$ and $\pm\iota$; the differences $a_i-a_j$ for $i\ne j$, by Lemma~\ref{lem:separation}, since the least coefficients of $\rho_m-\rho_{m'}$, $\rho_m\pm1$, and $\rho_m\pm\iota$ are $\pm1$ and $\pm\iota$, and $\pm2$ and $\pm2\iota$ are units; the differences $v-a_i$, whose values at $t=0$ are $w^c-w^{m+1}$ or $w^c\pm\iota$ with $c\ge4$; and the differences $v-v'$ of distinct nodes. By \eqref{eq:partial-fractions} and \eqref{eq:nu}, the numbers $\mu_v$, $\nu_i^{-1}$, $\varphi_i(v)$, and the entries of $W$ are quotients of products of these polynomials. Hence the coefficients of all the linear forms $F_m(v)$, the numbers $\mu_v$, and $\delta^{-4}$ lie in the ring $S[\delta,t,w][Q^{-1}:Q\in\mathcal Q]$ for a finite set $\mathcal Q$ of unitary polynomials, and each coefficient of $\Xi$ can be written as $P/Q$ with $Q$ a product of elements of $\mathcal Q$, which is unitary; add these products to $\mathcal Q$ and let $\mathcal N$ be the set of the nonzero numerators $P$.
+
+\emph{Least monomials.} Let $P/Q$ be a nonzero coefficient of $\Xi$, and let $\delta^{e_1}t^{e_2}w^{e_3}$ and $\delta^{e_1'}t^{e_2'}w^{e_3'}$ be the least monomials of $Q$ and of $P$. Since $P/Q$ is a polynomial in $\delta$ over $\KK(t)$, $e_1'\ge e_1$. If $e_1'=e_1$, the value of $P/Q$ at $\delta=0$ is the quotient of the coefficients of $\delta^{e_1}$ in $P$ and in $Q$, whose orders in $t$ are $e_2'$ and $e_2$, and this value vanishes at $t=0$, so $e_2'>e_2$. In both cases the least monomial of $P$ is greater than that of $Q$.
+
+\emph{The degeneration.} Apply Lemma~\ref{lem:substitution} to $\mathcal Q$ and $\mathcal N$. The homomorphism $\varsigma$ maps the $3N-1$ simple tensors of \eqref{eq:border-list} to simple tensors over $S((u))$, and by the preceding step and Lemma~\ref{lem:substitution}(3) their sum differs from $T$ by a tensor with coefficients in $uS[[u]]$. It remains to see that the factors have coefficients in $\Z[1/2]((u))$. The definitions give $\tau(a_{m,p})=a_{m,p^\dagger}$ and $\tau(\alpha_{m,p})=\alpha_{m,p^\dagger}$, and $\tau$ fixes the nodes. Thus $\tau$ fixes each $\mu_v$ and permutes the functions $\varphi_i$ and the numbers $\nu_i$ by $p\mapsto p^\dagger$. The assignment \eqref{eq:border-rotation} is invariant under this permutation: for $l\ge2$ it maps the pair $(p,p\oplus\step_l)$ to $(p^\dagger,p^\dagger\oplus\step_l)$, and for $l=1$ it exchanges $p$ and $p\oplus\step_1$, and in both cases the assigned value is the same. Hence $\tau(U_{m,p})=U_{m,p^\dagger}$ and $\tau(\psi_{m,p})=\psi_{m,p^\dagger}$. Together with $\tau(g_p)=g_{p^\dagger}$ from Lemma~\ref{lem:gp}(3), this shows that $\tau$ permutes the terms of \eqref{eq:Fm} and fixes the coefficients of each $F_m(v)$. As $\varsigma$ commutes with $\tau$, the coefficients of the factors of the simple tensors lie in the subring of $S((u))$ fixed by $\tau$, which is $\Z[1/2]((u))$. This is a degeneration to $T$ of length $3N-1$ over $\Z[1/2]$, and base change gives $\underline R_R(T_{A_n})\le3N-1$.
+
+\emph{Fields.} Each coefficient of a factor of the degeneration is $\varsigma(P)/\varsigma(Q)$ with $P,Q\in S[\delta,t,w]$ and is fixed by $\tau$, so it equals $\varsigma(P)\tau(\varsigma(Q))/(\varsigma(Q)\tau(\varsigma(Q)))$, a quotient of two polynomials in $\Z[1/2][u]$ whose denominator has a unit of $\Z[1/2]$ as its least coefficient. Such a denominator remains nonzero under every homomorphism from $\Z[1/2]$ to a field $F$. Hence the factors define simple tensors over $F(u)$, and their sum is of the form \eqref{eq:rational-family}, since a rational function of this kind that lies in $u\Z[1/2][[u]]$ has no pole at $u=0$ and vanishes there over $F$. By Section~\ref{sec:models} this gives the bound $3N-1$ for the Zariski border rank over algebraically closed fields of characteristic different from $2$ and, with rational values of $u$ tending to $0$, for the real border rank with approximating decompositions over $\Q$.
+
+\emph{The mirror pairings.} For each word $p$ of length less than $n$, the product $a_{p0\cdots0}\,b_{p1\cdots1}$ occurs in $\omega_p(a,b)$ with the coefficient $1$ and in no other mirror pairing, since the two words have the longest common prefix $p$. Thus the flattening of $\Omega_n$ with rows indexed by the weights contains an identity matrix of order $N-1$, and $\underline R_R(\Omega_n)\ge N-1$. For the upper bound, apply the construction of \eqref{eq:rank-backward} to a degeneration to $T_{A_{n+2}}$ of least length, taking the coordinate at $1$ of each simple tensor over the quadratic algebra as in Proposition~\ref{prop:reduce}. With $d$ as in that proposition,
+\[
+\underline R_R(\Omega_n)\le N+d^2\,\underline R_R(T_{A_{n+2}})\le N+4(3\cdot4N-1)=49N-4 ,
+\]
+and for $d=1$ the bound is $N+(12N-1)=13N-1$. Applying the same maps to the family of rational functions above gives the corresponding bounds for the Zariski and real border ranks.
+\end{proof}
+
+\section{Cayley--Dickson loop algebras}\label{sec:loops}
+
+\subsection{Loops and their loop algebras}
+
+A loop is a set with a binary operation and a two-sided unit in which multiplication by any fixed element on either side is a bijection. For a finite loop $Q$ and a unital commutative ring $R$, the loop algebra $R[Q]$ is the free $R$-module with basis $\{[u]:u\in Q\}$, with the product $[u][v]:=[uv]$ on basis elements extended $R$-bilinearly. As in \cite[Definition~3.1]{LemLoop}, for $n\ge1$ put
+\[
+Q_n:=\{e_p,-e_p:0\le p<N\}\subset A_n(\Z) .
+\]
+By \eqref{eq:xor}, this set is closed under multiplication, and left and right multiplication by any signed basis element permute its elements, so $Q_n$ is a loop of order $2N$ with unit $e_0$. This is the Cayley--Dickson loop of the algebra $A_n$, and $R[Q_n]$ is its loop algebra. In particular, $[-e_p]$ and $-[e_p]$ are different elements of $R[Q_n]$.
+
+For a commutative ring $R$ with $2\in R^\times$, the decomposition of \cite[Theorem~3.2]{LemLoop} gives the isomorphism of $R$-algebras
+\begin{equation}\label{eq:loop-split}
+R[Q_n]\cong R[C_2^n]\oplus A_n(R)\cong R^N\oplus A_n(R) ,
+\end{equation}
+where $C_2^n$ is the group of binary words of length $n$ under exclusive or, and $R^N$ carries coordinatewise multiplication. More precisely, for $x=\sum_{p<N}(a_p[e_p]+b_p[-e_p])$, the first isomorphism sends $x$ to $((a_p+b_p)_p, (a_p-b_p)_p)$ in the group basis and the standard basis of the two summands, respectively. The second isomorphism applies $H_N$ to the first summand, since $H_N$ is the Fourier transform of $C_2^n$. Thus in the coordinates of the last direct sum the map in \eqref{eq:loop-split} and its inverse are
+\begin{align*}
+x&\longmapsto (H_N(a+b),a-b) ,\\
+(c,d)&\longmapsto \sum_{p<N}\left(\frac{(N^{-1}H_Nc)_p+d_p}{2}[e_p]
++\frac{(N^{-1}H_Nc)_p-d_p}{2}[-e_p]\right) .
+\end{align*}
+
+\subsection{Complexity of multiplication}
+
+\begin{corollary}\label{cor:loops}
+Let $R$ be a nonzero unital commutative ring with $2\in R^\times$ and $T_{R[Q_n]}$ the multiplication tensor of $R[Q_n]$. Then, as $n\to\infty$,
+\[
+\Ar_R(T_{R[Q_n]})=N(\log N)^{1/2+o(1)} ,\qquad
+R_R(T_{R[Q_n]})=O\bigl(N(1+\lgstar n)\bigr) .
+\]
+Moreover, for $n\ge1$,
+\[
+2N\le\underline R_R(T_{R[Q_n]})\le 4N-1 ,
+\]
+so the formal border rank of multiplication in $R[Q_n]$ is $\Theta(N)$. The same border rank bounds hold in the Zariski and real cases of Theorem~\ref{thm:D}.
+\end{corollary}
+
+\begin{proof}
+By Corollary~\ref{cor:wht-ring}, the isomorphism in \eqref{eq:loop-split} and its inverse can be evaluated with $O_\epsilon(N(1+\log N)^{1/2+\epsilon})$ operations in $R$ for every $\epsilon>0$. The product in the first summand costs $N$ operations, and by Theorem~\ref{thm:B} the product in the second costs $O_\epsilon(N(1+\log N)^{1/2+\epsilon})$ operations. Conversely, restricting multiplication in the loop algebra to the image of $A_n$ under the inclusion $\sum_p d_pe_p\mapsto\sum_p d_p([e_p]-[-e_p])/2$ and applying the projection onto the second summand recovers multiplication in $A_n$. Both of these maps cost $O(N)$ operations in the standard bases, so Theorem~\ref{thm:A} gives the lower bound of $\Omega(N\sqrt{\log N})$ operations for multiplication in the loop algebra for $n\ge3$. The two bounds give the stated logarithmic exponent.
+
+For bilinear complexity, \eqref{eq:loop-split} gives
+\[
+R_R(T_{R[Q_n]})\le N+R_R(T_{A_n}) ,
+\]
+and the assertion follows from Theorem~\ref{thm:C}. For border rank, adding the $N$ coordinatewise products of the first summand to a degeneration for the second summand gives $\underline R_R(T_{R[Q_n]})\le N+(3N-1)$ by Theorem~\ref{thm:D}, and likewise for the families of rational functions in the Zariski and real cases. Restricting the second factor to the unit gives the identity matrix of order $2N$, which gives the lower bound by Section~\ref{sec:models}.
+\end{proof}
+
+These are the bounds collected for the two families of algebras in the table of the introduction.
+
+\section{Consequences and open problems}\label{sec:open}
+
+Theorems~\ref{thm:A} and~\ref{thm:B} determine the logarithmic exponent of the arithmetic complexity of multiplication in $A_n$ over every nonzero unital commutative ring $R$ with $2\in R^\times$. For the mirror pairings, taking any fixed $\epsilon$ with $0<\epsilon<1/2$ in Theorem~\ref{thm:B} gives
+\[
+\lim_{k\to\infty}\frac{\Ar_R(\Omega_k)}{k2^k}=0 .
+\]
+The lower bound of Theorem~\ref{thm:A} does not give a corresponding lower bound on $\Ar_R(\Omega_k)$ by \eqref{eq:forward}, since the cost allowed there for the change of coordinates already exceeds the lower bound. It remains open whether the bound for the product can be reduced to $O(N\sqrt{\log N})$ operations. In the proof given here the dependence on $\epsilon$ occurs both in the Walsh--Hadamard transforms and in the number of indices used in \eqref{eq:word}.
+
+For tensor rank the change of coordinates costs at most a constant factor, and \eqref{eq:rank-forward} and \eqref{eq:rank-backward} give
+\[
+R_R(T_{A_n})=O(2^n)\quad\Longleftrightarrow\quad R_R(\Omega_n)=O(2^n) ,
+\]
+since replacing $n$ by $n+2$ multiplies the dimension by $4$. Thus the question of removing the iterated logarithm in Theorem~\ref{thm:C} is the same for the two families of tensors. Theorem~\ref{thm:D} shows that for both families a linear border rank does hold, but its degeneration does not give a decomposition of linear rank. In the proof of Theorem~\ref{thm:C} each application of Proposition~\ref{prop:rank} leaves subtrees having in total as many leaves as the original tree, and the number of applications along a path is unbounded.
+
+The proofs of Theorems~\ref{thm:B} and~\ref{thm:C} use different decompositions of \eqref{eq:cube}. It would be interesting to determine whether a single bilinear algorithm can attain both bounds, with the cost of all its linear maps included in the arithmetic count. Even for the arithmetic bound alone, a uniform construction with useful operation counts in small dimensions would require further work, as illustrated by Remark~\ref{rem:size}.
+
+Finally, Theorem~\ref{thm:D} leaves the constant of the border rank undetermined: nothing proved here excludes any value of $\underline R_R(T_{A_n})$ between $N$ and $3N-1$, and the corresponding gap for the mirror pairings, between $N-1$ and $49N-4$, is wider. No optimality is claimed for either upper bound.
+
+\section{Statements and disclosures}\label{sec:disclosures}
+
+\subsection{Use of generative AI}
+Generative AI is a substantial part of the author's research process. The author made use of frontier models through OpenAI's ChatGPT and Codex and Anthropic's Claude and Claude Code in the development of this paper.
+
+These models were used to assist with literature search and review, identify open problems, suggest research directions, explain and analyze papers, assist with drafting and editing, discuss proof ideas, suggest lemmas and consequences, outline proofs, and develop computational tests of results. They were also used substantively during the development of proofs, in some cases proposing key arguments or generating candidate proofs in response to mathematical problems posed by the author. Codex was used in the development of the arithmetic and rank constructions, and Claude was used in the review of the arguments, in the revision of the exposition, and in the preparation of additional computational checks.
+
+\subsection{Code availability}
+The accompanying Python scripts perform exact checks in small dimensions. The script \texttt{verify\_identities.py} checks the restricted signs of Lemma~\ref{lem:signs}, the Walsh--Hadamard restriction of Proposition~\ref{prop:walsh}, the halving recurrence of Lemma~\ref{lem:halving}, the Walsh--Haar identity \eqref{eq:identity} and its form \eqref{eq:cross-identity}, the contrasts \eqref{eq:contrast}, and the recovery formula \eqref{eq:recover}. The script \texttt{verify\_constructions.py} checks the decomposition of Lemma~\ref{lem:cut}, the identities \eqref{eq:cliff} and \eqref{eq:insdel}, the tree identity of Lemma~\ref{lem:border-tree} for $n\le4$, and, in exact arithmetic over $\Q(\iota)$ for $n\in\{2,3\}$, that the sum \eqref{eq:border-list} of $3N-1$ simple tensors approaches the multiplication tensor as $\delta\to0$ and then $t\to0$. The script \texttt{verify\_rings.py} checks the calculation giving \eqref{eq:shared-mult} over five composite moduli, a set of interpolation nodes modulo $3$ and $5$, and the least coefficients of the differences of poles and nodes through dimension $128$. The script \texttt{verify\_border.py} checks the tree identity and the limits of Lemma~\ref{lem:pole-limit} over $\mathbb F_{65537}$ through dimension $128$, and the coefficients of the specialization of Proposition~\ref{prop:first-limit} through dimension $32$, with both choices of $\iota$.
+
+\subsection{Competing interests and funding}
+The author declares no competing interests. This research received no specific funding.
+
+% \subsection{Statement of responsibility}
+% Reserved for the author's statement on the independent verification of
+% the arguments of this revision.
+\printbibliography
+
+\end{document}
