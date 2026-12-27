@@ -15,12 +15,11 @@ Cayley–Dickson algebras and their loop algebras. In both columns, $N = 2^n$.
 
 ```math
 \begin{array}{lcc}
- & A_n(R),\ \text{rank }N & R[Q_n],\ \text{rank }2N \\
-\hline
-\text{Arithmetic complexity} & N(\log N)^{1/2+o(1)} & N(\log N)^{1/2+o(1)} \\
-\text{Bilinear complexity (tensor rank)} & O(N(1+\log^{*} n)) & O(N(1+\log^{*} n)) \\
-\text{Formal border rank, lower bound} & N & 2N \\
-\text{Formal border rank, upper bound} & 3N-1 & 4N-1
+\mathbf{Measure} & \mathbf{A_n(R)},\ \text{rank }N & \mathbf{R[Q_n]},\ \text{rank }2N
+\\[4pt] \text{Arithmetic complexity} & N(\log N)^{1/2+o(1)} & N(\log N)^{1/2+o(1)}
+\\ \text{Bilinear complexity (tensor rank)} & O(N(1+\log^{*} n)) & O(N(1+\log^{*} n))
+\\ \text{Formal border rank, lower bound} & N & 2N
+\\ \text{Formal border rank, upper bound} & 3N-1 & 4N-1
 \end{array}
 ```
 
