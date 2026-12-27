@@ -23,6 +23,18 @@ Cayley–Dickson algebras and their loop algebras. In both columns, $N = 2^n$.
 \end{array}
 ```
 
+This repository also provides a Lean proof of the following results on split octonion multiplication.
+
+```math
+\begin{array}{ll}
+\mathbf{Field} & \mathbf{Result}
+\\[4pt] \mathrm{char}\,F \ne 2 & \text{Tensor rank at least }20
+\\ \mathrm{char}\,F \ne 2 & \text{21-term decomposition}
+\\ \mathrm{char}\,F \ne 2,\ |F|>5,\ -1\text{ is a square in }F
+   & \text{20-term decomposition (tensor rank }20\text{)}
+\end{array}
+```
+
 ## Licensing
 
 This repository uses two licenses.
