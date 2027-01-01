@@ -1,0 +1,882 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1.01in,vmargin=0.97in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{193648}
+\definecolor{teal}{HTML}{006F70}
+\definecolor{rust}{HTML}{9F461F}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Sharp arithmetic bounds for Cayley--Dickson multiplication over rational algebras}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Cayley--Dickson multiplication}
+\fancyhead[R]{\small\color{ink}Sharp arithmetic bounds}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\tp}{^{\mathsf T}}
+\newcommand{\inner}[2]{\left\langle #1,#2\right\rangle}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\proofat}[1]{\par\smallskip\noindent{\small\color{teal}\textbf{Lean.} #1}\par}
+\newcommand{\word}{\mathcal W}
+\newcommand{\sites}{\mathcal S}
+\newcommand{\letters}{\mathcal B}
+\newcommand{\cube}{\mathcal C}
+\newcommand{\flash}{\mathord{\bullet}}
+\newcommand{\buf}{\mathord{\circ}}
+\newcommand{\mat}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\newcommand{\cd}{C_{\rm CD}}
+\newcommand{\loopcost}{C_{\rm loop}}
+\newcommand{\om}{C_\Omega}
+\newcommand{\subj}[1]{\medskip\noindent{\bfseries #1.}\enspace}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\bfseries\color{teal}CDCOMPLEXITY \quad/\quad PROOF NOTE}
+\par\bigskip
+\noindent{\LARGE\bfseries\color{ink} Sharp arithmetic bounds for Cayley--Dickson\\[4pt]
+multiplication over rational algebras\par}
+\medskip\hrule\bigskip
+
+\noindent
+The signed pairings on a binary tree in Lemley's reduction~\cite{draft} cost
+$O_\alpha(2^n(1+n)^\alpha)$ operations for every fixed $\alpha>0$.
+The key is to compute a sum of matrix-weighted bit flips using a Walsh
+transform on a short auxiliary word. This leaves only the transforms in
+the reduction between multiplication and the tree. For those, Alman's
+rational Walsh circuit~\cite{alman} gives the matching upper bound.
+
+\section{Statements and cost model}
+
+Let $A_0(R)=R$, with trivial conjugation. Double recursively by
+\[
+ (a,b)(c,d)=(ac-\overline d b,\,da+b\overline c),\qquad
+ \overline{(a,b)}=(\overline a,-b).
+\]
+Write $N=2^n$ and $Q_n=\{\pm e_p:0\le p<N\}$ for the signed basis loop.
+Its loop algebra has $2N$ coordinates, one for each signed basis element.
+Denote the respective minimum arithmetic costs by $\cd(n)$ and $\loopcost(n)$.
+One program on two independent input vectors must compute all coordinates
+of the ordered product as formal polynomials. Each addition, subtraction,
+scalar multiplication and product of two wires counts once. Constants,
+reuse of a wire and permutations of indices are free.
+
+\begin{theorem}\label{thm:main}
+There are absolute constants $c,C>0$ such that for any nonzero commutative
+$\Q$-algebra $R$ and every $n\ge 3$, each of $\cd(n)$ and $\loopcost(n)$
+belongs to $[cN\sqrt n,CN\sqrt n]$. Equivalently, both costs are
+$\Theta(N\sqrt{\log N})$. The same minima result if one requires a fixed
+program and output list to give the correct answers on all input pairs in $R$.
+\end{theorem}
+
+The new estimate concerns arbitrary directed edge weights. Take $L\ge 1$,
+$v\in\F^L$ and $1\le i\le L$. Write $e_i$ for the $i$th unit vector.
+Data vectors $f_v,h_v$ have $K$ entries each. All pairings are bilinear,
+$\inner{u}{v}=\sum_j u_jv_j$. The scalar form is
+\begin{equation}\label{eq:cube}
+ \cube_{L,K}(w,f,h)=
+ \sum_{v,i}w_{v,i}\inner{f_v}{h_{v+e_i}}.
+\end{equation}
+The $L2^L$ weights are inputs, shared across all $K$ entries.
+The two orientations of an edge can have unrelated weights.
+
+\begin{theorem}\label{thm:cube}
+For every $\alpha>0$, over every nonzero commutative ring $R$ with
+$2\in R^\times$, \eqref{eq:cube} costs $O_\alpha(2^L K (1+L)^\alpha)$
+whenever $K\ge 2^L$. The estimate holds on inputs in any commutative
+$R$-algebra, with scalars in $R$.
+\end{theorem}
+
+\proofat{In the \code{CDComplexity} namespace, see
+\code{arithmetic_theta_rational}, \code{cd_isTheta},
+\code{loop_isTheta} and \code{programs_theta} for Theorem~1.
+See \code{cube_arithmetic_all_pos} for Theorem~2.}
+
+\smallskip\noindent The construction is nonuniform. The constants depend heavily on the
+fixed exponent $\alpha$. The algorithms give a bound on circuit size
+and make no assertion about practical crossover dimensions or numerical stability.
+
+\clearpage
+\section{How the cube enters the multiplication problem}
+
+Throughout Sections 2--4 we work over a nonzero commutative ring
+$R$ with $2\in R^\times$. At a binary prefix $p$ of length less than $n$, define
+\[
+ \omega_p(x,y)=\sum_s (x_{p0s}y_{p1\bar s}-x_{p1s}y_{p0\bar s}),
+ \qquad \Omega_n(z,x,y)=\sum_p z_p\omega_p(x,y),
+\]
+where $s$ completes the word to length $n$ and $\bar s$ complements all
+its bits. Let $\om(n)$ count the vector of all $\omega_p$. If $c_H$ gates
+suffice for the unnormalized Walsh transform on $N$ inputs, the arithmetic
+reductions of~\cite{draft} give
+\begin{align}
+ \cd(n)&\le 90\om(n)+90c_H+900N,\label{eq:cd}\\
+ \loopcost(n)&\le \cd(n)+3c_H+10N.\label{eq:loop}
+\end{align}
+In~\eqref{eq:cd} the phase-weighted Walsh--Haar identity is evaluated
+in a free quadratic extension with a square root of $-1$. Representing an
+element by its two coordinates pays for this extension. Differentiation
+of the resulting trilinear form in the third vector recovers every
+output. In~\eqref{eq:loop}, sums and differences of coefficients at the two
+signs give the XOR product and the standard doubled product, respectively.
+Recombining the signs uses $1/2$. The three Walsh calls compute the XOR
+product, including its inverse transform up to normalization.
+
+\subj{Cutting the tree}
+Split $n=L+m$. Write the Gray encoding of a leaf $u$ as $vs$, with
+the first $L$ bits in $v$. Its first bit is $u_1$ and subsequent bits
+are $u_{j-1}+u_j$ in $\F$. Complementing $u_i,\ldots,u_n$ toggles
+just bit $i$ of the encoding. Thus all terms above depth $L$ give one
+copy of~\eqref{eq:cube} with $K=2^m$ and weights
+$(-1)^{u_i}z_{u_1\cdots u_{i-1}}$. These depend only on $v,i$.
+The remaining terms give $2^L$ independent height-$m$ trees.
+
+Write $T(n)$ for a budget for the scalar form $\Omega_n$. With
+$L=\lfloor n/2\rfloor$ and $m=n-L$, Theorem~\ref{thm:cube} gives, for $n\ge2$,
+\[
+ T(n)\le 2^L T(m)+O_\alpha(2^n(1+L)^\alpha)+2\cdot2^L+1 .
+\]
+The last terms cover one negation per upper node and the additions.
+Since $1+m\le \tfrac34(1+n)$, after division by $2^n(1+n)^\alpha$
+the recursive term is scaled by at most $(3/4)^\alpha<1$.
+The bases $n=0,1$ have bounded cost. Differentiating with respect to
+$z$ costs at most $5T(n)$ including the original computation. In particular,
+\begin{equation}\label{eq:om}
+ \om(n)=O_\alpha(2^n(1+n)^\alpha).
+\end{equation}
+
+\proofat{\code{Arithmetic/Cut}, \code{SmallPower/Mirror},
+\code{Endpoint/Reduction} and \code{Endpoint/Bounds}.}
+
+\section{The fixed matrices on the edges}\label{sec:fixed}
+
+The alternating construction in Section~\ref{sec:alternate} uses sums
+\begin{equation}\label{eq:main}
+ \sum_v\inner{A_v f_v}{\sum_i T_i h_{v+e_i}}.
+\end{equation}
+Here $A_v$ depends on the weights. The fixed $T_i$ depend only on
+the direction. A Walsh transform on the vertex converts the inner sum
+to a local linear combination of the $T_i$. Even the sharp Walsh bound
+would then be charged on the enlarged intermediate arrays. We will
+apply two ordinary butterfly transforms on a much smaller control index.
+
+\clearpage
+\subj{Local calculation}
+We recall the local estimate from~\cite[Lemma 6.1]{draft}.
+A family $M_j$ indexed by $j\in J$ has $p$ factors if
+$M_j=\bigotimes_{g=1}^p M_{g,j}$ and for each $g$ the matrices
+$M_{g,j}$ come from a list of at most $r$ partial permutations of size
+$v_g\times u_g$. Set $W=\prod_g\max(u_g,v_g)$. For $D$ a multiple
+of $2^{pr}$, one application of $\sum_{j\in J}c_j M_j$ on $D$ copies costs
+\begin{equation}\label{eq:local}
+ O_p\big(2^{pr}|J|+rDW\big).
+\end{equation}
+The first term pays for a table on the coefficients alone, including
+entries indexed by different $j$ with the same list choices.
+
+For one factor write its list as $D_1,\ldots,D_r$, padding with zeros.
+Each key $j\in J$ selects a list position $\ell$. On $r$ copy bits let
+$X_\ell$ flip bit $\ell$ and $Z_\ell$ multiply by its sign. Set
+$J_\ell=X_\ell\prod_{k<\ell} Z_k$, $U=\sum_k D_k\otimes J_k$
+and $B=\tfrac12\sum_k J_k Z_k$. The $J_k$ square to the identity and
+anticommute for distinct indices, while $[B,Z_\ell]=J_\ell$.
+Suppressing identity factors, we obtain
+\[
+ D_\ell\otimes I=\tfrac12(U B Z_\ell-U Z_\ell B+B Z_\ell U-Z_\ell B U).
+\]
+Only the diagonal $Z_\ell$ depends on the selected position. Taking the
+product over factors gives $4^p$ terms. The weighted sum of their middle
+diagonals is a table of signed sums of the $c_j$. The other maps cost
+$O_p(r)$ per intermediate entry, with at most $DW$ entries at any step.
+This proves~\eqref{eq:local} and restores every copy index.
+
+\begin{lemma}[Addressing the directions]\label{lem:address}
+Fix $d\ge2$ and $p\ge1$. Let $1\le L\le b^{d+1}$ with $b\ge1$, and let
+$(T_i)_{1\le i\le L}$ have at most $p$ factors of list size at most $r\ge1$
+and width $W$ as above. There exists a positive integer $B_0$ with
+$\log_2 B_0=O_d(b^{d+1})$ such that, for $D$ divisible by
+$2^{pr}B_0$, all the vectors
+\[
+ g_v=\sum_i T_i h_{v+e_i}
+\]
+on $D$ independent copies can be computed in
+$O_{d,p}(2^L D W b(r+b^3))$ operations.
+\end{lemma}
+
+\subsection{Sites and changes of letters}
+
+Use $d+1$ rows, indexed by $D_0=\{0,\ldots,d\}$, with $b$ slots
+in each row. Let $\letters=\{0,\ldots,b-1\}$. Assign each direction
+a distinct address $x_i\in\letters^{D_0}$. A \emph{pattern} $A$ picks
+one slot $A_j$ in each row $j$, using the first slot of row zero.
+There are $b^d$ patterns. A \emph{word} assigns each slot a digit in
+$\letters$, a mark $\flash$, or a spare symbol $\buf$.
+The \emph{sites} have a mark at each slot of one pattern, with ordinary
+digits elsewhere. Write $\word,\sites$ for the sets of words and sites
+and $m=(d+1)b$ for the number of slots. Then
+\begin{equation}\label{eq:site}
+ |\sites|=b^{m-1},\qquad
+ \frac{|\word|}{|\sites|}=b(1+2/b)^m\le 9^{d+1}b .
+\end{equation}
+
+Use the following change of letters into and out of the middle word.
+Rows and columns are ordered as ordinary digits, mark, spare. The vector
+$\mathbf 1$ has $b$ ones.
+\[
+ P=\mat{I&\mathbf 1&0\\0&1&0\\-\mathbf 1\tp&0&0},
+ \qquad
+ Q=\mat{I&-\mathbf 1&0\\\mathbf 1\tp&-b&1\\0&0&0}.
+\]
+The product $QP$ is the identity on ordinary digits and zero on the
+remaining rows and columns. Also $Q_{\flash,j}P_{j,\flash}=1$
+for every ordinary digit $j$.
+For a middle word $w$, write $w|_A=(w(A_j))_{j\in D_0}$.
+Consequently for sites $s,s'$,
+\begin{equation}\label{eq:isolate}
+ \sum_{w:w|_A=x_i} (Q^{\otimes m})_{s',w}(P^{\otimes m})_{w,s}
+   =[s'=s]\,[\text{the pattern of }s\text{ is }A].
+\end{equation}
+Indeed, off $A$ the sum gives $QP$ in each slot, killing any mark
+on either side. If both patterns are $A$, the off-pattern digits must
+agree and every chosen slot contributes one. This identity remains
+valid with a matrix multiplying the summand whenever the matrix
+depends only on $A,i$ and the fixed external indices.
+
+\subsection{The middle operator}
+
+Let $z$ contain one bit per ordered triple of slots, including repetitions.
+For each pattern $A$ let $\delta_A$ have a one precisely on triples
+all of whose slots are in $A$. On each middle word $w$ apply
+\begin{equation}\label{eq:middle}
+ M_w=\sum_{A,i:\,w|_A=x_i} X_{\delta_A}\otimes T_i,
+ \qquad X_\delta e_z=e_{z+\delta}.
+\end{equation}
+At frequency $\xi$ of $z$, this is the local combination
+$\sum_i(\sum_{A:w|_A=x_i}(-1)^{\xi\cdot\delta_A}) T_i$.
+Its coefficients are fixed elements of $R$. The ordinary Walsh
+transform and its normalized inverse use $O(m^3)$ operations per entry.
+
+Embed the input at the sites, apply $P^{\otimes m}$, use the middle
+operator, apply $Q^{\otimes m}$ and read only the sites. To get actual vertex flips we introduce a further set of indices $M$,
+called the memory. For each $w,z$ a permutation $E_{w,z}$ acts on $M$.
+Apply it just before and just after~\eqref{eq:middle}, at the then
+current value of $z$. We prove the following two properties.
+\begin{enumerate}
+\item For fixed $A,z,i$, the crossing
+$E_{w,z+\delta_A}E_{w,z}$ is the same permutation $U_i$
+for all $w$ with $w|_A=x_i$.
+\item For fixed $A,z$, the $U_i$ generate a free action of $\F^L$
+on $M$, the $i$th basis vector acting by $U_i$.
+\end{enumerate}
+The first permits~\eqref{eq:isolate} and the second will allow the
+memory and vertex labels to be interchanged.
+
+\subsection{A register shared by all patterns}
+
+All arithmetic in the construction of permutations is on indices over
+$\F$, including when the scalar ring is $\mathbb R$. Define the trace of
+pattern $C$ by $v_C(j,k,l)=z(C_j,C_k,C_l)$. The shift $\delta_A$
+complements the entire trace at $C=A$. Otherwise pick a row $l$
+with $C_l\ne A_l$. Then $v_C(j,k,l)$ is unchanged for every $j,k$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.53cm,y=0.51cm,inner sep=1pt]
+\foreach \r in {0,1,2}{
+  \node[font=\footnotesize,anchor=east] at (-0.8,-\r) {row \r};
+  \foreach \c in {0,1,2,3,4}{
+    \draw[gray!45] (\c-0.48,-\r-0.48) rectangle (\c+0.48,-\r+0.48);
+  }
+}
+\foreach \x/\y in {0/0,3/-1,1/-2}{
+  \fill[teal] (\x,\y) circle(0.22);
+}
+\foreach \x/\y in {0/0,3/-1,4/-2}{
+  \draw[rust,line width=1.05pt] (\x-0.34,\y-0.34) rectangle (\x+0.34,\y+0.34);
+}
+\draw[-{Stealth},rust] (5.6,-2.1) -- (4.5,-2);
+\node[font=\small,anchor=west] at (5.9,-2.1) {All triples ending here are unchanged.};
+\fill[teal] (6.2,-0.13) circle(0.22);
+\node[font=\small,anchor=west] at (6.8,-0.13) {Shift pattern $A$};
+\draw[rust,line width=1.05pt] (5.86,-1.44) rectangle (6.54,-0.76);
+\node[font=\small,anchor=west] at (6.8,-1.1) {Other pattern $C$};
+\end{tikzpicture}
+\end{center}
+
+Allocate two kinds of memory bits.
+\begin{itemize}
+\item For every pattern $C$, subset $S\subseteq D_0$ and binary label
+$\lambda$ on $D_0^3$, use a block $u_{C,S,\lambda}$ with bits
+$u_{C,S,\lambda}(j,k)$ for $j\in D_0$, $k\in\letters$.
+\item Use a single register $y(S,t)$ for $S\subseteq D_0$ and
+$t\in\letters^{D_0}$. It has no index $C$ or $\lambda$.
+\end{itemize}
+The number of working bits is $O_d(b^d b)$, and the shared register
+uses $2^{d+1}b^{d+1}$ bits. Giving each pattern its own second register
+would exceed the desired $O_d(b^{d+1})$ budget.
+
+\subj{The permutation $E_{w,z}$}
+For nonempty $S$ fix a pivot $s\in S$. Use labels $\lambda$ supported
+on $S\times S\times D_0$ and vanishing at $(s,s,s)$.
+In a block $(C,S,\lambda)$ enable row $j\in S$ with orientation
+$o\in\F$ if for all $k\in S$, $l\in D_0$,
+\[
+ v_C(j,k,l)+\lambda(j,k,l)=
+ v_C(k,j,l)+\lambda(k,j,l)=o .
+\]
+Every two enabled rows agree on the orientation by the triple they
+test in common. Exactly one label enables every row of $S$.
+On its allowed support the label is $v_C+v_C(s,s,s)$.
+Empty subsets and unused labels enable no rows.
+
+In each block $u_*=u_{C,S,\lambda}$, let $h_*(j,k)$ be one exactly
+when row $j$ is enabled and $w(C_j)=k$. Add $h_*$ to $u_*$.
+When the orientation is one, also add to each $y(S,t)$ the difference
+\begin{equation}\label{eq:mono}
+ F_{S,t}(u_*)+F_{S,t}(u_*+h_*),\qquad
+ F_{S,t}(u_*)=\prod_{j\in S}u_*(j,t_j).
+\end{equation}
+Add all contributions in $\F$. This prescription is an involution.
+Applying it twice flips each bit twice and adds each difference twice.
+
+\subj{Crossing the shift}
+Fix $A,z$ and suppose $w|_A=x_i$. In a block with $C=A$, exactly the
+same rows are enabled at both ends and all orientations reverse.
+The working bits are restored, and a single copy of~\eqref{eq:mono}
+is added when the block has an enabled row. Write $\beta_i(u_A)$ for
+the total contribution of these blocks, where $u_A$ denotes the
+working bits at $A$.
+
+In a block with $C\ne A$, choose the missed row $l$ from the beginning
+of this subsection. If $j,k$ are enabled at opposite ends of the shift,
+the unchanged triple $(j,k,l)$ forces equal orientations. Hence every
+nonempty action in this block can use the same orientation. The two
+differences in~\eqref{eq:mono} telescope if that orientation is one.
+A slot $C_j$ outside $A$ has all its tests unchanged, so its working
+bit flips cancel. All other flips use the prescribed digits $x_i$.
+
+Writing $u$ for all the working bits, the resulting map is therefore
+\begin{equation}\label{eq:cross}
+ U_i(u,y)=
+ \big(u+r_i,\ y+G(u)+G(u+r_i)+\beta_i(u_A)\big).
+\end{equation}
+Here $r_i$ vanishes in the blocks at $A$. The map $G$ is the sum of
+the monomials over the inactive blocks with orientation one at either
+end, and is independent of $i$. This proves the first required property.
+
+\subj{Why arbitrary initial values work}
+For any fixed $u_A$, expand~\eqref{eq:mono} at $A$. The empty term
+cancels. The coefficient of the full term is one since exactly one
+label enables all of $S$. In particular, for nonempty $S$,
+\begin{equation}\label{eq:tri}
+ \beta_i(u_A)(S,t)
+  =[x_i|_S=t|_S]+
+   \sum_{\varnothing\ne B\subsetneq S} c_{S,t,B}(u_A)[x_i|_B=t|_B]
+\end{equation}
+with coefficients independent of $i$. For two rows this has the form
+$[x_{i,0}=t_0][x_{i,1}=t_1]+c_0[x_{i,0}=t_0]+c_1[x_{i,1}=t_1]$.
+The singleton coordinates give exactly the two lower indicators.
+
+If $\sum_i a_i\beta_i(u_A)=0$, induction on $|S|$ in~\eqref{eq:tri}
+gives $\sum_i a_i[x_i|_S=t|_S]=0$ for every nonempty $S$ and $t$.
+Set $S=D_0$ and $t=x_j$ to obtain $a_j=0$. Thus the vectors are
+independent for \emph{every} initial value $u_A$. In the coordinates
+$(u,y+G(u))$, equation~\eqref{eq:cross} simply adds $r_i$ and
+$\beta_i(u_A)$, leaving $u_A$ invariant. Hence the $U_i$ commute,
+square to the identity and generate a free action, as required.
+
+\subsection{Wiring and cost}
+
+Write $U_v$ for the action of $v\in\F^L$. In each orbit choose a
+representative. Let $g(m')$ be the unique vector taking that representative
+to $m'\in M$. Then $g(U_v m')=g(m')+v$. The two consecutive permutations
+\[
+ (v,m')\longmapsto(v,U_v m')\longmapsto(v+g(U_v m'),U_v m')
+\]
+give a permutation $\phi$ with
+$\phi(v+e_i,m')=(I\times U_i)\phi(v,m')$.
+For a site $s$ of pattern $A$ and logical control $z$, denote this
+permutation by $\phi_{A,z}$. Store the input for $(v,m')$ at
+$(s,z+\delta_A,\phi_{A,z}(v,m'))$ and read the output at
+$(s,z,\phi_{A,z}(v,m'))$. By~\eqref{eq:isolate} only that site survives.
+The summand for $i$ then reads the input at
+$(s,z+\delta_A,\phi_{A,z}(v+e_i,m'))$. This flips exactly the desired
+vertex bit and restores all the copy indices.
+
+Put $B_0=2L|\sites|2^{m^3}|M|$. By~\eqref{eq:site} and the bit counts,
+$\log_2 B_0=O_d(b^{d+1})$. For the remaining copies the factor $2L$
+ensures that the first term in~\eqref{eq:local} is covered even
+when $W=1$. The two changes of letters cost $O_d(b^2)$ per enlarged
+entry, by applying one matrix on each of $m$ slots. The two control
+transforms and normalization cost $O_d(b^3)$ per entry. The local
+combination costs $O_p(r)$ per entry measured at width $W$.
+Multiplying by the volume ratio in~\eqref{eq:site} proves
+Lemma~\ref{lem:address}.
+
+\proofat{\code{Local/Apply} and the files in \code{Address}, in particular
+\code{Isolation}, \code{Crossing}, \code{Separation}, \code{Free},
+\code{Wiring}, \code{Route} and \code{Capacity}.}
+
+\section{Alternating between the endpoints}\label{sec:alternate}
+
+We use the insertion and deletion argument of~\cite[Section 6]{draft},
+with variable-degree codes and one new block per step. We give the
+matrix recurrence to specify which factors are charged at each step.
+Fix $d\ge2$ and put
+\[
+ a=(d+1)^2,\qquad e=(d+1)^3,\qquad
+ z=\min\{j\in\Z_{\ge1}:j^{a^2}\ge L\},\qquad b=z^e .
+\]
+Here $z$ is an integer parameter, separate from the control word above.
+As $a^2=e(d+1)$ and $z\le2L^{1/a^2}$,
+\begin{equation}\label{eq:boundb}
+ L\le b^{d+1}=z^{a^2}\le 2^{a^2}L.
+\end{equation}
+
+\subj{Letters and monomials}
+Choose distinct tuples $(u_{i,0},\ldots,u_{i,d})$ of digits in
+$\{0,\ldots,b-1\}$. Use the $a$ letters
+\[
+ \kappa_s(i)=\sum_{j=0}^d u_{i,j}s^j,\quad 1\le s\le a,
+ \qquad B=b\sum_{j=0}^d a^j .
+\]
+These letters are integers in $[0,B)$. Distinct directions have identical
+letters in at most $d$ positions, by the root bound over $\Z$. The
+difference mask $S(i,j)=\{s:\kappa_s(i)\ne\kappa_s(j)\}$ thus has size
+at least $a-d$ when $i\ne j$.
+
+At step $t=0,\ldots,a$, take monomials of degree at most
+$k_t=B/z^{t+1}$ in $B$ formal letters. This is a positive integer
+since $e\ge a+1$. Let $V$ be the corresponding free module and
+$V^\pm$ the modules with bound $k_t\pm1$. Its rank and the two ratios are
+\begin{equation}\label{eq:ratio}
+ |V|=\binom{B+k_t}{k_t},\quad
+ \frac{|V^+|}{|V|}=1+\frac{B}{k_t+1}\le 1+z^{t+1},\quad
+ \frac{|V^-|}{|V|}=\frac{1}{1+z^{t+1}} .
+\end{equation}
+Vertical bars on such spaces denote ranks. One can view the monomials
+as multisets padded by a blank. Insertion of a nonblank letter is
+injective. Its transpose deletes that letter when present and gives zero
+otherwise.
+
+A fresh block $F$ has $a$ such indices, so $F=V^{\otimes a}$. Write
+$J_i:F\to(V^+)^{\otimes a}$ for insertion of the letters of $i$.
+For a mask $S$ write $F'$ for the block with $V^-$ at the positions
+in $S$ and $V$ elsewhere. Write $E_F(i):F'\to F$ for insertion at
+these positions and the identity elsewhere. Then
+\begin{equation}\label{eq:cancel}
+ J_i\tp J_j=\begin{cases}
+ I & i=j,\\
+ E_F(j)E_F(i)\tp & i\ne j,\quad S=S(i,j).
+ \end{cases}
+\end{equation}
+Indeed insertion followed by deletion of the same letter is the
+identity. If the letters differ, one can delete first and then insert.
+These are partial permutations with no multiplicity factors.
+
+\subsection{The recurrence on masks}
+
+Keep two recent blocks $X,Y$ with their masks and their respective
+smaller spaces $X',Y'$. Initially both are trivial. Earlier blocks
+carry a tensor product $O_\eta$ of partial permutations indexed by a
+history $\eta$. A summand at the edge $(v,i)$ has the form
+\[
+ c_{v,i,\eta}\inner{
+ (O_\eta\otimes E_X(q_\eta)E_X(i)\tp\otimes E_Y(i)E_Y(p_\eta)\tp) f_v
+ }{h_{v+e_i}}.
+\]
+Unused blocks are identity factors throughout. Sum over vertices,
+directions, histories and all remaining copies. Initially the history
+is empty, $O_\eta=I$ and $c_{v,i,\eta}=w_{v,i}$.
+
+At the next step use a fresh block $F$ and define
+\begin{align*}
+ A_{j,\eta}&= O_\eta\otimes E_X(q_\eta)E_X(j)\tp\otimes E_Y(p_\eta)\tp\otimes J_j,\\
+ T_i&= I\otimes I\otimes E_Y(i)\tp\otimes J_i,\qquad
+ A_v=\sum_{j,\eta} c_{v,j,\eta} A_{j,\eta}.
+\end{align*}
+Set aside~\eqref{eq:main} with these matrices. Its diagonal terms
+$j=i$ reproduce the old expression by~\eqref{eq:cancel}.
+Subtract the off-diagonal terms, grouping them by $S(i,j)$.
+In each group reverse the edge, transpose the matrix $T_i\tp A_{j,\eta}$
+and exchange the two data arrays. The new state has
+\[
+ X_{\rm new}=Y,\qquad Y_{\rm new}=F,\qquad
+ O_{(j,\eta)}^{\rm new}=O_\eta\tp\otimes E_X(j)E_X(q_\eta)\tp,
+\]
+\[
+ q_{(j,\eta)}^{\rm new}=p_\eta,\quad p_{(j,\eta)}^{\rm new}=j,\qquad
+ c^{\rm new}_{v,i,(j,\eta)}
+   =[i\ne j,\ S(i,j)=S]\,c_{v+e_i,j,\eta}.
+\]
+The new block carries mask $S$. To check the recurrence, the last
+two blocks of the transpose are
+$E_Y(p_\eta)E_Y(i)\tp$ and $E_F(i)E_F(j)\tp$, as prescribed.
+This keeps each coefficient equal to a weight or zero, with the
+subtraction performed on the whole remainder. There are at most
+$2^a$ masks at each of $a+1$ steps. Only the number of histories
+grows with $L$, and after $t$ steps it is at most $L^t$.
+
+\subsection{Main terms and final terms}
+
+For $A_v$ and $T_i$ pair the old $Y$ position with the fresh position
+of the same number. Treat their joint partial permutation as one
+factor in~\eqref{eq:local}. Both this list and every old list have
+at most $r=B^2=O_d(b^2)$ members, since two letters determine an entry.
+The number of factors is bounded in terms of $d$ alone.
+
+At a position in the previous mask the factor from $Y$ shrinks
+by a ratio at most $z^{-t}$, while the new position expands by at
+most $2z^{t+1}$. At $t=0$ the trivial block may be assigned all
+positions and the ratio $1$. Thus relative to the input size, the
+product of the larger dimensions in~\eqref{eq:local} has increased
+by at most
+\begin{equation}\label{eq:loss}
+ (2z)^a z^{td}\le 2^a z^{2(d+1)a}=2^a b^2,
+\end{equation}
+since at most $d$ positions lack the shrinkage.
+All other factors are endomorphisms. Applying~\eqref{eq:local} on the
+left and Lemma~\ref{lem:address} on the right, and paying also for
+the final dot products, costs
+\[
+ O_d\big(2^L K b^2(r+b(r+b^3)+1)\big)=O_d(2^L K b^6)
+\]
+per main term, with the divisibility and table requirements addressed
+below.
+
+After step $a$ the two recent blocks each shrink by a ratio at most
+$z^{-a}$ at all positions of their respective masks.
+On one edge first project by $E_X(i)\tp$ on the left and
+$E_Y(i)\tp$ on the right. These projections only select wires.
+The remaining matrix on the left is
+\[
+ \sum_\eta c_{v,i,\eta}
+    O_\eta\otimes E_X(q_\eta)\otimes E_Y(p_\eta)\tp.
+\]
+Its paired factors go from $X'\otimes Y$ to $X\otimes Y'$.
+At least $a-2d$ positions are in both masks, so \emph{both}
+dimensions shrink there by a ratio at most $z^{-a}$.
+Even charging for all $L$ directions separately, the width ratio is
+\[
+ L z^{-a(a-2d)}\le z^{2ad}\le b^2
+\]
+by~\eqref{eq:boundb}. This covers the terminal expressions using only
+the local estimate and dot products.
+
+\proofat{The modules \code{SmallPower/Code}, \code{Slice}, \code{Selection},
+\code{State}, \code{Step}, \code{Width}, \code{Paired} and \code{Programs}.}
+
+\subsection{The number of copies}
+
+Choose $p$ large enough in terms of $d$ for every local list.
+The product of all $a(a+1)$ monomial dimensions has base-two
+logarithm $O_d(B)$ since $\binom{B+k_t}{k_t}\le 2^{2B}$.
+The local copies require $pr=O_d(b^2)$ bits and the factor $B_0$
+of Lemma~\ref{lem:address} requires $O_d(b^{d+1})$ bits.
+Use the product of these three copy counts as one batch size $P_0$.
+The same factors can be used in all branches because the local and
+addressing circuits restore their copies. In particular
+\[
+ \log_2 P_0=O_d(L).
+\]
+For the coefficients, there are at most $L^{a+2}$ keys in a main
+term, allowing also the direction. Even if one forms the local tables
+for each terminal edge separately, a bound per vertex is
+$O_d(2^{pr}L^{a+3})$. The fixed combinations in~\eqref{eq:middle}
+have already been paid for in Lemma~\ref{lem:address}.
+Consequently a constant integer $D_d\ge1$ can be chosen such that
+$K=2^m$ with $m\ge D_d L$ suffices for the batch size and all tables.
+Round $K$ up to a multiple of $P_0$, increasing it at most twofold.
+The extra data are zero and have zero contribution.
+
+Combining the bounded number of expressions and using~\eqref{eq:boundb}
+gives a cost of
+\[
+ O_d(2^L K L^{6/(d+1)})\qquad (m\ge D_d L).
+\]
+To lower an integer threshold from $D+1$ to $D\ge1$, split the
+directions into two halves. In each half hold the other coordinates
+fixed and compute the smaller cubes on all slices. One extra copy bit
+suffices since $(D+1)\lceil L/2\rceil\le DL+1$ for $L\ge1$.
+Use the direct formula for $L=1$. The total volume of the slices is
+the original volume in each half, so this costs a constant factor.
+After a fixed number of repetitions the threshold is $m\ge L$.
+For arbitrary $K\ge2^L$ round up to a power of two, again at most
+doubling the volume. Taking $6/(d+1)\le\alpha$ completes the proof
+of Theorem~\ref{thm:cube}.
+
+Differentiating in the last array $h$ gives all coordinates
+$g_{v,s}=\sum_i w_{v+e_i,i} f_{v+e_i,s}$. Thus one program applies the
+directed adjacency matrix to all $K$ columns with at most five times
+the scalar cost. Its output wires are independent of $w$ and $f$.
+
+\proofat{\code{SmallPower/Price}, \code{Batch}, \code{Fit}, \code{Choose},
+\code{Long}, \code{Split}, \code{Threshold}, \code{Columns} and \code{Adjacency}.}
+
+\clearpage
+\section{The Walsh circuit and the sharp bound}\label{sec:finish}
+
+Alman's Walsh theorem~\cite[Theorem 1.2]{alman}, as formalized
+in~\cite{lean}, supplies a rational linear circuit with at most
+$A\,2^n\lfloor\sqrt n\rfloor$ additions for an absolute integer $A$.
+Identify a word with the set of its true positions. The entry on
+$S,T$ of the matrix in that theorem is $(-1)^{|S\cap T|}$,
+which is the Walsh entry $(-1)^{s\cdot t}$ of the two words.
+
+In the source model rescaling a wire is free. Keep each source value
+as zero or a rational multiple of one available wire. Rescaling changes
+the recorded multiple. To add two values perform at most two scalar
+multiplications and one addition. Each output needs at most one more
+scalar multiplication. Thus a circuit with $s$ additions costs at most
+$3s+N$ in the present model. Evaluate on formal variables over $\Q$
+and substitute by the map $\Q\to R$ and the actual inputs.
+This gives $c_H\le(3A+1)2^n\sqrt{1+n}$ uniformly over the indicated
+algebras. In~\eqref{eq:om} take $\alpha=1/2$, for example with $d=11$.
+Equations~\eqref{eq:cd} and~\eqref{eq:loop} now give the upper bound
+of Theorem~\ref{thm:main}.
+
+\subj{Lower bound}
+The fixed right operand in~\cite[Theorem A]{draft} is the vector
+$\mathbf j_N=\sum_{p=0}^{N-1} e_p$ with every coordinate equal to one. For the loop product
+put the left input on the positive indices and fix the right input at
+$+1$ on positive indices and $-1$ on negative indices. The positive
+outputs give the same fixed multiplication. Take $x$ on $n-2$ bits. Set $u_{4p+1}=(-1)^{|p|}x_p$ and all
+other coordinates of $u$ to zero, where $|p|$ denotes Hamming weight.
+The exact restriction is
+\[
+  (u\mathbf j_N)_{4q+3}=(-1)^{|q|}\sum_p (-1)^{p\cdot q}x_p.
+\]
+For each $p$ the contributing right index is $4(p\oplus q)+2$.
+The sign rule for the two tags $01,10$ gives
+$(-1)^{|q|+p\cdot(p\oplus q)}$, yielding the formula after
+the input sign.
+The lower bound passes to arbitrary programs by taking their linear
+parts over a residue field, which has characteristic different from two.
+Keep the constant term and the linear part of each wire. For a product
+$uv$, the new linear part is $u_0v_1+v_0u_1$, costing at most one binary
+linear gate with free rescalings in the lower-bound model.
+The formalized Fourier lower bound~\cite{lower} yields a positive
+absolute multiple of $2^{n-2}\sqrt{n-2}$, hence of $N\sqrt n$ for
+$n\ge3$. This uses the same minima as the upper bound.
+
+\subj{Programs on ordinary inputs}
+Suppose two polynomials over a commutative $\Q$-algebra agree on every
+input. Evaluate on rational inputs and apply an arbitrary rational
+linear functional to the output. This gives equality of two rational
+polynomials on every rational input, so all their coefficients agree.
+The functionals separate points of the coefficient space, even in the
+presence of zero divisors. Applying this argument to the polynomials
+at the fixed output wires proves the pointwise assertion of
+Theorem~\ref{thm:main}. Finally $\log N=n\log 2$ gives the two
+asymptotic statements.
+
+\subj{Size of the parameters}
+With the example $d=11$, there are 12 rows, $a=144$ code positions,
+$e=1728$ and $a^2=20736$. The three parts of the overhead
+in~\eqref{eq:loss} and Lemma~\ref{lem:address} are
+\[
+ \underbrace{O_d(b^2)}_{\text{paired dimensions}}\ \cdot\
+ \underbrace{O_d(b)}_{\text{words per site}}\ \cdot\
+ \underbrace{O_d(b^3)}_{\text{transforms and local work}}.
+\]
+Their product is $O_d(L^{1/2})$. The bound on $\log_2 P_0$ still
+contains a constant depending on $d$, which is why the slice argument
+is needed even with the shared register. Increasing $d$ lowers the
+exponent for the tree but leaves the Walsh cost in the multiplication
+reduction unchanged.
+
+\clearpage
+\section{Comparison at the same level}
+
+Let $R$ be any nonzero commutative ring with $2$ invertible. Write
+$W_R(n)$ for the minimum total arithmetic cost over $R$ of computing
+the unnormalized Walsh transform on $N=2^n$ formal inputs.
+
+\begin{corollary}\label{cor:comparison}
+For every $\varepsilon>0$, the following inequalities hold for all
+sufficiently large $n$, uniformly in $R$. With $W=W_R(n)$,
+\begin{align*}
+ W/(4+\varepsilon)&\le\cd(n)\le(90+\varepsilon)W,\\
+ W/(4+\varepsilon)&\le\loopcost(n)\le(93+\varepsilon)W,\\
+ \om(n)&\le\varepsilon W.
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+Take $C$ to be either multiplication cost. At $n\ge2$ the restriction
+in Section~\ref{sec:finish} gives one Walsh transform on $N/4$ inputs
+at cost at most $C+5N/4$. The extra gates pay for padding and both
+sets of signs. Four such transforms after two stages of $N$ additions
+or subtractions each give the full transform. Thus
+\[
+ W\le 4C+7N .
+\]
+Let $E=90\om(n)+910N$. Equations~\eqref{eq:cd} and~\eqref{eq:loop}
+bound $\cd(n)$ by $90W+E$ and $\loopcost(n)$ by $93W+E$.
+By~\eqref{eq:om} with $\alpha=1/4$, we have $E=o(N\sqrt n)$.
+The uniform lower bound of Section~\ref{sec:finish} gives
+$(93+\varepsilon)E\le\varepsilon C$ for all sufficiently large $n$.
+This implies $7N\le\varepsilon C$. Also, substituting
+$C\le93W+E$ and cancelling $\varepsilon E$ gives $E\le\varepsilon W$.
+The assertions follow.
+\end{proof}
+
+\subj{A Walsh identity for the tree weights}
+Theorem~\ref{thm:cube} allows all weights. For the weights above a tree
+cut, the transformed adjacency has a simpler formula as well.
+Put $w_i(v)=w_{v,i}$, let $H$ be the Walsh matrix on $L$ bits, and put
+$M e_v=\sum_i w_i(v)e_{v+e_i}$ on the standard basis.
+Define $c(d)=2^{-L}\sum_i (Hw_i)(d)$. With the first Gray digit
+as the \emph{least} significant bit, one obtains
+\[
+ (HMH^{-1})_{p,q}
+ =2^{-L}\sum_i(-1)^{p_i}(Hw_i)(p+q)
+ =\begin{cases}
+ c(p+q)&p<q,\\
+ 0&p=q,\\
+ -c(p+q)&p>q .
+ \end{cases}
+\]
+Indeed, the formula for the weights in Section~2 shows that flipping
+bit $i$ negates $w_i$ while flipping any later bit leaves it fixed.
+Pairing inputs therefore forces the last set bit of $p+q$ to be $i$
+for a nonzero summand. That bit determines the comparison.
+All sums of bit strings in this identity are XOR.
+
+\proofat{\code{Endpoint/WalshCost}, \code{SameLevel} and \code{Triangular}.
+The last file reverses the digits before using the repository's word numbering.}
+
+\clearpage
+\section{Joint products and doubling parameters}
+
+\begin{corollary}\label{cor:joint}
+Over the rings of Theorem~\ref{thm:main}, consider $J\ge1$ products in
+$A_n(R)$ with $n\ge3$ and disjoint sets of independent coordinates in the
+left operands. Every right coordinate may be either $1$ or a variable
+outside the left inputs. Right variables may be shared. The optimal cost
+of a joint program is $\Theta(JN\sqrt n)$, uniformly in this arrangement.
+\end{corollary}
+
+For the upper bound use the circuit of Theorem~\ref{thm:main} once
+per product, reusing the indicated inputs and the constant one.
+For the lower bound set every right variable to one. This leaves
+$J$ independent copies of the fixed multiplication from Section~\ref{sec:finish}.
+The direct-sum bound in Theorem A of~\cite{draft} already applies to
+a single program with unrestricted sharing between products.
+
+\subj{Changing the squares of the new generators}
+Replace the multiplication rule at step $k$ by
+\[
+ (a,b)(c,d)=(ac+\mu_k\overline d b,\,da+b\overline c).
+\]
+The parameters are fixed coefficients, common to the products.
+Here we take two independent operands for each product.
+
+\begin{corollary}
+For $J\ge1$ and $n\ge3$ the cost of these products over $\mathbb R$
+is $\Theta(JN\sqrt n)$ for \emph{all} nonzero real $\mu_1,\ldots,\mu_n$.
+More generally, the same holds over the rings of Theorem~\ref{thm:main}
+when every $\mu_k$ is a unit and is a square up to sign in $R$.
+The constants are independent of the parameters.
+\end{corollary}
+
+The lower bound is Remark 3.5 of~\cite{draft}. For the upper bound,
+work throughout in $R[\iota]/(\iota^2+1)$. Pick $t_k$ with
+$t_k^2=-\mu_k$ by taking a scalar $r$ if $r^2=-\mu_k$, or $r\iota$
+if $r^2=\mu_k$. This works over the reals in both signs. Its inverse
+is $-\mu_k^{-1}t_k$. The recursive diagonal maps
+\[
+ D_0=I,\qquad D_k(a,b)=(D_{k-1}a,t_kD_{k-1}b)
+\]
+commute with conjugation. Substituting in the doubling rule gives
+$D_n(x\cdot_\mu y)=D_n x\cdot D_n y$, with the standard product
+on the right. Every entry on the diagonal of $D_n$ or $D_n^{-1}$
+is a scalar or a scalar times $\iota$. These two possibilities are
+closed under multiplication. Each diagonal map therefore uses at
+most two operations per coordinate even at high levels.
+
+Apply $D_n$ to both inputs, perform the standard multiplication and
+apply $D_n^{-1}$ to the output. Simulating each quadratic operation
+on the two coordinates costs at most six base operations. The resulting
+bound for the joint circuit is $6J(\cd(n)+6N)$. The argument with
+polynomial identities in Section~\ref{sec:finish} gives the same cost
+comparisons for programs on ordinary input values in both corollaries.
+
+\proofat{\code{Endpoint/Rescale}, \code{Transport}, \code{Joint} and
+\code{JointValues}, using \code{TheoremA} and the earlier
+\code{TowerScaling} equivalence.}
+
+\clearpage
+\section{Other coefficient rings}
+Theorem~\ref{thm:cube} and~\eqref{eq:om} use only that $2$ is
+invertible. The rational Walsh theorem requires a separate check.
+For each fixed level, put $T_0(x)=x$ and $T_{j+1}(x)=2^{T_j(x)}$.
+The formalized rational bound gives a fixed integer $h$ for which
+the denominators of the individual scalings are at most $T_{h+1}(n+2)$.
+If all positive integers through this bound are units, run the circuit
+on coefficient vectors, interpreting each fraction with unit denominator
+in $R$. These fractions are closed under addition and multiplication,
+and cross multiplication shows that the interpretation is unique.
+The final entries are the integer Walsh signs. In particular the two-sided
+bounds hold for formal complexity at level $n\ge3$ in prime characteristic
+$p>T_{h+1}(n+2)$.
+
+The pointwise comparison at a finite level uses an additional argument.
+A program of cost $c$ has wire degrees at most $2^c$ by induction.
+The direct tensor formula for $k\le2N$ coordinates takes at most
+$k^2(3k+1)\le T_{10}(n+2)$ operations. A pointwise competitor cheaper
+than a formal minimizer and the formal minimizer itself are therefore
+both within the degree bound $T_{11}(n+2)$. In prime characteristic
+$p>T_{11}(n+2)$, the integer grid from zero through that bound has
+unit pairwise differences. Univariate Vandermonde inversion in each
+coordinate forces equality of the output polynomials, a contradiction.
+For both the estimate and its pointwise meaning one may use the maximum
+of the two sufficient thresholds.
+
+These thresholds depend on $n$. The uniform sharp upper bound over
+all nonzero commutative rings with $2$ invertible is equivalent to
+the sharp Walsh bound over $\Z[1/2]$. Indeed such a circuit would
+specialize to every one of the rings, and conversely the fixed
+multiplication at level $n+2$ gives the Walsh transform at level $n$
+with only $O(2^n)$ additional operations. The dyadic Walsh bound
+remains open in this argument.
+
+\proofat{\code{Endpoint/Compile}, \code{Walsh}, \code{Rational}, \code{Theta},
+\code{Asymptotics}, \code{Pointwise}, \code{Height}, \code{Characteristic},
+\code{FiniteValues} and \code{Equivalence}.}
+
+\subj{Using the formalization}
+After \code{scripts/build-serial.sh}, use \code{import CDComplexity} to
+inspect the statements. The additional scripts \code{scripts/Audit.lean}
+and \code{scripts/Replay.lean} check axiom dependencies and replay the
+main result dependencies in a fresh kernel environment, respectively.
+See \code{CDComplexity/Endpoint/AUDIT.md} for commands and scope.
+
+\small\raggedright
+\begin{thebibliography}{9}
+\bibitem{draft} H.~Lemley,
+\emph{Arithmetic complexity and tensor rank for Cayley--Dickson multiplication},
+December 22, 2026. The manuscript \code{draft.pdf} in this repository.
+\bibitem{alman} J.~Alman,
+\emph{Optimal-Size Linear Circuits for the Walsh-Hadamard Transform
+and all Finite Abelian Fourier Transforms},
+\href{https://hexagonmath.org/2612.12732v1}{Hexagon 2612.12732v1}.
+The grid construction here draws on Section 6 and Appendices C and D.
+\bibitem{lean} J.~Alman and contributors,
+\href{https://github.com/bigospeedrun/verifier/pull/454}{Big O Speedrun submission 454}.
+The dependency closure of \code{Sharp.hsquare_root} appears under
+\code{vendor/alman} with attribution and changes recorded in its README.
+\bibitem{lower} OpenAI,
+\href{https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/FiniteFourier/BatchedTheorem.lean}{\emph{Batched finite Fourier theorem in Lean}}.
+The binary specialization appears in \code{CDComplexity/WalshLower}.
+\end{thebibliography}
+\end{document}

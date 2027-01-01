@@ -1,3 +1,4 @@
+vendor/
 .lake/
 *.olean
 *.ilean

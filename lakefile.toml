@@ -50,6 +50,14 @@ globs = ["OAI.+"]
 allowNonModules = true
 moreLeanArgs = ["-DautoImplicit=false", "-DElab.async=false"]
 
+# Rational Walsh upper bound from Josh Alman's Big O Speedrun submission.
+[[lean_lib]]
+name = "Alman"
+srcDir = "vendor/alman"
+globs = ["Alman.+"]
+allowNonModules = true
+moreLeanArgs = ["-DwarningAsError=true", "-DElab.async=false"]
+
 [[lean_lib]]
 name = "CDComplexity"
 allowNonModules = true

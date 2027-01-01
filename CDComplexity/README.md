@@ -2,7 +2,8 @@
 
 The [paper](../draft.pdf) uses the same ordering of the basis as the recursive
 doubling used in this repository. All declarations below are in the
-`CDComplexity` namespace. From the repository root run `lake build CDComplexity`.
+`CDComplexity` namespace. From the repository root run
+`scripts/build-serial.sh CDComplexity` for a memory-limited build.
 The [entry point](../CDComplexity.lean) checks the axiom dependencies of the
 main results at build time. It rejects any axiom outside `propext`,
 `Classical.choice` and `Quot.sound`. Use the following Lean commands to inspect
@@ -20,6 +21,29 @@ import CDComplexity
 #check CDComplexity.parameter_lower
 #check CDComplexity.linear_rank_iff
 #check CDComplexity.linear_gates
+#check CDComplexity.cube_arithmetic_all_pos
+#check CDComplexity.cube_map_arithmetic_pos
+#check CDComplexity.Triangular.walsh_cut
+#check CDComplexity.omega_arithmetic_pos
+#check CDComplexity.theoremB_rational
+#check CDComplexity.arithmetic_theta_rational
+#check CDComplexity.programs_theta
+#check CDComplexity.cd_isTheta ℝ
+#check CDComplexity.loop_isTheta ℝ
+#check CDComplexity.walshArith_halves
+#check CDComplexity.Endpoint.walshArith_iff_program
+#check CDComplexity.arithmetic_vs_walsh
+#check CDComplexity.sharp_iff_dyadic
+#check CDComplexity.cd_arith_iff_pointwise
+#check CDComplexity.loop_arith_iff_pointwise
+#check CDComplexity.theoremB_height
+#check CDComplexity.arithmetic_large_characteristic
+#check CDComplexity.cd_arith_iff_prime
+#check CDComplexity.loop_arith_iff_prime
+#check CDComplexity.products_theta
+#check CDComplexity.real_parameter_theta
+#check CDComplexity.parameter_iff_pointwise
+#print axioms CDComplexity.arithmetic_theta_rational
 #print axioms CDComplexity.fourier_lower
 #print axioms CDComplexity.fourier_upper
 #print axioms CDComplexity.theoremA
@@ -30,10 +54,27 @@ import CDComplexity
 
 For a wider check, run `lake env lean scripts/Audit.lean` after the full build.
 The [audit](../scripts/Audit.lean) checks the axiom dependencies of every
-theorem imported from this library, the earlier proofs and the two vendored
-libraries, including private and generated theorems.
+theorem imported from this library, the earlier proofs, Open TANUKI, OpenAI and
+Alman's Walsh proof, including private and generated theorems.
 
-## Main results
+## Sharp bounds
+
+The [endpoint guide](Endpoint/README.md) explains the new results beyond
+the draft. The [weighted cube](SmallPower/Columns.lean) and
+[mirror pairing](SmallPower/Mirror.lean) admit every fixed positive
+exponent over the rings of Theorem B. With the [rational Walsh
+circuit](../vendor/alman/README.md) this yields
+[matching upper and lower bounds](Endpoint/Theta.lean) on both
+multiplications over nontrivial commutative ℚ-algebras. The
+[asymptotic statements](Endpoint/Asymptotics.lean) use $N=2^n$ and
+the natural logarithm. For the full ring class of Theorem B,
+[both costs](Endpoint/SameLevel.lean) are within constant factors of the
+Walsh cost over the same ring at the same level.
+[Joint programs](Endpoint/Joint.lean) also
+cover all nonzero real doubling parameters in Remark 3.5. See the [audit notes](Endpoint/AUDIT.md) for
+the verification steps and the scope of the result.
+
+## Main results of the draft
 
 | Claim | Entry points | Scope |
 | --- | --- | --- |
